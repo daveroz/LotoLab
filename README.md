@@ -85,19 +85,17 @@ logos are drawn in polished silver, as Nova's big figures (white at the top, #E6
 #A3ACB8 at the foot); multicolour ones are mapped tone by tone onto a black-to-white silver ramp.
 
 ## The app icon
-(Still the 1.x amber design; the app itself moved to Nova in 2.00.) Kept minimal: a lottery ball whose band is a ring chart of three shares, around its number (a 7, in Carbon+):
-lottery analysis at a glance, readable down to the smallest launcher size. It sits on the family background of
-Worldly's and SAB Monitor's icons: a graphite stage over a tilted street grid with its avenue and park, a
-vignette and a hairline edge. It's lit the way Worldly's widgets are since 1.55, as light sources in a dark,
-hazy room: the shares glow from white-hot (towards the key light at the top right) down to a deep amber,
-blooming into the haze; the ball is dark glass; the light warms the air of the stage, two banks of fog drift
-over it, and a fine film grain, lighter and darker specks, lies over everything (fainter on the ball's light
-parts).
-`scripts/render_icon.js` draws it: it writes `assets/icon.svg` (the 512 × 512 master), renders the adaptive
-icon's two layers (`mipmap-*dpi/ic_launcher_background.webp` and `ic_launcher_foreground.webp`, WebP because
-grain makes PNGs several times larger) with Chromium, and writes the silhouette for themed icons
-(`drawable/ic_launcher_monochrome.xml`: the ring chart and the light disc with its 7 cut out). Run
-`node scripts/render_icon.js` after changing it (it needs Playwright: `npm i playwright`).
+Since 2.01, in Nova, from the same family as Worldly's: a lottery ball of clear crystal on deep space, as Worldly's
+globe, its bevel lit icy towards the top left and warm towards the bottom right, with an icy glint and anamorphic
+streak at its top left and a warm glint with halation at its bottom right. Inside it, LotoLab's mark: a ring chart of
+three shares round the ball's number disc, one share in each of Nova's materials (the ice light, polished silver,
+dark glass), and a 7 in polished silver (Futura 100 Bold). Haze, a few out-of-focus specks and film grain, as Worldly's.
+`scripts/make_icon.py` draws it (Python, with numpy, Pillow and fontTools): it writes the adaptive icon's two layers
+(`mipmap-*dpi/ic_launcher_background.webp` and `ic_launcher_foreground.webp`, WebP because grain makes PNGs several
+times larger), the silhouette for themed icons (`drawable/ic_launcher_monochrome.xml`: the ball's outline, the ring
+chart, and the disc with its 7 cut out) and the master picture (`assets/icon.webp`). Run
+`python3 scripts/make_icon.py` from the repository root after changing it (`python3 scripts/make_icon.py preview.png`
+also writes a preview under three launcher masks and at small sizes).
 
 ## The mathematics
 

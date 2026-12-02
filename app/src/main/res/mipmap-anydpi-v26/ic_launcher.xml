@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Layers rendered by scripts/render_icon.js: the hazy stage behind, the lit disc in front, a silhouette for themed icons -->
+<!-- LotoLab's icon (2.01, Nova; drawn by scripts/make_icon.py): a crystal lottery ball on deep space, as Worldly's
+     globe, its ring chart of three shares (the ice light, silver, glass) round a 7 in silver. The monochrome layer is
+     for themed icons (Android 13 and up). -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />
