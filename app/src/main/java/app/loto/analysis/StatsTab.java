@@ -56,7 +56,9 @@ final class StatsTab {
         Game g = o.game;
         double p = o.jackpot;
         LinearLayout c = ui.card(body, T.f("CHANCE OF THE TOP PRIZE · %s", s.lottery.toUpperCase(T.L)), T.t("theoretical"));
-        c.addView(ui.text(Combi.oneIn(p), 28, Theme.monoBold(a), Theme.LED));
+        TextView big = ui.chrome(Combi.oneIn(p), 30);
+        big.setPadding(0, ui.dp(2), 0, ui.dp(8));
+        c.addView(big);
         c.addView(ui.note(g.digits() ? T.f("%s per bet · 4 cifras: the four digits in order", Combi.percent(p))
                 : g.extraMax > 0 ? T.f("%s per ticket · %d numbers from 1–%d plus the superbalota (1–%d)", Combi.percent(p), g.count, g.max, g.extraMax)
                 : T.f("%s per ticket · %d numbers from 1–%d", Combi.percent(p), g.count, g.max)));
@@ -71,8 +73,8 @@ final class StatsTab {
         LinearLayout hot = ui.card(body, g.digits() ? T.t("HOT & COLD DIGITS") : T.t("HOT & COLD NUMBERS"), T.t("descriptive"));
         hot.addView(ui.note(MainActivity.scope(s)));
         if (g.digits()) {
-            hot.addView(ui.note(T.f("How often each digit came up in each position. A fair draw gives every cell %s; warm cells came "
-                    + "up more, cool ones less.", Fmt.num(D / 10.0))));
+            hot.addView(ui.note(T.f("How often each digit came up in each position. A fair draw gives every cell %s; lit cells came "
+                    + "up more, dark ones less.", Fmt.num(D / 10.0))));
             hot.addView(new Charts.Heat(a, o.freq.positions), ui.matchWrap(8));
         } else {
             hot.addView(ui.note(T.f("Times each number was drawn; a fair draw gives each %s.", Fmt.num(o.freq.values.get(0).expected))));
@@ -104,7 +106,7 @@ final class StatsTab {
             LinearLayout row = ui.hbox();
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(0, ui.dp(5), 0, 0);
-            TextView name = ui.text(c.label, 14, Theme.monoBold(a), Ui.zColor(c.z));
+            TextView name = ui.text(c.label, 14.5f, Theme.monoMedium(a), Ui.zColor(c.z));
             row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             row.addView(ui.text(Fmt.num(c.observed) + "  " + Fmt.signed(c.z) + "σ", Ui.SMALL, Theme.monoMedium(a), Theme.MUTED));
             l.addView(row);
@@ -130,7 +132,7 @@ final class StatsTab {
             int col = !Double.isNaN(k.lo) && k.lo > 0 ? Theme.GREEN : !Double.isNaN(k.hi) && k.hi < 0 ? Theme.MUTED : Theme.TEXT;
             c.addView(ui.row(new String[]{(top ? "★ " : i + ". ") + k.model.shortTitle(), SummaryTab.score(k.mean),
                     SummaryTab.score(k.lo) + " … " + SummaryTab.score(k.hi)}, w, false,
-                    new int[]{top ? Theme.AMBER_LIGHT : 0, col, 0}));
+                    new int[]{top ? Theme.TEXT : 0, col, 0}));
         }
         String evidence = Double.isNaN(r.mcP) ? T.t("Too few draws to test for an advantage.")
                 : r.advantage ? T.f("The top model beats chance (Monte Carlo p = %s, allowing for picking the best of %d).", Combi.pText(r.mcP), r.ranking.size())
@@ -139,8 +141,8 @@ final class StatsTab {
         c.addView(verdict(a, r.advantage ? 0.01 : 0.5, evidence));
         LinearLayout cand = ui.details(c, T.t("Each model's candidate today"));
         for (Recommender.Rank k : r.ranking) {
-            TextView name = ui.text(k.model.title(), 13, Theme.uiSemi(a), k == best ? Theme.AMBER_LIGHT : Theme.TEXT_SOFT);
-            name.setPadding(0, ui.dp(10), 0, ui.dp(6));
+            TextView name = ui.text(k.model.title(), 13.5f, Theme.uiMedium(a), k == best ? Theme.TEXT : Theme.TEXT_SOFT);
+            name.setPadding(0, ui.dp(12), 0, ui.dp(8));
             cand.addView(name);
             cand.addView(ui.balls(g, k.nums, k.extra, Ui.NUM_S));
             cand.addView(ui.note(T.f("Model's estimate %s · theoretical %s", Combi.oneIn(k.modelP), Combi.oneIn(r.theoryP))), ui.matchWrap(4));
@@ -153,12 +155,12 @@ final class StatsTab {
                 + "same data always gives the same recommendation.")));
     }
 
-    /** A verdict line coloured by its p-value: green within chance, amber below 0.05, coral below 0.001. */
+    /** A verdict line with a dot by its p-value: green within chance, amber (worth a look) below 0.05. */
     static LinearLayout verdict(MainActivity a, double p, String text) {
-        int color = Double.isNaN(p) ? Theme.DIM : p < 0.001 ? Theme.CORAL : p < 0.05 ? Theme.AMBER : Theme.GREEN;
+        int color = Double.isNaN(p) ? Theme.DIM : p < 0.05 ? Theme.AMBER : Theme.GREEN;
         LinearLayout v = a.ui.status(color, Double.isNaN(p) ? T.t("Not enough data") : p < 0.001 ? T.t("Very unlikely by chance")
                 : p < 0.05 ? T.t("Unusual (p < 0.05)") : T.t("Within chance"), text);
-        v.setPadding(0, a.ui.dp(10), 0, 0);
+        v.setPadding(0, a.ui.dp(12), 0, 0);
         return v;
     }
 }

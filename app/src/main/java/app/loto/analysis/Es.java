@@ -85,8 +85,12 @@ final class Es {
                 "Mostrar %d días más");
         p("The blue tile is the quinta (fifth digit), where it was published.",
                 "La ficha azul es la quinta (quinta cifra), donde se publicó.");
-        p("The red ball is the superbalota.",
-                "La balota roja es la superbalota.");
+        p("The blue tile is the superbalota.",
+                "La ficha azul es la superbalota.");
+        p("Off",
+                "No");
+        p("On",
+                "Sí");
         p("Audit: how ordinary each draw is, from 100 (completely typical) down; unusual draws are expected now and then (about 3 in 100 fair draws score below 10).",
                 "Auditoría: qué tan común es cada sorteo, de 100 (completamente típico) hacia abajo; es normal que de vez en cuando salga uno inusual (cerca de 3 de cada 100 sorteos justos quedan por debajo de 10).");
         p("HISTORY STORED",
@@ -383,8 +387,8 @@ final class Es {
                 "NÚMEROS CALIENTES Y FRÍOS");
         p("descriptive",
                 "descriptivo");
-        p("How often each digit came up in each position. A fair draw gives every cell %s; warm cells came up more, cool ones less.",
-                "Cuántas veces salió cada cifra en cada posición. Un sorteo justo da %s en cada casilla; las cálidas salieron más, las frías menos.");
+        p("How often each digit came up in each position. A fair draw gives every cell %s; lit cells came up more, dark ones less.",
+                "Cuántas veces salió cada cifra en cada posición. Un sorteo justo da %s en cada casilla; las iluminadas salieron más, las oscuras menos.");
         p("Times each number was drawn; a fair draw gives each %s.",
                 "Veces que salió cada número; un sorteo justo da %s a cada uno.");
         p("Most frequent",

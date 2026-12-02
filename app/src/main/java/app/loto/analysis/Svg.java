@@ -45,7 +45,7 @@ final class Svg {
         int a = argb >>> 24;
         float r = ((argb >> 16) & 0xFF) / 255f, g = ((argb >> 8) & 0xFF) / 255f, b = (argb & 0xFF) / 255f;
         float l = 0.2126f * r + 0.7152f * g + 0.0722f * b;
-        int[] ramp = {0xFF161C28, 0xFF5A3410, 0xFFB86A1E, 0xFFEB9438, 0xFFF4BC7C, 0xFFFFF4E6};
+        int[] ramp = {0xFF0B0D12, 0xFF262B34, 0xFF5E6878, 0xFFA3ACB8, 0xFFE6EAF0, 0xFFFFFFFF}; // black to silver to white
         float[] at = {0f, 0.18f, 0.38f, 0.58f, 0.8f, 1f};
         int i = 0;
         while (i < at.length - 2 && l > at[i + 1]) i++;
@@ -354,25 +354,26 @@ final class Svg {
         return c != null;
     }
 
-    /** Paints every fill with a vertical gradient of the theme's light, from `top` to `bottom`, alpha kept. */
-    void tint(int top, int bottom) {
+    /** Paints every fill with a vertical gradient through {@code colours} at {@code stops}, top to bottom, alpha kept. */
+    void tint(int[] colours, float[] stops) {
         for (Shape sh : shapes) {
             if (sh.fill == null) continue;
             int a = sh.fill.getAlpha();
-            sh.fill.setShader(new LinearGradient(0, viewBox.top, 0, viewBox.bottom, top, bottom, Shader.TileMode.CLAMP));
+            sh.fill.setShader(new LinearGradient(0, viewBox.top, 0, viewBox.bottom, colours, stops, Shader.TileMode.CLAMP));
             sh.fill.setColor(0xFFFFFFFF);
             sh.fill.setAlpha(a);
         }
     }
 
     /**
-     * A logo in the app's look. A one-colour silhouette (the official logos are) is painted in the warm-white to
-     * amber light of the theme; a multi-colour design keeps its shading with every colour moved onto the theme.
+     * A logo in the app's look. A one-colour silhouette (the official logos are) is painted in polished silver, as
+     * Nova's big figures (white at the top, a cool silver at the foot); a multi-colour design keeps its shading with
+     * every colour moved onto a black-to-white silver ramp.
      */
     static Svg themed(byte[] svg) throws Exception {
         Svg plain = parse(new java.io.ByteArrayInputStream(svg), null);
         if (plain.monochrome()) {
-            plain.tint(Theme.LED, Theme.AMBER);
+            plain.tint(new int[]{0xFFFFFFFF, 0xFFE6EAF0, 0xFFA3ACB8}, new float[]{0f, 0.42f, 1f});
             return plain;
         }
         return parse(new java.io.ByteArrayInputStream(svg), THEME);
