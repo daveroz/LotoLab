@@ -28,11 +28,11 @@ and aren't published to the `latest` release. (The same keystore as Worldly's wo
 1. Install the APK (allow "install unknown apps").
 2. Open **LotoLab**. The bundled history loads at once; the newest results are fetched in the background,
    by themselves: on opening, on coming back after a while, and every 15 minutes while the app is open.
-   There's no refresh button and no title bar: the screen starts straight with the lotteries' logos.
+   There's no refresh button: the page starts with a face and the open tab's name, then the lotteries' logos.
 3. Swipe left or right through the lotteries' logos (or tap the one at the side), choose one of its draws
-   (Mañana / Tarde / Noche, Baloto / Revancha), then a tab. Switching lottery always starts on its first draw
-   (Dorado Mañana, Baloto). It opens on **Summary**; the other tabs are for going deeper, always over the
-   whole history.
+   (Mañana / Tarde / Noche, Baloto / Revancha), then a tab in the bar at the bottom (Summary, History, Stats).
+   Switching lottery always starts on its first draw (Dorado Mañana, Baloto). It opens on **Summary**; the
+   other tabs are for going deeper, always over the whole history.
 4. Allow notifications when asked (Android 13+) to be told as soon as a result is out.
 
 ## Lotteries and draws
@@ -58,9 +58,9 @@ the chance draws from early 2023. Every result is stored by lottery, draw, date 
 
 | Tab | What it shows |
 |---|---|
-| **Summary** | Only the essentials: the latest result (its figures in one line: evens, odds, sum, la pata, quinta; and its audit), the next draw, a warning only when data is missing or old; **today's recommendation** (the top-ranked model's pick for the next draw, its probability, and whether any model beats chance); for El Dorado, **what you win**: the net prize of each bet (4 cifras, 3 cifras, pata, uña, combinado) for $200, $500, $1.000, $2.000 or $5.000; and **notifications**: just a switch beside the title (turning it on when Android blocks LotoLab's notifications asks to allow them) |
-| **History** | Every stored result grouped by date with the full weekday name and time, each with its audit (how ordinary the draw is, 0–100); the schedule; how much history is stored, any result that should be out but isn't, the last refresh and which sources answered |
-| **Stats** | Three cards, in this order: the **chance of the top prize** (1 in 10,000 for chance, 1 in 15,401,568 for Baloto, 1 in 575,757 for MiLoto); the **hot and cold** digits or numbers (most and least frequent with their expected value and a chi-square p-value; for chance a table of each digit in each position); and today's **model ranking** (out-of-sample score with 95% CI, the Monte Carlo test, each model's candidate). The depth is folded under ▸ details |
+| **Summary** | Only the essentials: the latest result (its figures in one line: evens, odds, sum, la pata, quinta; and its audit), the next draw, a warning only when data is missing or old; **today's recommendation** (the top-ranked model's pick for the next draw, its probability, and whether any model beats chance); for El Dorado, **what you win**: the net prize of each bet (4 cifras, 3 cifras, pata, uña, combinado) for $200, $500, $1.000, $2.000 or $5.000; and **notifications**: one row with an Off / On choice (turning it on when Android blocks LotoLab's notifications asks to allow them) |
+| **History** | Every stored result, a row a day with the full weekday name and time, each with its audit (how ordinary the draw is, 0–100); the schedule; how much history is stored, any result that should be out but isn't, the last refresh and which sources answered |
+| **Stats** | Three cards, in this order: the **chance of the top prize** (1 in 10,000 for chance, 1 in 15,401,568 for Baloto, 1 in 575,757 for MiLoto); the **hot and cold** digits or numbers (most and least frequent with their expected value and a chi-square p-value; for chance a table of each digit in each position); and today's **model ranking** (out-of-sample score with 95% CI, the Monte Carlo test, each model's candidate). The depth is folded under rows that open with a chevron |
 
 ## Notifications
 About ten minutes after each draw of a lottery you follow, the app checks that draw's source (only that
@@ -68,7 +68,7 @@ one) and posts a notification with the numbers and the draw's audit: "Dorado Ma�
 Tuesday 17 November · ordinary draw (63/100)". If the result isn't published yet it checks again every
 15 minutes for up to four hours. It uses an alarm Android lets fire in battery-saving mode (no exact-alarm
 permission) and a job that waits for a network; a job every three hours re-arms it, and it's re-armed after
-a restart or an update. Each lottery has its own on/off switch on Summary (all on by default). Tapping a
+a restart or an update. Each lottery has its own Off / On choice on Summary (all on by default). Tapping a
 notification opens that lottery and draw on Summary. Results the app already showed you aren't announced.
 
 ## Language
@@ -81,10 +81,11 @@ translation changes a placeholder.
 The carousel shows each lottery's logo from `app/src/main/assets/logos/<lottery>.svg` (`dorado.svg`,
 `baloto.svg`, `miloto.svg`), drawn at runtime by a small SVG renderer (`Svg.java`: paths, shapes, groups,
 transforms, gradients, clip paths) so they stay sharp at any size and keep their proportions. Single-colour
-logos take the theme's amber light as a gradient; multicolour ones are mapped tone by tone onto the theme.
+logos are drawn in polished silver, as Nova's big figures (white at the top, #E6EAF0 at 42%, a cool silver
+#A3ACB8 at the foot); multicolour ones are mapped tone by tone onto a black-to-white silver ramp.
 
 ## The app icon
-Kept minimal: a lottery ball whose band is a ring chart of three shares, around its number (a 7, in Carbon+):
+(Still the 1.x amber design; the app itself moved to Nova in 2.00.) Kept minimal: a lottery ball whose band is a ring chart of three shares, around its number (a 7, in Carbon+):
 lottery analysis at a glance, readable down to the smallest launcher size. It sits on the family background of
 Worldly's and SAB Monitor's icons: a graphite stage over a tilted street grid with its avenue and park, a
 vignette and a hairline edge. It's lit the way Worldly's widgets are since 1.55, as light sources in a dark,
@@ -172,29 +173,43 @@ schedules and formats), `Holidays` (Colombian holidays), `Draw`, `History` (CSV 
 record, the model explorer and the lotto prize tiers are still in the engine, with their tests, but no screen
 shows them since 1.5.
 Language: `T` (device language, number formats) and `Es` (the Spanish texts), plus `Fmt` for dates and times.
-App: `MainActivity` (carousel, selectors, tabs, background work), `LogoCarousel` + `Svg` (the logos), `SummaryTab`, `HistoryTab`,
-`StatsTab`, `Charts` (the digit table), `Ui` (cards, expandable details, segmented controls, chips, buttons, number tiles, tables),
-`Glass` (glass, the amber key, lit, lamps), `Controls` (the switch, equal-cell chips), `Icon` (solid icons), `Data` (bundled + stored
-history, recommendation log), `Fetcher` (sources), `Net`,
-`Notifier` + `DrawAlarmReceiver` + `ResultJobService` + `BootReceiver` (notifications), and from Worldly
-`Theme` and `StageView`.
+App: `MainActivity` (the head, carousel, draws, tab bar, background work), `LogoCarousel` + `Svg` (the logos), `SummaryTab`, `HistoryTab`,
+`StatsTab`, `Charts` (the digit table), `Ui` (sections, cards and list rows, expandable details, buttons, number tiles, tables),
+`Theme` (Nova's colours, type, cards, rings, wells, lit and dark buttons, silver figures), `StageView` (the black room),
+`Data` (bundled + stored history, recommendation log), `Fetcher` (sources), `Net`,
+`Notifier` + `DrawAlarmReceiver` + `ResultJobService` + `BootReceiver` (notifications). From Worldly, as Nova
+draws it (unchanged apart from the package): `Scene` (the light), `Look`, `Stage` (the cards' glass and rim),
+`Optics` (the glint), `Lens`, `Segmented`, `GlassBar` + `BackdropFrame` (the frosted tab bar), `Glyph` (line icons,
+plus LotoLab's ball, chart and bell) and `Face` (the eyes, from `assets/eyes.bin`).
 
 ## Visual language
-Fuji-App's crystal style on Worldly's stage. Behind everything, the same "light in fog" as Worldly and SAB
-Monitor: a dark stage in amber haze, a chase of lamps blooming along the top, fog banks drifting through and
-film grain, lighter and darker specks, over the whole screen (`StageView`). On it, Fuji-App's glass
-(`Glass`): cards of charcoal glass, kept quiet and a little solid, a touch lighter at the top left and deeper at
-the bottom, with a faint sheen, grain and a hairline rim brightest at the corners that catch the light; the
-glass picks up the stage's key light behind it (cards near the top right glow a little warmer, and their rim
-warms where the light falls) and is redrawn as the page scrolls under it. Section titles sit above their cards
-in spaced amber capitals.
+Since 2.00, **Nova**: Worldly's visual language (the `Nova_Visuals` repository), the same as Worldly's app.
 
-Controls are Fuji-App's: the lottery's draws and the sections (Summary, History, Stats) are two segmented
-controls of the same size, a recessed well with the chosen one a lighter lens of glass; a set of choices (the
-amount bet) is equal cells across the card, the chosen one lit (an amber wash with the light bleeding in from a
-glowing edge, inside its bounds, so it's never bigger than the others); notifications are a glass switch; the
-key action of a card is solid amber; status lights are lamps blooming in their colour. Icons are solid, drawn in code (`Icon`). Carbon+ type throughout. The analysis adds
-a cool blue for "cold" / below expectation and coral for strong deviations.
+- **The room** is pure black (`StageView`). Under the status bar the page fades into it, and above the tab bar.
+- **One light**, Worldly's ice at rest (`Scene.idle()`: #8FCBFF, deep #2F7FE8, hot #E9F6FF), for what's on, live
+  or above expectation: the extra number's tile, a draw due any minute, the digits and numbers that came up more.
+  **Green** means fine (an ordinary draw, a source that answered, a model that beats chance) and **amber** means
+  "needs a look" (an unusual draw, a missing result, a source that didn't answer, p < 0.05), always with words.
+  Nothing else is coloured: no second accent, no coral or cool blue for cold numbers, which simply go dim.
+- **Cards** are deep navy glass (#090B12 at 96%) that read by their edges: an icy rim (#E2EEFF), 13% all round and
+  50% at the top left corner, a bevel inside it and a small glint where it turns (`Stage`, `Optics`); corners 22.
+  Lists are rows with hairlines between them (ice 7%, 18 in from each side). A quiet heading in spaced muted
+  capitals sits over each group, its kind (theoretical, descriptive, predictive evidence) in a small tag at the right;
+  a dim hint under a group says what it means.
+- **The head** of the page: the face (`Face`, the robot eyes from Worldly) in a glass ring, which winks when you change
+  tab, gets excited when you change lottery and wakes when touched; beside it the tab's name in Bold capitals and
+  the lottery in a line under it. Then the logos, in silver.
+- **Choices** of a few are a segmented control (`Segmented`): the lottery's draws, the amount bet on El Dorado and
+  notifications Off / On. A recessed track, the chosen one white on a raised pill that slides to it in 240 ms.
+- **The tabs** are a frosted glass bar docked at the bottom (`GlassBar` over a `BackdropFrame`: the page blurs
+  through it), each a line icon over its name; the open one white with a filled icon. Changing tab fades the page in
+  and lifts it 6 dp.
+- **Numbers** sit on tiles of dark navy glass with an icy rim, the figures in polished silver (white to #E6EAF0 to
+  #A3ACB8, `Theme.Chrome`); the extra number (the quinta, the superbalota) is lit in the ice light with dark ink.
+  Big figures (the chance of the top prize) are silver too.
+- **Type** is Futura 100: Text Medium for everything you read and for figures, Bold for capitals (labels, headings,
+  buttons, tabs). Sizes were set for Carbon+, the font before, and are drawn at the same capital height
+  (`Theme.FONT_SCALE` = 0.58 / 0.754). Sentence case for what you read; Bold only in capitals.
 
 ## Play responsibly
 Every lottery ticket has a negative expected return. The recommendations are for curiosity and

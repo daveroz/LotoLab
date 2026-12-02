@@ -3,20 +3,20 @@ package app.loto.analysis;
 import android.app.Activity;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.Locale;
 
 /**
- * Building blocks of every screen, in Fuji-App's crystal style over Worldly's stage: cards of glass with their titles
- * above, segmented controls, equal-cell chips, a switch, solid amber for the key action, icons in bubbles of glass,
- * lamps for status, and spaced capital labels.
+ * Building blocks of every screen, in Nova (Worldly's language): a quiet heading in spaced capitals over each group,
+ * the group in a card of navy glass that reads by its edges, hairlines between rows, a segmented control for a few
+ * choices, dark glass buttons, a dot (green: fine, amber: needs a look) for status, and numbers on tiles of dark glass
+ * in polished silver, the extra number lit.
  */
 final class Ui {
     final Activity a;
@@ -49,8 +49,9 @@ final class Ui {
         return lp;
     }
 
+    /** Text in Futura, its size as tuned for Carbon+ (drawn at the same capital height, {@link Theme#FONT_SCALE}). */
     TextView text(String s, float sp, Typeface tf, int color) {
-        TextView t = new TextView(a);
+        TextView t = new Theme.FringeText(a);
         t.setText(s);
         t.setTextSize(sp);
         t.setTypeface(tf);
@@ -58,7 +59,23 @@ final class Ui {
         return t;
     }
 
-    // Text sizes (sp), set for small phones: readable without crowding.
+    /** Dark text on something light (the light pill, a lit tile). */
+    TextView ink(String s, float sp, Typeface tf) {
+        return text(s, sp, tf, Theme.INK);
+    }
+
+    /** Big figures in polished silver ({@link Theme.Chrome}). */
+    TextView chrome(String s, float sp) {
+        TextView t = new Theme.Chrome(a);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTypeface(Theme.uiMedium(a));
+        t.setTextColor(0xFFFFFFFF);
+        t.setIncludeFontPadding(false);
+        return t;
+    }
+
+    // Text sizes (sp, as tuned for Carbon+), set for small phones: readable without crowding.
     static final float BODY = 14.5f, NOTE = 13f, LABEL = 11f, SMALL = 12f;
 
     /** Body copy. */
@@ -75,6 +92,15 @@ final class Ui {
         return t;
     }
 
+    /** A note under a group, small and dim. */
+    TextView hint(LinearLayout parent, String s) {
+        TextView t = text(s, 12.5f, Theme.uiMedium(a), Theme.DIM);
+        t.setPadding(dp(4), dp(10), dp(4), 0);
+        t.setLineSpacing(dp(2), 1f);
+        parent.addView(t, matchWrap(0));
+        return t;
+    }
+
     TextView label(String s, int color) {
         TextView t = text(s, LABEL, Theme.uiBold(a), color);
         Theme.label(a, t);
@@ -84,66 +110,101 @@ final class Ui {
 
     // ---------------------------------------------------------------- cards
 
-    /** Card corners, as in Fuji-App: rounded squares kept tight. */
-    static final float CARD_RADIUS = 13;
+    /** Card corners, as Nova's list cards. */
+    static final float CARD_RADIUS = 22;
 
-    /** A section title above its card: spaced capitals in the key light. */
+    /** A quiet heading over a group: small spaced capitals, muted. */
     private TextView sectionTitle(String title) {
-        TextView t = text(title, 11.5f, Theme.uiBold(a), Theme.AMBER_LIGHT);
-        Theme.label(a, t);
-        t.setTextSize(11.5f);
+        TextView t = text(title.toUpperCase(T.L), 11.5f, Theme.uiBold(a), Theme.MUTED);
+        t.setLetterSpacing(0.2f);
         t.setMaxLines(1);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         return t;
     }
 
-    /** A card of glass with its title above it, as Fuji-App lays out its sections. Returns the card to fill. */
+    /** A heading over a group, 30 dp above it and 12 dp below, with what kind of figures it holds on the right. */
+    void section(LinearLayout parent, String title, String kind) {
+        LinearLayout head = hbox();
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(dp(4), dp(30), dp(2), dp(12));
+        head.addView(sectionTitle(title), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (kind != null) head.addView(tag(kind, Theme.MUTED), wrap(8));
+        parent.addView(head, matchWrap(0));
+    }
+
+    /** A card of glass with its heading above it. Returns the card to fill. */
     LinearLayout card(LinearLayout parent, String title) {
         return card(parent, title, null);
     }
 
-    /** A card whose title carries what kind of figures it holds: descriptive, theoretical or predictive evidence. */
+    /** A card whose heading carries what kind of figures it holds: descriptive, theoretical or predictive evidence. */
     LinearLayout card(LinearLayout parent, String title, String kind) {
-        if (title != null) {
-            LinearLayout head = hbox();
-            head.setGravity(Gravity.CENTER_VERTICAL);
-            head.setPadding(dp(4), 0, dp(2), 0);
-            head.addView(sectionTitle(title), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            if (kind != null) head.addView(tag(kind, Theme.COOL), wrap(8));
-            LinearLayout.LayoutParams hp = matchWrap(24);
-            hp.bottomMargin = dp(10);
-            parent.addView(head, hp);
-        }
+        if (title != null) section(parent, title, kind);
         LinearLayout c = vbox();
-        c.setBackground(Theme.glass(a, CARD_RADIUS));
-        c.setPadding(dp(16), dp(14), dp(16), dp(14));
+        c.setBackground(Theme.card(a, CARD_RADIUS));
+        c.setPadding(dp(18), dp(16), dp(18), dp(16));
         parent.addView(c, matchWrap(title == null ? 14 : 0));
         return c;
     }
 
+    /** A card holding rows ({@link #listRow}), hairlines between them, with its heading above. */
+    LinearLayout listCard(LinearLayout parent, String title, String kind) {
+        if (title != null) section(parent, title, kind);
+        LinearLayout c = vbox();
+        c.setBackground(Theme.card(a, CARD_RADIUS));
+        c.setPadding(0, dp(4), 0, dp(4));
+        parent.addView(c, matchWrap(title == null ? 14 : 0));
+        return c;
+    }
+
+    /** A row in a list card, a hairline 18 dp in from each side over it unless it's the {@code first}. */
+    LinearLayout listRow(LinearLayout card, boolean first) {
+        if (!first) card.addView(hairline(18));
+        LinearLayout row = hbox();
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(18), dp(14), dp(16), dp(14));
+        card.addView(row, matchWrap(0));
+        return row;
+    }
+
+    /** A hairline, ice at 7%, {@code inDp} in from each side. */
+    View hairline(int inDp) {
+        View line = new View(a);
+        line.setBackgroundColor(Theme.hairline());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.7f)));
+        lp.leftMargin = dp(inDp);
+        lp.rightMargin = dp(inDp);
+        line.setLayoutParams(lp);
+        return line;
+    }
+
     /**
-     * Details that stay folded until tapped, so a card shows its key finding first and keeps the depth one tap
-     * away: a chevron and the title in the key light. Returns the container to fill.
+     * Details that stay folded until tapped, so a card shows its key finding first and keeps the depth one tap away:
+     * a hairline, the title, and a chevron at the end that turns down when open. Returns the container to fill.
      */
     LinearLayout details(LinearLayout parent, String title) {
         final LinearLayout box = vbox();
         box.setVisibility(View.GONE);
+        View line = hairline(0);
+        ((LinearLayout.LayoutParams) line.getLayoutParams()).topMargin = dp(12);
+        parent.addView(line);
         LinearLayout head = hbox();
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.setPadding(0, dp(10), 0, dp(6));
-        final Icon chevron = new Icon(a, Icon.Kind.CHEVRON_RIGHT, Theme.AMBER_LIGHT);
-        head.addView(chevron, new LinearLayout.LayoutParams(dp(14), dp(14)));
-        TextView t = text(title, 13, Theme.uiSemi(a), Theme.AMBER_LIGHT);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tp.leftMargin = dp(8);
-        head.addView(t, tp);
+        head.setPadding(0, dp(12), 0, dp(4));
+        TextView t = text(title, 13.5f, Theme.uiMedium(a), Theme.TEXT_SOFT);
+        head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final ImageView chevron = new ImageView(a);
+        chevron.setImageDrawable(new Glyph(Glyph.CHEVRON, Theme.OFF, false, 1.8f));
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(dp(18), dp(18));
+        cp.leftMargin = dp(10);
+        head.addView(chevron, cp);
         head.setClickable(true);
         head.setOnClickListener(v -> {
             boolean open = box.getVisibility() != View.VISIBLE;
             box.setVisibility(open ? View.VISIBLE : View.GONE);
-            chevron.setRotation(open ? 90 : 0);
+            chevron.animate().rotation(open ? 90 : 0).setDuration(200).start();
         });
-        parent.addView(head, matchWrap(4));
+        parent.addView(head, matchWrap(0));
         parent.addView(box, matchWrap(0));
         return box;
     }
@@ -151,88 +212,33 @@ final class Ui {
     // ---------------------------------------------------------------- choices
 
     /**
-     * Sections or filters in a glass capsule (a segmented control): a recessed well, the chosen one a lighter lens of
-     * glass with its name in white, the others muted. Every segmented control is the same size.
+     * A choice of a few options ({@link Segmented}): a recessed track, the chosen one white on a raised pill that
+     * slides to whatever is picked. {@code onPick} hears the new choice.
      */
-    LinearLayout segmented(LinearLayout parent, String[] options, int selected, java.util.function.IntConsumer onPick, int topDp) {
-        LinearLayout track = hbox();
-        track.setBackground(Theme.glass(a, 13, Glass.Tone.WELL));
-        int pad = dp(4);
-        track.setPadding(pad, pad, pad, pad);
-        for (int i = 0; i < options.length; i++) {
-            final int idx = i;
-            boolean on = i == selected;
-            TextView t = label(options[i], on ? Theme.TEXT : Theme.MUTED);
-            t.setTextSize(10.5f);
-            t.setLetterSpacing(0.2f);
-            t.setGravity(Gravity.CENTER);
-            t.setMaxLines(1);
-            t.setAutoSizeTextTypeUniformWithConfiguration(7, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-            t.setMinHeight(dp(38));
-            t.setPadding(dp(4), 0, dp(4), 0);
-            if (on) t.setBackground(Theme.glass(a, 9, Glass.Tone.LENS));
-            t.setClickable(true);
-            t.setFocusable(true);
-            if (on) t.setSelected(true);
-            t.setOnClickListener(v -> onPick.accept(idx));
-            track.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        }
-        parent.addView(track, matchWrap(topDp));
-        return track;
+    Segmented segmented(LinearLayout parent, String[] options, int selected, java.util.function.IntConsumer onPick, int topDp) {
+        Segmented s = new Segmented(a, options, (int[]) null, selected, onPick::accept);
+        parent.addView(s, matchWrap(topDp));
+        return s;
     }
 
-    /**
-     * A set of choices as equal cells, edge to edge across the card in even rows: the chosen one lit, never bigger or
-     * smaller than the rest. Labels shrink to fit their cell.
-     */
-    Controls.ChipGrid chips(LinearLayout parent, String[] options, int selected, java.util.function.IntConsumer onPick, int topDp) {
-        Controls.ChipGrid grid = new Controls.ChipGrid(a, dp(8), dp(38));
-        for (int i = 0; i < options.length; i++) {
-            final int idx = i;
-            boolean on = i == selected;
-            TextView t = label(options[i], on ? Theme.AMBER_LIGHT : Theme.MUTED);
-            t.setLetterSpacing(0.12f);
-            t.setGravity(Gravity.CENTER);
-            t.setMaxLines(1);
-            t.setAutoSizeTextTypeUniformWithConfiguration(7, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-            t.setPadding(dp(6), 0, dp(6), 0);
-            t.setBackground(on ? Theme.lit(a, 10, false) : Theme.glassPressable(a, 10, Glass.Tone.PANE));
-            t.setClickable(true);
-            t.setFocusable(true);
-            if (on) t.setSelected(true);
-            t.setOnClickListener(v -> onPick.accept(idx));
-            grid.addView(t);
-        }
-        parent.addView(grid, matchWrap(topDp));
-        return grid;
+    /** A choice among amounts: a segmented control too (the same for every choice of a few). */
+    Segmented chips(LinearLayout parent, String[] options, int selected, java.util.function.IntConsumer onPick, int topDp) {
+        return segmented(parent, options, Math.max(0, selected), onPick, topDp);
     }
 
     // ---------------------------------------------------------------- buttons
 
-    /** The key action of a screen: solid amber, its label in the night's warm ink. */
-    TextView primaryButton(String label, Icon.Kind icon, View.OnClickListener l) {
-        return button(label, icon, Glass.Key.INK, Glass.Key.INK, Theme.key(a, -1), l);
-    }
-
-    /** A button of glass, its icon in the key light. */
-    TextView secondaryButton(String label, Icon.Kind icon, View.OnClickListener l) {
-        return button(label, icon, Theme.TEXT, Theme.AMBER_LIGHT, Theme.glassPressable(a, -1, Glass.Tone.PANE), l);
-    }
-
-    TextView secondaryButton(String label, View.OnClickListener l) {
-        return secondaryButton(label, null, l);
-    }
-
-    private TextView button(String label, Icon.Kind icon, int color, int iconColor, android.graphics.drawable.Drawable bg, View.OnClickListener l) {
+    /** A quieter action: navy glass with an icy rim, its label in white capitals, a glyph before it. */
+    TextView secondaryButton(String label, int glyph, View.OnClickListener l) {
         TextView b = new Centred(a);
         b.setText(label);
-        b.setTextColor(color);
+        b.setTextColor(Theme.ON);
         Theme.label(a, b);
         b.setTextSize(12);
+        b.setLetterSpacing(0.16f);
         b.setMaxLines(1);
-        b.setAutoSizeTextTypeUniformWithConfiguration(7, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-        if (icon != null) {
-            Icon.Glyph g = new Icon.Glyph(icon, iconColor);
+        if (glyph >= 0) {
+            Glyph g = new Glyph(glyph, Theme.ON, false, 2f);
             g.setBounds(0, 0, dp(17), dp(17));
             b.setCompoundDrawablesRelative(g, null, null, null);
             b.setCompoundDrawablePadding(dp(9));
@@ -240,7 +246,7 @@ final class Ui {
         b.setGravity(Gravity.CENTER);
         b.setMinHeight(dp(48));
         b.setPadding(dp(16), 0, dp(16), 0);
-        b.setBackground(bg);
+        b.setBackground(Theme.pressable(Theme.dark(a, 14, false), Theme.dark(a, 14, true)));
         b.setClickable(true);
         b.setFocusable(true);
         b.setOnClickListener(l);
@@ -248,7 +254,7 @@ final class Ui {
     }
 
     /** A button's label with its icon beside it, the two centred together (a plain TextView keeps the icon at the edge). */
-    static final class Centred extends TextView {
+    static final class Centred extends Theme.FringeText {
         private final int least;
 
         Centred(android.content.Context c) {
@@ -270,40 +276,25 @@ final class Ui {
     }
 
     /**
-     * A setting that's just on or off: its name in spaced amber capitals, as a section title, and a switch beside it;
-     * the whole row toggles it. {@code description} is what a screen reader says.
+     * A setting that's just on or off, as a list card's row under its heading: a glyph, what it is, and a two-option
+     * segmented control (Off, On) at its end. {@code l} hears when it's flipped; {@code description} is what it's for.
      */
     LinearLayout switchRow(LinearLayout parent, String title, String description, boolean on, View.OnClickListener l) {
-        LinearLayout row = hbox();
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(4), 0, dp(2), 0);
-        row.addView(sectionTitle(title), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        Controls.Switch sw = new Controls.Switch(a);
-        sw.setChecked(on);
-        row.addView(sw);
-        row.setClickable(true);
-        row.setFocusable(true);
-        row.setContentDescription(description);
-        if (android.os.Build.VERSION.SDK_INT >= 30) row.setStateDescription(on ? "on" : "off"); // Android 11+
-        row.setOnClickListener(l);
-        parent.addView(row, matchWrap(24));
+        LinearLayout card = listCard(parent, title, null);
+        LinearLayout row = listRow(card, true);
+        ImageView icon = new ImageView(a);
+        icon.setImageDrawable(new Glyph(Glyph.BELL, Theme.TEXT_SOFT, false, 1.7f));
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(22), dp(22));
+        ip.rightMargin = dp(14);
+        row.addView(icon, ip);
+        TextView name = text(description, 15, Theme.uiMedium(a), Theme.TEXT);
+        row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Segmented s = new Segmented(a, new String[]{T.t("Off"), T.t("On")}, (int[]) null, on ? 1 : 0, i -> l.onClick(row));
+        s.setContentDescription(description);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(dp(128), ViewGroup.LayoutParams.WRAP_CONTENT);
+        sp.leftMargin = dp(10);
+        row.addView(s, sp);
         return row;
-    }
-
-    EditText input(String hint, boolean digitsOnly) {
-        final EditText e = new EditText(a);
-        e.setInputType(digitsOnly ? InputType.TYPE_CLASS_NUMBER : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        e.setSingleLine(true);
-        e.setHint(hint);
-        e.setTextSize(15);
-        e.setTypeface(Theme.monoMedium(a));
-        e.setTextColor(Theme.TEXT);
-        e.setHintTextColor(Theme.DIM);
-        e.setHighlightColor(0x55EB9438);
-        e.setPadding(dp(12), dp(11), dp(12), dp(11));
-        e.setBackground(Theme.well(a, 12, false));
-        e.setOnFocusChangeListener((v, focused) -> e.setBackground(Theme.well(a, 12, focused)));
-        return e;
     }
 
     void addWeighted(LinearLayout row, View v, int leftMarginDp) {
@@ -312,44 +303,47 @@ final class Ui {
         row.addView(v, lp);
     }
 
-    /** A hairline between rows. */
     /**
      * One row of a small table: equal-height cells with the given weights; the first cell left-aligned, the rest
-     * right-aligned figures. Header rows are dim labels.
+     * right-aligned figures. Header rows are dim spaced capitals.
      */
     LinearLayout row(String[] cells, float[] weights, boolean header, int[] colors) {
         LinearLayout r = hbox();
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(0, dp(header ? 2 : 5), 0, dp(header ? 4 : 5));
+        r.setPadding(0, dp(header ? 2 : 6), 0, dp(header ? 6 : 6));
         for (int i = 0; i < cells.length; i++) {
-            TextView t = header ? text(cells[i], LABEL, Theme.uiBold(a), Theme.DIM)
-                    : text(cells[i], i == 0 ? NOTE : NOTE, i == 0 ? Theme.uiMedium(a) : Theme.monoMedium(a),
-                    colors != null && colors[i] != 0 ? colors[i] : i == 0 ? Theme.TEXT_SOFT : Theme.TEXT);
+            TextView t;
+            if (header) {
+                t = text(cells[i].toUpperCase(T.L), 10, Theme.uiBold(a), Theme.DIM);
+                t.setLetterSpacing(0.16f);
+            } else {
+                t = text(cells[i], NOTE, Theme.uiMedium(a),
+                        colors != null && colors[i] != 0 ? colors[i] : i == 0 ? Theme.TEXT_SOFT : Theme.TEXT);
+            }
             t.setGravity(i == 0 ? Gravity.START : Gravity.END);
             r.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, weights[i]));
         }
         return r;
     }
 
+    /** A hairline between rows inside a card. */
     View divider() {
-        View v = new View(a);
-        v.setBackgroundColor(Theme.BORDER_SOFT);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1) / 2 + 1));
-        lp.topMargin = dp(8);
-        lp.bottomMargin = dp(8);
-        v.setLayoutParams(lp);
+        View v = hairline(0);
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) v.getLayoutParams();
+        lp.topMargin = dp(10);
+        lp.bottomMargin = dp(10);
         return v;
     }
 
     /** Name on the left, figure on the right, optional note below. */
     LinearLayout kv(String name, String value, int valueColor, String note) {
         LinearLayout box = vbox();
-        box.setPadding(0, dp(5), 0, dp(5));
+        box.setPadding(0, dp(6), 0, dp(6));
         LinearLayout row = hbox();
         row.setGravity(Gravity.CENTER_VERTICAL);
-        TextView n = text(name, 14, Theme.uiMedium(a), Theme.TEXT);
+        TextView n = text(name, 14.5f, Theme.uiMedium(a), Theme.TEXT);
         row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView v = text(value, 14, Theme.monoSemi(a), valueColor);
+        TextView v = text(value, 14.5f, Theme.monoMedium(a), valueColor);
         v.setGravity(Gravity.END);
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         vp.leftMargin = dp(10);
@@ -357,26 +351,31 @@ final class Ui {
         box.addView(row);
         if (note != null && !note.isEmpty()) {
             TextView t = note(note);
-            t.setPadding(0, dp(2), 0, 0);
+            t.setPadding(0, dp(3), 0, 0);
             box.addView(t);
         }
         return box;
     }
 
-    /** A status lamp blooming in its colour, a title and its explanation. */
+    /** A status line: a dot (green: fine, amber: needs a look), its name and what's happening. */
     LinearLayout status(int color, String title, String detail) {
         LinearLayout row = hbox();
-        row.setPadding(0, dp(6), 0, dp(6));
-        View lamp = new View(a);
-        lamp.setBackground(new Glass.Lamp(color));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(18), dp(18));
-        lp.rightMargin = dp(8);
-        lp.leftMargin = -dp(4); // the lamp's glow reaches past the margin; its core lines up with the text
-        row.addView(lamp, lp);
+        row.setPadding(0, dp(8), 0, dp(8));
+        View dot = new View(a);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(color);
+        dot.setBackground(g);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(8), dp(8));
+        lp.rightMargin = dp(14);
+        lp.leftMargin = dp(2);
+        lp.topMargin = dp(6);
+        row.addView(dot, lp);
         LinearLayout txt = vbox();
-        txt.addView(text(title, 14.5f, Theme.uiSemi(a), Theme.TEXT));
+        txt.addView(text(title, 15, Theme.uiMedium(a), Theme.TEXT));
         if (detail != null && !detail.isEmpty()) {
-            TextView d = note(detail);
+            TextView d = text(detail, 12.5f, Theme.uiMedium(a), Theme.MUTED);
+            d.setLineSpacing(0, 1.12f);
             d.setPadding(0, dp(2), 0, 0);
             txt.addView(d);
         }
@@ -384,12 +383,13 @@ final class Ui {
         return row;
     }
 
-    /** A small lit tag ("AS EXPECTED", "DEVIATION"). */
+    /** A small tag ("ORDINARY · 100", "DESCRIPTIVE"): a pill washed in its colour, spaced capitals. */
     TextView tag(String s, int color) {
         TextView t = text(s.toUpperCase(T.L), 10, Theme.uiBold(a), color);
-        t.setLetterSpacing(0.16f);
-        t.setPadding(dp(8), dp(4), dp(8), dp(4));
-        t.setBackground(Theme.box(a, (color & 0x00FFFFFF) | 0x1F000000, (color & 0x00FFFFFF) | 0x73000000, 7));
+        t.setLetterSpacing(0.14f);
+        t.setMaxLines(1);
+        t.setPadding(dp(9), dp(4), dp(9), dp(4));
+        t.setBackground(Theme.tag(a, color));
         return t;
     }
 
@@ -398,7 +398,7 @@ final class Ui {
     /** The three number sizes used everywhere (dp): large for the headline result and pick, medium, small for lists. */
     static final float NUM_L = 44, NUM_M = 36, NUM_S = 30;
 
-    /** A combination as rounded-square tiles, the same for every lottery; the extra number in its own colour. */
+    /** A combination as tiles of dark glass, the figures in polished silver; the extra number lit. */
     LinearLayout balls(Game g, int[] nums, int extra, float sizeDp) {
         return balls(g, nums, extra, sizeDp, sizeDp >= NUM_M ? 6 : 5);
     }
@@ -409,12 +409,11 @@ final class Ui {
         row.setGravity(Gravity.CENTER_VERTICAL);
         for (int i = 0; i < nums.length; i++) {
             String s = g.digits() ? String.valueOf(nums[i]) : String.format(Locale.US, "%02d", nums[i]);
-            row.addView(ball(s, true, Theme.AMBER, sizeDp), sized(sizeDp, i == 0 ? 0 : gapDp));
+            row.addView(ball(s, false, sizeDp), sized(sizeDp, i == 0 ? 0 : gapDp));
         }
         if (extra >= 0) {
             String s = g.digits() ? String.valueOf(extra) : String.format(Locale.US, "%02d", extra);
-            int color = g.digits() ? Theme.COOL : Theme.CORAL;
-            row.addView(ball(s, true, color, sizeDp), sized(sizeDp, gapDp * 2));
+            row.addView(ball(s, true, sizeDp), sized(sizeDp, gapDp * 2));
         }
         return row;
     }
@@ -422,7 +421,7 @@ final class Ui {
     /** The largest tile size up to `sizeDp` that lets `n` tiles fit the card's width on this screen. */
     float fit(float sizeDp, int n, int gapDp) {
         android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
-        float avail = m.widthPixels / m.density - 64; // screen minus the page and card margins
+        float avail = m.widthPixels / m.density - 72; // screen minus the page and card margins
         float gaps = (n - 1) * gapDp + gapDp;            // the extra number has a double gap
         return Math.max(22, Math.min(sizeDp, (avail - gaps) / n));
     }
@@ -433,25 +432,27 @@ final class Ui {
         return lp;
     }
 
-    TextView ball(String s, boolean tile, int color, float sizeDp) {
-        TextView t = text(s, sizeDp * 0.44f, Theme.monoBold(a), Theme.LED);
+    /** A number's tile: dark glass with the figure in silver, or ({@code lit}) solid in the light with dark ink. */
+    TextView ball(String s, boolean lit, float sizeDp) {
+        TextView t = lit ? ink(s, sizeDp * 0.44f, Theme.monoBold(a)) : chrome(s, sizeDp * 0.44f);
+        t.setTypeface(Theme.monoBold(a));
         t.setGravity(Gravity.CENTER);
-        GradientDrawable gd = new GradientDrawable();
-        gd.setShape(tile ? GradientDrawable.RECTANGLE : GradientDrawable.OVAL);
-        if (tile) gd.setCornerRadius(dp(sizeDp * 0.26f));
-        gd.setColor((color & 0x00FFFFFF) | 0x2E000000);
-        gd.setStroke(Math.max(1, dp(1.2f)), (color & 0x00FFFFFF) | 0xCC000000);
-        t.setBackground(gd);
+        float r = sizeDp * 0.3f;
+        t.setBackground(lit ? Theme.lit(a, r, false) : Theme.dark(a, r, false));
         t.setIncludeFontPadding(false);
         return t;
     }
 
-    /** Colour for a p-value: green when expected, amber for a raw blip, coral for a corrected deviation. */
+    /**
+     * Colour for how far a value is from fair (z, in standard deviations): lit in the light when it came up more,
+     * fading to dim when it came up less; white-ish when it's as expected. One light, no second colour.
+     */
     static int zColor(double z) {
-        if (z >= 2) return Theme.AMBER;
-        if (z >= 1) return Theme.AMBER_LIGHT;
-        if (z <= -2) return Theme.COOL;
-        if (z <= -1) return 0xFFA9CCEA;
+        int key = Theme.key();
+        if (z >= 2) return key;
+        if (z >= 1) return Scene.mix(key, Theme.TEXT, 0.5f);
+        if (z <= -2) return Theme.DIM;
+        if (z <= -1) return Theme.MUTED;
         return Theme.TEXT_SOFT;
     }
 }

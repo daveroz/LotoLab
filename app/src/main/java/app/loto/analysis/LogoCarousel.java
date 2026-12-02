@@ -4,8 +4,6 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.RadialGradient;
-import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.HapticFeedbackConstants;
@@ -19,21 +17,20 @@ import java.io.InputStream;
 
 /**
  * The lotteries' logos in a row you swipe through: the chosen one large in the middle, its neighbours smaller and
- * dimmer at the edges, wrapping around. Swipe left or right, or tap a side logo. The logos are the SVG files in
- * assets/logos/<lottery>.svg (dorado.svg, baloto.svg, miloto.svg), drawn by {@link Svg} in the theme's light:
- * a one-colour logo takes the warm-white to amber gradient, keeping its exact shapes and proportions.
+ * dimmer at the edges, wrapping around, and a dot for each under them (the chosen one white). Swipe left or right, or
+ * tap a side logo. The logos are the SVG files in assets/logos/<lottery>.svg (dorado.svg, baloto.svg, miloto.svg),
+ * drawn by {@link Svg} in polished silver, as Nova draws big figures, keeping their exact shapes and proportions. No
+ * glow behind them: in Nova things read by their edges.
  */
 final class LogoCarousel extends View {
     interface Listener { void onSelected(int index); }
 
-    private final String[] subtitles, names;
+    private final String[] names;
     private final Drawable[] logos;
     private final float[] aspect;
-    private final int[] colors;
     private final Listener listener;
     private final float d;
-    private final Paint sub = new Paint(Paint.ANTI_ALIAS_FLAG), glow = new Paint(Paint.ANTI_ALIAS_FLAG),
-            dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int touchSlop;
     private int index;
     /** Offset of the row in items while dragging or animating (+1 = moved one item to the right). */
@@ -43,11 +40,9 @@ final class LogoCarousel extends View {
     private VelocityTracker vt;
     private ValueAnimator anim;
 
-    LogoCarousel(Context c, String[] keys, String[] subtitles, int[] colors, int index, Listener l) {
+    LogoCarousel(Context c, String[] keys, int index, Listener l) {
         super(c);
         this.names = keys;
-        this.subtitles = subtitles;
-        this.colors = colors;
         this.listener = l;
         this.index = index;
         d = getResources().getDisplayMetrics().density;
@@ -65,19 +60,14 @@ final class LogoCarousel extends View {
             } catch (Exception e) {
                 android.util.Log.w("LotoLab", file + " couldn't be drawn", e);
             }
-            if (logos[i] == null) { // no usable logo: a plain lit disc in its place
+            if (logos[i] == null) { // no usable logo: a plain silver disc in its place
                 GradientDrawable g = new GradientDrawable();
                 g.setShape(GradientDrawable.OVAL);
-                g.setColor(colors[i]);
+                g.setColor(0xFFA3ACB8);
                 logos[i] = g;
                 aspect[i] = 1;
             }
         }
-        sub.setTypeface(Theme.uiBold(c));
-        sub.setTextAlign(Paint.Align.CENTER);
-        sub.setColor(Theme.AMBER_LIGHT);
-        sub.setTextSize(11 * d);
-        sub.setLetterSpacing(0.18f);
         setClickable(true);
         setFocusable(true);
         updateDescription();
@@ -85,13 +75,22 @@ final class LogoCarousel extends View {
 
     int index() { return index; }
 
+    /** Shows lottery {@code i} in the middle straight away (chosen elsewhere: a notification, say). */
+    void select(int i) {
+        if (anim != null) anim.cancel();
+        offset = 0;
+        index = wrap(i);
+        updateDescription();
+        invalidate();
+    }
+
     private void updateDescription() {
         setContentDescription(T.f("Lottery: %s. Swipe left or right to change.", names[index]));
     }
 
     @Override
     protected void onMeasure(int w, int h) {
-        setMeasuredDimension(MeasureSpec.getSize(w), Math.round(150 * d));
+        setMeasuredDimension(MeasureSpec.getSize(w), Math.round(124 * d));
     }
 
     private int wrap(int i) {
@@ -99,11 +98,11 @@ final class LogoCarousel extends View {
         return ((i % n) + n) % n;
     }
 
-    /** The logo's box at full size: two thirds of the width, at most 280dp wide and 92dp tall. */
+    /** The logo's box at full size: two thirds of the width, at most 280dp wide and 88dp tall. */
     private float[] box(int i) {
         float w = Math.min(getWidth() * 0.66f, 280 * d), h = w / aspect[i];
-        if (h > 92 * d) {
-            h = 92 * d;
+        if (h > 88 * d) {
+            h = 88 * d;
             w = h * aspect[i];
         }
         return new float[]{w, h};
@@ -111,20 +110,9 @@ final class LogoCarousel extends View {
 
     @Override
     protected void onDraw(Canvas c) {
-        float w = getWidth(), cx = w / 2, cy = 58 * d;
+        float w = getWidth(), cx = w / 2, cy = 54 * d;
         float spacing = w * 0.6f;
         int near = wrap(index - Math.round(offset));
-        float frac = Math.abs(offset - Math.round(offset));
-        // the light behind the logo in the middle, wider than tall like the logos
-        int col = colors[near];
-        float r = 100 * d;
-        glow.setShader(new RadialGradient(0, 0, r, (col & 0x00FFFFFF) | ((int) (0x55 * (1 - frac)) << 24),
-                col & 0x00FFFFFF, Shader.TileMode.CLAMP));
-        c.save();
-        c.translate(cx, cy);
-        c.scale(1.7f, 0.75f);
-        c.drawCircle(0, 0, r, glow);
-        c.restore();
         int[] order = {-2, 2, -1, 1, 0};
         for (int k : order) {
             float pos = k + offset;
@@ -140,16 +128,12 @@ final class LogoCarousel extends View {
             logo.setBounds(Math.round(x - bw / 2), Math.round(cy - bh / 2), Math.round(x + bw / 2), Math.round(cy + bh / 2));
             logo.setAlpha(alpha);
             logo.draw(c);
-            if (Math.abs(pos) < 0.6f) {
-                sub.setAlpha((int) (255 * (1 - Math.abs(pos) / 0.6f)));
-                c.drawText(subtitles[i].toUpperCase(T.L), x, cy + 46 * d + 20 * d, sub);
-            }
         }
         float dy = getHeight() - 8 * d, gap = 12 * d, x0 = cx - gap * (names.length - 1) / 2;
         for (int i = 0; i < names.length; i++) {
             boolean on = i == near;
-            dot.setColor(on ? Theme.AMBER : 0x55AADCFF);
-            c.drawCircle(x0 + gap * i, dy, (on ? 3.4f : 2.6f) * d, dot);
+            dot.setColor(on ? Theme.ON : Scene.alpha(Theme.OFF, 0.55f));
+            c.drawCircle(x0 + gap * i, dy, (on ? 3.2f : 2.6f) * d, dot);
         }
     }
 

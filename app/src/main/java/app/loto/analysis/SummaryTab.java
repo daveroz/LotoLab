@@ -124,11 +124,11 @@ final class SummaryTab {
         return T.f("in %d days", (minutes + 12 * 60) / (24 * 60));
     }
 
+    /** An audit's colour: green when the draw is ordinary, quiet when a little unusual, amber (a look) when unusual. */
     static int auditColor(int score) {
         if (score >= 50) return Theme.GREEN;
-        if (score >= 10) return Theme.AMBER_LIGHT;
-        if (score >= 1) return Theme.AMBER;
-        return Theme.CORAL;
+        if (score >= 10) return Theme.TEXT_SOFT;
+        return Theme.AMBER;
     }
 
     /** "Evens 2 · Odds 2 · Sum 12 · Pata 20": the figures of a result in one line. */
@@ -179,7 +179,7 @@ final class SummaryTab {
             first = false;
             LinearLayout head = ui.hbox();
             head.setGravity(Gravity.CENTER_VERTICAL);
-            head.addView(ui.text(l.game.name, single ? 18 : 16, Theme.uiBold(a), Theme.TEXT),
+            head.addView(ui.text(l.game.name, single ? 18 : 16, Theme.uiMedium(a), Theme.TEXT),
                     new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             if (l.audit != null) head.addView(ui.tag(T.f("%s · %d/100", l.audit.label(), l.audit.score), auditColor(l.audit.score)));
             lc.addView(head);
@@ -189,18 +189,19 @@ final class SummaryTab {
             }
             int time = l.game.usualTime(l.draw.date);
             TextView w = ui.note(Fmt.dayHeading(l.draw.date) + (time >= 0 ? " · " + Fmt.time(time) : ""));
-            w.setPadding(0, ui.dp(2), 0, ui.dp(10));
+            w.setPadding(0, ui.dp(2), 0, ui.dp(14));
             lc.addView(w);
             lc.addView(ui.balls(l.game, l.draw.nums, l.draw.extra, single ? Ui.NUM_L : Ui.NUM_M));
-            TextView fig = ui.text(figures(l.game, l.draw.nums, l.draw.extra), 14, Theme.monoMedium(a), Theme.TEXT);
-            fig.setPadding(0, ui.dp(10), 0, 0);
+            TextView fig = ui.text(figures(l.game, l.draw.nums, l.draw.extra), 13.5f, Theme.monoMedium(a), Theme.TEXT_SOFT);
+            fig.setPadding(0, ui.dp(14), 0, 0);
             lc.addView(fig);
             String next = l.awaiting ? T.f("Today's %s draw: result soon.", Fmt.time(l.awaitingTime))
                     : l.nextDate != null ? T.f("Next draw: %s · %s (%s)", Fmt.dayMonthInline(l.nextDate), Fmt.time(l.nextTime), inTime(l.minutesToNext))
                     : T.t("No draw scheduled in the next week.");
             TextView nx = ui.note(next);
-            nx.setTextColor(l.awaiting ? Theme.AMBER : Theme.TEXT_SOFT);
-            nx.setPadding(0, ui.dp(8), 0, 0);
+            nx.setTextColor(l.awaiting ? Theme.key() : Theme.MUTED); // live: in the light
+            nx.setPadding(0, ui.dp(4), 0, 0);
+            lc.addView(ui.divider());
             lc.addView(nx);
             if (l.missing != null) warn(a, lc, T.f("Result of %s missing; checking again soon.", Fmt.dayMonthInline(l.missing)));
         }
@@ -230,21 +231,23 @@ final class SummaryTab {
         LinearLayout c = ui.card(body, single ? T.t("TODAY'S RECOMMENDATION") : T.f("RECOMMENDATION · %s", g.shortName().toUpperCase(T.L)));
         int t = r.target == null ? -1 : g.timeOn(r.target);
         if (r.target != null) c.addView(ui.note(T.f("For %s", Fmt.dayMonthInline(r.target) + (t >= 0 ? " · " + Fmt.time(t) : ""))));
-        c.addView(ui.balls(g, r.nums, r.extra, single ? Ui.NUM_L : Ui.NUM_M), ui.matchWrap(10));
-        TextView fig = ui.text(figures(g, r.nums, -1), 14, Theme.monoMedium(a), Theme.TEXT);
-        fig.setPadding(0, ui.dp(10), 0, 0);
+        c.addView(ui.balls(g, r.nums, r.extra, single ? Ui.NUM_L : Ui.NUM_M), ui.matchWrap(14));
+        TextView fig = ui.text(figures(g, r.nums, -1), 13.5f, Theme.monoMedium(a), Theme.TEXT_SOFT);
+        fig.setPadding(0, ui.dp(14), 0, 0);
         c.addView(fig);
-        c.addView(ui.kv(T.t("Probability"), Combi.oneIn(r.theoryP), Theme.AMBER_LIGHT,
+        c.addView(ui.divider());
+        c.addView(ui.kv(T.t("Probability"), Combi.oneIn(r.theoryP), Theme.TEXT,
                 r.advantage ? T.t("The model beats chance in the tests (see Stats).") : T.t("Same as any other number: no model beats chance.")),
-                ui.matchWrap(8));
-        c.addView(ui.note(T.f("%s · %s", r.model.shortTitle(), when(l.generatedAt))), ui.matchWrap(2));
+                ui.matchWrap(0));
+        TextView by = ui.text(T.f("%s · %s", r.model.shortTitle(), when(l.generatedAt)), 12.5f, Theme.uiMedium(a), Theme.DIM);
+        c.addView(by, ui.matchWrap(4));
     }
 
     /** El Dorado: what each bet wins, net, for the amount chosen. */
     private static void prizes(MainActivity a, LinearLayout body, MainActivity.Sel s) {
         Ui ui = a.ui;
         LinearLayout c = ui.card(body, T.t("WHAT YOU WIN"));
-        // the five amounts as equal cells across the card
+        // the five amounts in a segmented control across the card
         final double[] amounts = {200, 500, 1000, 2000, 5000};
         String[] labels = new String[amounts.length];
         int chosen = -1;
@@ -259,11 +262,14 @@ final class SummaryTab {
         int year = ZonedDateTime.now(MainActivity.BOGOTA).getYear();
         Prizes.Bet[] bets = {Prizes.Bet.FOUR, Prizes.Bet.THREE, Prizes.Bet.TWO, Prizes.Bet.ONE, Prizes.Bet.FOUR_ANY, Prizes.Bet.THREE_ANY};
         LinearLayout list = ui.vbox();
+        boolean first = true;
         for (Prizes.Bet b : bets) {
-            list.addView(ui.kv(b.label(), Prizes.cop(Prizes.payout(b, s.checkWager, year).net), b == Prizes.Bet.FOUR ? Theme.GREEN : Theme.TEXT, null));
+            if (!first) list.addView(ui.hairline(0));
+            first = false;
+            list.addView(ui.kv(b.label(), Prizes.cop(Prizes.payout(b, s.checkWager, year).net), Theme.TEXT, null));
         }
-        c.addView(list, ui.matchWrap(8));
-        c.addView(ui.note(T.t("Net prize, after withholding where it applies.")), ui.matchWrap(2));
+        c.addView(list, ui.matchWrap(10));
+        ui.hint(body, T.t("Net prize, after withholding where it applies."));
     }
 
     /**
