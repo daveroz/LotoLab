@@ -87,8 +87,9 @@ black to ink.
 
 ## The app icon
 Since 3.0, in Nova 2's app icon family (the `Nova_Visuals` repository's `tools/app_icon.py`, copied to
-`scripts/app_icon.py`): on black, a lottery ball drawn in one light grey line (#F2F2F2, 3.2 dp, square ends) with a 7
-on it and a clay bar under it (#C18B68). The same grid, line and
+`scripts/app_icon.py`): on black, a lab's flask drawn in one light grey line (#F2F2F2, 3.2 dp, square ends and mitred
+corners), its lip at the mouth, with a lottery ball in clay inside (#C18B68): the draws, studied. Before 3.1 it was a
+ball with a 7 on it. The same grid, line and
 clay as the trip planner's, SAB Monitor's, Fuji Remote's, Worldly's and the TV launcher's icons; only the mark
 differs. `python3 scripts/make_icon.py` (numpy and Pillow) writes the adaptive icon's two layers
 (`mipmap-*dpi/ic_launcher_{background,foreground}.webp`), the silhouette for themed icons
@@ -174,7 +175,8 @@ App: `MainActivity` (the head, carousel, draws, tab bar, background work), `Logo
 `Data` (bundled + stored history, recommendation log), `Fetcher` (sources), `Net`,
 `Notifier` + `DrawAlarmReceiver` + `ResultJobService` + `BootReceiver` (notifications). Nova's Android classes,
 shared with Worldly, Fuji Remote and the TV launcher: `Scene` (the accent), `Stage` (flat cards), `Segmented` (the
-switch), `GlassBar` (the tab bar and its glide), `Glyph` (line icons, plus LotoLab's ball, chart and bell); `Look`,
+switch), `GlassBar` (the tab bar and its glide), `Glyph` (Nova 2's icons, drawn from the `Nova_Visuals` repository's `icons/icons.js` path data: 24 grid, 1.5 units, 2 and
+solid parts filled when chosen); `Look`,
 `Optics`, `Lens` and `BackdropFrame` remain from the glass look and draw nothing now.
 
 ## Visual language
