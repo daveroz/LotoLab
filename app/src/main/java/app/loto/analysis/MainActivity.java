@@ -470,7 +470,8 @@ public class MainActivity extends Activity {
                 data = e instanceof RuntimeException ? e : new RuntimeException(e);
             }
             final Object result = data;
-            runOnUiThread(() -> {
+            // built once a switch's glint has played: building the cards stalls the main thread, and the glint with it
+            runOnUiThread(() -> Theme.whenStill(body, () -> {
                 if (gen != generation || isFinishing()) return;
                 final int y = scroll.getScrollY();
                 body.removeAllViews();
@@ -492,7 +493,7 @@ public class MainActivity extends Activity {
                     c.addView(ui.body(T.f("This view couldn't be worked out: %s", String.valueOf(e))));
                 }
                 if (inPlace) scroll.post(() -> scroll.scrollTo(0, y));
-            });
+            }));
         });
     }
 
