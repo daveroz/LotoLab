@@ -6,7 +6,6 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
@@ -17,9 +16,9 @@ import java.io.InputStream;
 
 /**
  * The lotteries' logos in a row you swipe through: the chosen one large in the middle, its neighbours smaller and
- * dimmer at the edges, wrapping around, and a dot for each under them (the chosen one white). Swipe left or right, or
+ * dimmer at the edges, wrapping around, and a square dot for each under them (the chosen one ink). Swipe left or right, or
  * tap a side logo. The logos are the SVG files in assets/logos/<lottery>.svg (dorado.svg, baloto.svg, miloto.svg),
- * drawn by {@link Svg} in polished silver, as Nova draws big figures, keeping their exact shapes and proportions. No
+ * drawn by {@link Svg} in ink (#F2F2F2), as Nova draws figures, keeping their exact shapes and proportions. No
  * glow behind them: in Nova things read by their edges.
  */
 final class LogoCarousel extends View {
@@ -63,7 +62,7 @@ final class LogoCarousel extends View {
             if (logos[i] == null) { // no usable logo: a plain silver disc in its place
                 GradientDrawable g = new GradientDrawable();
                 g.setShape(GradientDrawable.OVAL);
-                g.setColor(0xFFA3ACB8);
+                g.setColor(Theme.TEXT_SOFT);
                 logos[i] = g;
                 aspect[i] = 1;
             }
@@ -132,8 +131,9 @@ final class LogoCarousel extends View {
         float dy = getHeight() - 8 * d, gap = 12 * d, x0 = cx - gap * (names.length - 1) / 2;
         for (int i = 0; i < names.length; i++) {
             boolean on = i == near;
-            dot.setColor(on ? Theme.ON : Scene.alpha(Theme.OFF, 0.55f));
-            c.drawCircle(x0 + gap * i, dy, (on ? 3.2f : 2.6f) * d, dot);
+            dot.setColor(on ? Theme.ON : Theme.RING); // square, as Nova's dots
+            float r = (on ? 3f : 2.5f) * d, x = x0 + gap * i;
+            c.drawRect(x - r, dy - r, x + r, dy + r, dot);
         }
     }
 
@@ -207,7 +207,7 @@ final class LogoCarousel extends View {
                 offset = 0;
                 if (target != 0) {
                     index = wrap(index - target);
-                    performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                    Theme.feel(LogoCarousel.this, Theme.SWITCH);
                     updateDescription();
                     if (listener != null) listener.onSelected(index);
                 }

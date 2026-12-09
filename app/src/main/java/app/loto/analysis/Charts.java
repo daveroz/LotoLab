@@ -11,15 +11,15 @@ import android.view.View;
 import java.util.Locale;
 
 /**
- * Charts in Nova's one light: cells sit in the segmented control's recessed track; values above expectation are lit
- * in the ice light, stronger the further they are from fair, and those below it stay dark, their figures dimmer. No
- * second colour. Each view has a fixed height and fills the card's width.
+ * Charts in Nova's one accent: square cells in the switch's greys; values above expectation are washed in clay,
+ * stronger the further they are from fair, and those below it stay dark, their figures dimmer. No second colour. Each
+ * view has a fixed height and fills the card's width.
  */
 final class Charts {
     private Charts() {}
 
-    /** A cell's well: the segmented control's track. */
-    private static final int TRACK = 0xFF10131A;
+    /** A cell's fill: the switch's first grey. */
+    private static final int TRACK = 0xFF141414;
 
     private abstract static class Base extends View {
         final float d;
@@ -32,8 +32,6 @@ final class Charts {
             super(c);
             d = getResources().getDisplayMetrics().density;
             heightPx = Math.round(heightDp * d);
-            setLayerType(LAYER_TYPE_SOFTWARE, null); // the blur of the glow needs it
-            glow.setMaskFilter(new BlurMaskFilter(4 * d, BlurMaskFilter.Blur.NORMAL));
             txt.setTypeface(Theme.monoMedium(c));
             txt.setColor(Theme.MUTED);
             txt.setTextSize(9 * d * Theme.FONT_SCALE);
@@ -48,7 +46,7 @@ final class Charts {
         void dashed(Canvas c, float x0, float x1, float y, int color) {
             Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
             line.setStyle(Paint.Style.STROKE);
-            line.setStrokeWidth(1.2f * d);
+            line.setStrokeWidth(Math.max(1f, d));
             line.setColor(color);
             line.setPathEffect(new DashPathEffect(new float[]{4 * d, 3 * d}, 0));
             c.drawLine(x0, y, x1, y, line);
@@ -73,10 +71,10 @@ final class Charts {
             Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
             Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
             edge.setStyle(Paint.Style.STROKE);
-            edge.setStrokeWidth(Math.max(1f, 0.7f * d));
+            edge.setStrokeWidth(Math.max(1f, Math.round(d)));
             int key = Theme.key();
             txt.setTypeface(Theme.uiBold(getContext()));
-            txt.setLetterSpacing(0.12f);
+            txt.setLetterSpacing(0.1f);
             for (int col = 0; col < cols; col++) {
                 txt.setColor(Theme.MUTED);
                 c.drawText(Analysis.pos(col).toUpperCase(T.L), labelW + cw * col + cw / 2, 12 * d, txt);
@@ -92,17 +90,18 @@ final class Charts {
                     RectF r = new RectF(labelW + cw * col + 2 * d, head + ch * v + 2 * d, labelW + cw * (col + 1) - 2 * d,
                             head + ch * (v + 1) - 2 * d);
                     fill.setColor(TRACK);
-                    c.drawRoundRect(r, 6 * d, 6 * d, fill);
+                    c.drawRect(r, fill);
                     if (z > 0) { // came up more: lit, stronger the further from fair
-                        float a = (float) Math.min(0.62, 0.06 + z * 0.2);
+                        float a = (float) Math.min(0.55, 0.06 + z * 0.18);
                         fill.setColor(Scene.alpha(key, a));
-                        c.drawRoundRect(r, 6 * d, 6 * d, fill);
-                        edge.setColor(Scene.alpha(key, Math.min(0.8f, a + 0.12f)));
-                    } else {
-                        edge.setColor(Scene.alpha(Stage.ICE, 0.05f));
+                        c.drawRect(r, fill);
+                        if (z >= 2) { // far above: framed in clay too
+                            float in = edge.getStrokeWidth() / 2;
+                            edge.setColor(key);
+                            c.drawRect(r.left + in, r.top + in, r.right - in, r.bottom - in, edge);
+                        }
                     }
-                    c.drawRoundRect(r, 6 * d, 6 * d, edge);
-                    txt.setColor(z >= 2 ? Theme.ON : z <= -1 ? Theme.DIM : Theme.TEXT_SOFT);
+                    txt.setColor(z >= 2 ? Theme.TEXT : z <= -1 ? Theme.DIM : Theme.TEXT_SOFT);
                     c.drawText(String.format(Locale.US, "%d", Math.round(cell.observed)), r.centerX(), r.centerY() + 3.5f * d, txt);
                 }
             }

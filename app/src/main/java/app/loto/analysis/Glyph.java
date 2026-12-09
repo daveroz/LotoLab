@@ -39,10 +39,10 @@ final class Glyph extends Drawable {
         this.colour = colour;
         this.filled = filled;
         this.weight = weight;
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setStrokeJoin(Paint.Join.ROUND);
-        cut.setStrokeCap(Paint.Cap.ROUND);
-        cut.setStrokeJoin(Paint.Join.ROUND);
+        paint.setStrokeCap(Paint.Cap.SQUARE);
+        paint.setStrokeJoin(Paint.Join.MITER);
+        cut.setStrokeCap(Paint.Cap.SQUARE);
+        cut.setStrokeJoin(Paint.Join.MITER);
         cut.setStyle(Paint.Style.STROKE);
         cut.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
     }

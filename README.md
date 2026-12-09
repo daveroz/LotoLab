@@ -28,7 +28,8 @@ and aren't published to the `latest` release. (The same keystore as Worldly's wo
 1. Install the APK (allow "install unknown apps").
 2. Open **LotoLab**. The bundled history loads at once; the newest results are fetched in the background,
    by themselves: on opening, on coming back after a while, and every 15 minutes while the app is open.
-   There's no refresh button: the page starts with a face and the open tab's name, then the lotteries' logos.
+   There's no refresh button: the page starts with the lottery (in small capitals) over the open tab's name, then the
+   lotteries' logos.
 3. Swipe left or right through the lotteries' logos (or tap the one at the side), choose one of its draws
    (Mañana / Tarde / Noche, Baloto / Revancha), then a tab in the bar at the bottom (Summary, History, Stats).
    Switching lottery always starts on its first draw (Dorado Mañana, Baloto). It opens on **Summary**; the
@@ -81,21 +82,17 @@ translation changes a placeholder.
 The carousel shows each lottery's logo from `app/src/main/assets/logos/<lottery>.svg` (`dorado.svg`,
 `baloto.svg`, `miloto.svg`), drawn at runtime by a small SVG renderer (`Svg.java`: paths, shapes, groups,
 transforms, gradients, clip paths) so they stay sharp at any size and keep their proportions. Single-colour
-logos are drawn in polished silver, as Nova's big figures (white at the top, #E6EAF0 at 42%, a cool silver
-#A3ACB8 at the foot); multicolour ones are mapped tone by tone onto a black-to-white silver ramp.
+logos are drawn in flat ink (#F2F2F2), as Nova's figures; multicolour ones are mapped tone by tone onto Nova's greys,
+black to ink.
 
 ## The app icon
-Since 2.01, in Nova, from the same family as Worldly's: a lottery ball of clear crystal on deep space, as Worldly's
-globe, its bevel lit icy towards the top left and warm towards the bottom right, with an icy glint and anamorphic
-streak at its top left and a warm glint with halation at its bottom right. Inside it, LotoLab's mark: a ring chart of
-three shares round the ball's number disc, one share in each of Nova's materials (the ice light, polished silver,
-dark glass), and a 7 in polished silver (Futura 100 Bold). Haze, a few out-of-focus specks and film grain, as Worldly's.
-`scripts/make_icon.py` draws it (Python, with numpy, Pillow and fontTools): it writes the adaptive icon's two layers
-(`mipmap-*dpi/ic_launcher_background.webp` and `ic_launcher_foreground.webp`, WebP because grain makes PNGs several
-times larger), the silhouette for themed icons (`drawable/ic_launcher_monochrome.xml`: the ball's outline, the ring
-chart, and the disc with its 7 cut out) and the master picture (`assets/icon.webp`). Run
-`python3 scripts/make_icon.py` from the repository root after changing it (`python3 scripts/make_icon.py preview.png`
-also writes a preview under three launcher masks and at small sizes).
+Since 3.0, in Nova 2's app icon family (the `Nova_Visuals` repository's `tools/app_icon.py`, copied to
+`scripts/app_icon.py`): on black, a lottery ball drawn in one light grey line (#F2F2F2, 3.2 dp, square ends) with a 7
+on it, a clay bar under it (#C18B68), and the light's small bright point on the ball's rim. The same grid, line and
+light as the trip planner's, SAB Monitor's, Fuji Remote's, Worldly's and the TV launcher's icons; only the mark
+differs. `python3 scripts/make_icon.py` (numpy and Pillow) writes the adaptive icon's two layers
+(`mipmap-*dpi/ic_launcher_{background,foreground}.webp`), the silhouette for themed icons
+(`drawable/ic_launcher_monochrome.xml`) and the master picture (`assets/icon.webp`).
 
 ## The mathematics
 
@@ -173,41 +170,43 @@ shows them since 1.5.
 Language: `T` (device language, number formats) and `Es` (the Spanish texts), plus `Fmt` for dates and times.
 App: `MainActivity` (the head, carousel, draws, tab bar, background work), `LogoCarousel` + `Svg` (the logos), `SummaryTab`, `HistoryTab`,
 `StatsTab`, `Charts` (the digit table), `Ui` (sections, cards and list rows, expandable details, buttons, number tiles, tables),
-`Theme` (Nova's colours, type, cards, rings, wells, lit and dark buttons, silver figures), `StageView` (the black room),
+`Theme` (Nova's colours, type, haptics, cards, rings, wells, lit and quiet buttons, the tracing frame), `StageView` (the black page),
 `Data` (bundled + stored history, recommendation log), `Fetcher` (sources), `Net`,
-`Notifier` + `DrawAlarmReceiver` + `ResultJobService` + `BootReceiver` (notifications). From Worldly, as Nova
-draws it (unchanged apart from the package): `Scene` (the light), `Look`, `Stage` (the cards' glass and rim),
-`Optics` (the glint), `Lens`, `Segmented`, `GlassBar` + `BackdropFrame` (the frosted tab bar), `Glyph` (line icons,
-plus LotoLab's ball, chart and bell) and `Face` (the eyes, from `assets/eyes.bin`).
+`Notifier` + `DrawAlarmReceiver` + `ResultJobService` + `BootReceiver` (notifications). Nova's Android classes,
+shared with Worldly, Fuji Remote and the TV launcher: `Scene` (the accent), `Stage` (flat cards), `Segmented` (the
+switch), `GlassBar` (the tab bar and its glide), `Glyph` (line icons, plus LotoLab's ball, chart and bell); `Look`,
+`Optics`, `Lens` and `BackdropFrame` remain from the glass look and draw nothing now.
 
 ## Visual language
-Since 2.00, **Nova**: Worldly's visual language (the `Nova_Visuals` repository), the same as Worldly's app.
+Since 3.0, **Nova, the driver display** (the `Nova_Visuals` repository), the same as the trip planner's, SAB
+Monitor's and the other apps'. Until 2.x, Nova's glass look (navy glass cards, an icy light, silver figures, a face).
 
-- **The room** is pure black (`StageView`). Under the status bar the page fades into it, and above the tab bar.
-- **One light**, Worldly's ice at rest (`Scene.idle()`: #8FCBFF, deep #2F7FE8, hot #E9F6FF), for what's on, live
-  or above expectation: the extra number's tile, a draw due any minute, the digits and numbers that came up more.
-  **Green** means fine (an ordinary draw, a source that answered, a model that beats chance) and **amber** means
-  "needs a look" (an unusual draw, a missing result, a source that didn't answer, p < 0.05), always with words.
-  Nothing else is coloured: no second accent, no coral or cool blue for cold numbers, which simply go dim.
-- **Cards** are deep navy glass (#090B12 at 96%) that read by their edges: an icy rim (#E2EEFF), 13% all round and
-  50% at the top left corner, a bevel inside it and a small glint where it turns (`Stage`, `Optics`); corners 22.
-  Lists are rows with hairlines between them (ice 7%, 18 in from each side). A quiet heading in spaced muted
-  capitals sits over each group, its kind (theoretical, descriptive, predictive evidence) in a small tag at the right;
-  a dim hint under a group says what it means.
-- **The head** of the page: the face (`Face`, the robot eyes from Worldly) in a glass ring, which winks when you change
-  tab, gets excited when you change lottery and wakes when touched; beside it the tab's name in Bold capitals and
-  the lottery in a line under it. Then the logos, in silver.
-- **Choices** of a few are a segmented control (`Segmented`): the lottery's draws, the amount bet on El Dorado and
-  notifications Off / On. A recessed track, the chosen one white on a raised pill that slides to it in 240 ms.
-- **The tabs** are a frosted glass bar docked at the bottom (`GlassBar` over a `BackdropFrame`: the page blurs
-  through it), each a line icon over its name; the open one white with a filled icon. Changing tab fades the page in
-  and lifts it 6 dp.
-- **Numbers** sit on tiles of dark navy glass with an icy rim, the figures in polished silver (white to #E6EAF0 to
-  #A3ACB8, `Theme.Chrome`); the extra number (the quinta, the superbalota) is lit in the ice light with dark ink.
-  Big figures (the chance of the top prize) are silver too.
-- **Type** is Futura 100: Text Medium for everything you read and for figures, Bold for capitals (labels, headings,
-  buttons, tabs). Sizes were set for Carbon+, the font before, and are drawn at the same capital height
-  (`Theme.FONT_SCALE` = 0.58 / 0.754). Sentence case for what you read; Bold only in capitals.
+- **The page** is black (`StageView`), the status bar black over it.
+- **Greys and one accent.** Text in ink (#F2F2F2), soft (#B2B2B2) and label (#8F8F8F) greys; lines #262626 (between
+  rows), #333 (buttons, the tab bar) and #4D4D4D (frames). **Clay** (#C18B68) marks what's chosen, live or above
+  expectation: the switch's word, the extra number's frame, a draw due any minute, the digits that came up more.
+  **Sage** (#AAA58C) means fine and clay "needs a look", always with words. No glass, no glow, no gradients.
+- **Cards** are flat #111, square, with no line round them. Lists are rows of 56 dp at least with #262626 hairlines
+  16 dp in from each side. A section heading in 13 Bold soft capitals sits over each group, its kind (theoretical,
+  descriptive, predictive evidence) in a small round-ended tag at the right.
+- **The head** of the page: a kicker in spaced capitals (the lottery and what it is) over the tab's name, the title, in
+  34 Bold capitals. Then the logos, in ink, with square dots under them.
+- **Choices** of a few are a switch (`Segmented`), after a car's mode selector: cells stepping black to grey, the lit
+  frame (#B2B2B2 over a 6% white fill) sliding to the choice in 460 ms with a glint running through it, the chosen
+  word in clay and Bold. Tap a word or swipe across. The lottery's draws, the amount bet on El Dorado and
+  notifications Off / On.
+- **The tabs** are a black bar under a #333 line (`GlassBar`), each an icon over its name; the open one ink and Bold
+  with a heavier icon. Changing tab, a light glides along the line from the old tab to the new one (900 ms) and the
+  page rises 28 dp into place (520 ms).
+- **Numbers** sit in square cells with a 1 px #4D4D4D frame, the figures in ink and Bold; the extra number (the
+  quinta, the superbalota) is framed in clay. The latest result's frames trace themselves in one after another, as
+  the display's start-up, all done within 1.2 s of the touch that asked for them (`Theme.Frame`).
+- **Haptics**: tabs, buttons and rows that open tick (`CONTEXT_CLICK`); a switch's choice moving and the carousel
+  landing on another lottery tick as a segment (`SEGMENT_TICK` on Android 14 and up), following the phone's own
+  touch-feedback setting.
+- **Type** is Futura 100: Text Medium for everything you read, Bold for titles, figures, buttons and what's chosen.
+  Sizes are set for Futura (`Theme.FONT_SCALE` keeps the older ones at the same capital height). Sentence case for
+  what you read; capitals for labels.
 
 ## Play responsibly
 Every lottery ticket has a negative expected return. The recommendations are for curiosity and
