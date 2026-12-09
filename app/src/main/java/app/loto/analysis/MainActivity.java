@@ -51,7 +51,6 @@ public class MainActivity extends Activity {
     private TextView headTitle, headSub;
     private final ImageView[] tabIcon = new ImageView[STATS + 1];
     private final TextView[] tabWord = new TextView[STATS + 1];
-    private final List<Face> faces = new ArrayList<>();
     /** Fetches the newest results every 15 minutes while the app is in front. */
     private final android.os.Handler ticker = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
@@ -122,15 +121,15 @@ public class MainActivity extends Activity {
         col = ui.vbox();
         scroll.addView(col, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // ---- the page's head: the face in its glass ring, the tab's name, the lottery in a line under it ----
+        // ---- the page's head: a kicker (the lottery) over the tab's name ----
         header(col);
 
-        // ---- the lotteries: swipe through their emblems, in polished silver ----
+        // ---- the lotteries: swipe through their emblems, in ink ----
         carousel = new LogoCarousel(this, Game.LOTTERIES, java.util.Arrays.asList(Game.LOTTERIES).indexOf(lottery), i -> {
             lottery = Game.LOTTERIES[i];
             gameIdx = 0; // always the lottery's first draw (Mañana, Baloto...)
             limit = 40;
-            react("excited", 1400);
+            showTab(); // the kicker names the lottery
             buildSelectors();
             render();
         });
@@ -141,17 +140,15 @@ public class MainActivity extends Activity {
         body = ui.vbox();
         col.addView(body, ui.matchWrap(0));
 
-        // under the status bar, the page fades into the dark; above the tab bar too
+        // under the status bar, black
         topShade = new View(this);
-        topShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Scene.alpha(Theme.BG, 0.94f), Scene.alpha(Theme.BG, 0.6f), Scene.alpha(Theme.BG, 0f)}));
+        topShade.setBackgroundColor(Theme.BG); // the status bar is black
         room.addView(topShade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(24), Gravity.TOP));
         bottomFade = new View(this);
-        bottomFade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Scene.alpha(Theme.BG, 0f), Scene.alpha(Theme.BG, 0.55f), Scene.alpha(Theme.BG, 0.8f)}));
+        bottomFade.setVisibility(View.GONE); // the tab bar is solid black: nothing to fade under
         room.addView(bottomFade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(110), Gravity.BOTTOM));
 
-        // ---- the tab bar: frosted glass across the bottom, each tab an icon over its name ----
+        // ---- the tab bar: black across the bottom under a #333 line, each tab an icon over its name ----
         dock = new GlassBar(this, behind, 0, true);
         dock.setOrientation(LinearLayout.HORIZONTAL);
         dock.setGravity(Gravity.CENTER_VERTICAL);
@@ -161,16 +158,19 @@ public class MainActivity extends Activity {
             item.setGravity(Gravity.CENTER_HORIZONTAL);
             item.setPadding(0, ui.dp(2), 0, ui.dp(2));
             tabIcon[i] = new ImageView(this);
-            item.addView(tabIcon[i], new LinearLayout.LayoutParams(ui.dp(26), ui.dp(26)));
-            TextView word = ui.text(tabName(i).toUpperCase(T.L), 11, Theme.uiBold(this), Theme.OFF);
-            word.setLetterSpacing(0.12f);
+            item.addView(tabIcon[i], new LinearLayout.LayoutParams(ui.dp(22), ui.dp(22)));
+            TextView word = ui.text(tabName(i).toUpperCase(T.L), 10 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.OFF);
+            word.setLetterSpacing(0.1f);
             word.setPadding(0, ui.dp(6), 0, 0);
             word.setGravity(Gravity.CENTER_HORIZONTAL);
             tabWord[i] = word;
             item.addView(word);
             item.setClickable(true);
             item.setContentDescription(tabName(i));
-            item.setOnClickListener(v -> selectTab(t));
+            item.setOnClickListener(v -> {
+                Theme.feel(v, Theme.TAP);
+                selectTab(t);
+            });
             dock.addView(item, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         }
         room.addView(dock, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -211,7 +211,6 @@ public class MainActivity extends Activity {
                 render();
                 fetch();
                 Notifier.schedule(getApplicationContext());
-                react("happy", 1500); // a welcome
             });
         });
 
@@ -244,10 +243,10 @@ public class MainActivity extends Activity {
     /** Room for the status bar ({@code top}) and the navigation bar ({@code bottom}). */
     private void applyInsets(int top, int bottom) {
         int dockH = ui.dp(70) + bottom;
-        dock.setPadding(0, ui.dp(10), 0, ui.dp(10) + bottom);
+        dock.setPadding(0, ui.dp(12), 0, ui.dp(12) + bottom);
         col.setPadding(ui.dp(PAD), top + ui.dp(18), ui.dp(PAD), dockH + ui.dp(36));
         ViewGroup.LayoutParams sp = topShade.getLayoutParams();
-        sp.height = top + ui.dp(20);
+        sp.height = top;
         topShade.setLayoutParams(sp);
         ViewGroup.LayoutParams fp = bottomFade.getLayoutParams();
         fp.height = dockH + ui.dp(40);
@@ -255,31 +254,25 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * The page's head, as Worldly's: a face in a glass ring that reacts to what's done, the tab's name beside it in big
-     * white capitals, and the lottery in a line under it in grey.
+     * The page's head, as Nova's: a kicker in spaced capitals (the lottery and what it is) over the tab's name, the title,
+     * in big Bold capitals.
      */
     private void header(LinearLayout col) {
-        LinearLayout row = ui.hbox();
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        FrameLayout badge = new FrameLayout(this);
-        badge.setBackground(Theme.disc(this));
-        Face face = new Face(this);
-        faces.add(face);
-        badge.addView(face, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        badge.setForeground(Theme.ring(this));
-        row.addView(badge, new LinearLayout.LayoutParams(ui.dp(50), ui.dp(50)));
         LinearLayout words = ui.vbox();
-        words.setPadding(ui.dp(14), 0, 0, 0);
-        headTitle = ui.text("", 24, Theme.uiBold(this), Theme.TEXT);
-        headTitle.setLetterSpacing(0.08f);
-        words.addView(headTitle);
-        headSub = ui.text("", 13.5f, Theme.uiMedium(this), Theme.MUTED);
-        headSub.setPadding(0, ui.dp(1), 0, 0);
+        headSub = ui.text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
+        headSub.setLetterSpacing(0.08f);
+        headSub.setAllCaps(true);
+        headSub.setSingleLine(true);
+        headSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
         words.addView(headSub);
-        row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        headTitle = ui.text("", 34 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
+        headTitle.setLetterSpacing(0.02f);
+        headTitle.setIncludeFontPadding(false);
+        headTitle.setPadding(0, ui.dp(10), 0, 0);
+        words.addView(headTitle);
         LinearLayout.LayoutParams lp = ui.matchWrap(0);
-        lp.bottomMargin = ui.dp(10);
-        col.addView(row, lp);
+        lp.bottomMargin = ui.dp(14);
+        col.addView(words, lp);
     }
 
     /** What each lottery is, under the page's name. */
@@ -294,39 +287,39 @@ public class MainActivity extends Activity {
     /** The head and the tab bar for the open tab and the chosen lottery. */
     private void showTab() {
         headTitle.setText(tabName(tab).toUpperCase(T.L));
-        headSub.setText(lotteryLine(lottery));
+        headSub.setText(lottery + " · " + lotteryLine(lottery));
         for (int i = 0; i <= STATS; i++) {
             boolean on = i == tab;
-            tabIcon[i].setImageDrawable(new Glyph(TAB_GLYPHS[i], on ? Theme.ON : Theme.OFF, on, 1.7f));
+            tabIcon[i].setImageDrawable(new Glyph(TAB_GLYPHS[i], on ? Theme.ON : Theme.OFF, on, on ? 2f : 1.5f));
             tabWord[i].setTextColor(on ? Theme.ON : Theme.OFF);
+            tabWord[i].setTypeface(on ? Theme.uiBold(this) : Theme.uiMedium(this));
         }
         dock.refresh();
     }
 
-    /** Opens tab {@code t}: the page fades in and rises 6 dp, the face winks; the open tab tapped again goes to the top. */
+    /**
+     * Opens tab {@code t}: a light glides along the tab bar's line from the old tab to the new one and the page rises
+     * into place (520 ms), as Nova's; the open tab tapped again goes to the top.
+     */
     private void selectTab(int t) {
         if (t == tab) {
             scroll.smoothScrollTo(0, 0);
             return;
         }
+        dock.glide(tab, t, STATS + 1);
         tab = t;
         showTab();
-        react("wink", 1100);
         scroll.scrollTo(0, 0);
         body.setAlpha(0f);
-        body.setTranslationY(ui.dp(6));
-        body.animate().alpha(1f).translationY(0).setDuration(200).start();
+        body.setTranslationY(ui.dp(28));
+        body.animate().alpha(1f).translationY(0).setDuration(520).setInterpolator(Theme.ease()).start();
         render();
     }
 
-    /** The faces at the top of the page react together (there's one). */
-    private void react(String name, long ms) {
-        for (Face f : faces) f.flash(name, ms);
-    }
-
+    /** Every touch's time, so a start-up it asks for ends within {@link Theme#SETTLED} of it. */
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
-        if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) for (Face f : faces) f.touch(); // it wakes up
+        if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) Theme.touchedAt = ev.getEventTime();
         return super.dispatchTouchEvent(ev);
     }
 
@@ -423,8 +416,7 @@ public class MainActivity extends Activity {
             String[] names = new String[games.size()];
             for (int i = 0; i < names.length; i++) names[i] = games.get(i).shortName();
             ui.segmented(drawBox, names, gameIdx, idx -> {
-                gameIdx = idx; // the pill slides over by itself: the control isn't built again
-                react("happy", 1000);
+                gameIdx = idx; // the frame slides over by itself: the control isn't built again
                 render();
             }, 6);
         }

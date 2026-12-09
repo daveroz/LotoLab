@@ -45,7 +45,7 @@ final class Svg {
         int a = argb >>> 24;
         float r = ((argb >> 16) & 0xFF) / 255f, g = ((argb >> 8) & 0xFF) / 255f, b = (argb & 0xFF) / 255f;
         float l = 0.2126f * r + 0.7152f * g + 0.0722f * b;
-        int[] ramp = {0xFF0B0D12, 0xFF262B34, 0xFF5E6878, 0xFFA3ACB8, 0xFFE6EAF0, 0xFFFFFFFF}; // black to silver to white
+        int[] ramp = {0xFF000000, 0xFF262626, 0xFF4D4D4D, 0xFF8F8F8F, 0xFFB2B2B2, 0xFFF2F2F2}; // Nova's greys, black to ink
         float[] at = {0f, 0.18f, 0.38f, 0.58f, 0.8f, 1f};
         int i = 0;
         while (i < at.length - 2 && l > at[i + 1]) i++;
@@ -366,14 +366,13 @@ final class Svg {
     }
 
     /**
-     * A logo in the app's look. A one-colour silhouette (the official logos are) is painted in polished silver, as
-     * Nova's big figures (white at the top, a cool silver at the foot); a multi-colour design keeps its shading with
-     * every colour moved onto a black-to-white silver ramp.
+     * A logo in the app's look. A one-colour silhouette (the official logos are) is painted in flat ink (#F2F2F2), as
+     * Nova's figures; a multi-colour design keeps its shading with every colour moved onto Nova's greys, black to ink.
      */
     static Svg themed(byte[] svg) throws Exception {
         Svg plain = parse(new java.io.ByteArrayInputStream(svg), null);
         if (plain.monochrome()) {
-            plain.tint(new int[]{0xFFFFFFFF, 0xFFE6EAF0, 0xFFA3ACB8}, new float[]{0f, 0.42f, 1f});
+            plain.tint(new int[]{0xFFF2F2F2, 0xFFF2F2F2}, new float[]{0f, 1f}); // flat ink
             return plain;
         }
         return parse(new java.io.ByteArrayInputStream(svg), THEME);

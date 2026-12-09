@@ -191,7 +191,7 @@ final class SummaryTab {
             TextView w = ui.note(Fmt.dayHeading(l.draw.date) + (time >= 0 ? " · " + Fmt.time(time) : ""));
             w.setPadding(0, ui.dp(2), 0, ui.dp(14));
             lc.addView(w);
-            lc.addView(ui.balls(l.game, l.draw.nums, l.draw.extra, single ? Ui.NUM_L : Ui.NUM_M));
+            lc.addView(ui.ballsTraced(l.game, l.draw.nums, l.draw.extra, single ? Ui.NUM_L : Ui.NUM_M));
             TextView fig = ui.text(figures(l.game, l.draw.nums, l.draw.extra), 13.5f, Theme.monoMedium(a), Theme.TEXT_SOFT);
             fig.setPadding(0, ui.dp(14), 0, 0);
             lc.addView(fig);
