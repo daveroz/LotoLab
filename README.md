@@ -88,8 +88,8 @@ black to ink.
 ## The app icon
 Since 3.0, in Nova 2's app icon family (the `Nova_Visuals` repository's `tools/app_icon.py`, copied to
 `scripts/app_icon.py`): on black, a lottery ball drawn in one light grey line (#F2F2F2, 3.2 dp, square ends) with a 7
-on it, a clay bar under it (#C18B68), and the light's small bright point on the ball's rim. The same grid, line and
-light as the trip planner's, SAB Monitor's, Fuji Remote's, Worldly's and the TV launcher's icons; only the mark
+on it and a clay bar under it (#C18B68). The same grid, line and
+clay as the trip planner's, SAB Monitor's, Fuji Remote's, Worldly's and the TV launcher's icons; only the mark
 differs. `python3 scripts/make_icon.py` (numpy and Pillow) writes the adaptive icon's two layers
 (`mipmap-*dpi/ic_launcher_{background,foreground}.webp`), the silhouette for themed icons
 (`drawable/ic_launcher_monochrome.xml`) and the master picture (`assets/icon.webp`).
