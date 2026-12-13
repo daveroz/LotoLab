@@ -107,7 +107,7 @@ final class Segmented extends LinearLayout {
             TextView t = new Theme.FringeText(c);
             t.setText(words[i].toUpperCase(java.util.Locale.getDefault())); // spaced capitals
             t.setTextSize(WORDS); // 12, as Nova's switch
-            t.setTypeface(i == selected ? Theme.uiBold(c) : Theme.uiMedium(c));
+            t.setTypeface(i == selected ? Theme.uiBold(c) : Theme.uiSemi(c));
             t.setLetterSpacing(0.1f);
             t.setTextColor(i == selected ? CLAY : OFF);
             t.setSingleLine(true);
@@ -232,7 +232,7 @@ final class Segmented extends LinearLayout {
             float near = Math.max(0f, 1f - Math.abs(at - i));
             int c = Scene.mix(OFF, CLAY, near);
             labels[i].setTextColor(c);
-            android.graphics.Typeface tf = near > 0.5f ? Theme.uiBold(getContext()) : Theme.uiMedium(getContext());
+            android.graphics.Typeface tf = near > 0.5f ? Theme.uiBold(getContext()) : Theme.uiSemi(getContext());
             if (labels[i].getTypeface() != tf) labels[i].setTypeface(tf);
             if (icons[i] != null) icons[i].setColour(c);
         }

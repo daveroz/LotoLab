@@ -19,9 +19,10 @@ import android.widget.TextView;
  * #262626 hairlines between rows; greys from black to ink (#F2F2F2) and one warm accent, clay (#C18B68), for what's
  * chosen and what's live; sage (#AAA58C) for "fine". Labels in spaced capitals and everything you read in sentence
  * case; a switch after a car's mode selector ({@link Segmented}) and a black tab bar with a light that glides along
- * its top line ({@link GlassBar}). No glass, no glow, no gradients: things read by 1 px lines. Type is Futura 100 at
- * Budgetwise's sizes, as they look in Budgetwise ({@link Ui#NAME} and the rest): Text Medium for reading, Bold for
- * labels and titles; a row's figure in Jost Regular, as Budgetwise's on the phone. Buttons and switches tick ({@link #feel}).
+ * its top line ({@link GlassBar}). No glass, no glow, no gradients: things read by 1 px lines. Type is Jost, the face
+ * Budgetwise draws in on the phone, at Budgetwise's sizes and weights ({@link Ui#NAME} and the rest): Regular for what
+ * you read, Medium for kickers, tags and big figures, Bold for titles and what's chosen. Buttons and switches tick
+ * ({@link #feel}).
  */
 final class Theme {
     private Theme() {}
@@ -124,10 +125,10 @@ final class Theme {
     private static Typeface uiMedium, uiSemi, uiBold, monoMedium, monoSemi, monoBold, figures;
 
     /**
-     * Futura's own line box is 1.57 of its size (ascent 1.24, descent 0.33): {@link #lines} sets the height of a line as
+     * Jost's own line box is 1.445 of its size (ascent 1.07, descent 0.375): {@link #lines} sets the height of a line as
      * Budgetwise's CSS does, as a multiple of the size.
      */
-    private static final float FONT_LINE = 1.57f;
+    private static final float FONT_LINE = 1.445f;
 
     /** Lines {@code k} times the text's size apart (Budgetwise's line-height), for text that wraps. */
     static void lines(TextView t, float k) {
@@ -137,17 +138,18 @@ final class Theme {
     private static synchronized void init(Context c) {
         if (uiMedium != null) return;
         Context app = c.getApplicationContext();
-        // Futura 100 everywhere: Text Medium (cut for small sizes) for text and numbers, Bold for titles and labels.
-        Typeface regular = load(app, "fonts/futura100-text-medium.otf", Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        Typeface bold = load(app, "fonts/futura100-bold.otf", Typeface.create("sans-serif", Typeface.BOLD));
-        // A row's figure in Jost Regular, as Budgetwise's on the phone: Futura has no lighter cut here than Text Medium,
-        // whose figures read bold and big beside Budgetwise's (two fifths more ink, capitals 8% taller).
-        figures = load(app, "fonts/jost-400.ttf", regular);
+        // Jost, as Budgetwise on the phone (it asks for Futura 100 first, which phones don't have): Regular (400) for what
+        // you read, names and their figures; Medium (500) for kickers, tags, switch words and big figures; Bold (700) for
+        // titles, section heads and what's chosen.
+        Typeface regular = load(app, "fonts/jost-400.ttf", Typeface.create("sans-serif", Typeface.NORMAL));
+        Typeface medium = load(app, "fonts/jost-500.ttf", Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        Typeface bold = load(app, "fonts/jost-700.ttf", Typeface.create("sans-serif", Typeface.BOLD));
+        figures = regular;
         uiMedium = regular;
-        uiSemi = regular;
+        uiSemi = medium;
         uiBold = bold;
         monoMedium = regular;
-        monoSemi = regular;
+        monoSemi = medium;
         monoBold = bold;
     }
 
@@ -221,11 +223,11 @@ final class Theme {
         return g;
     }
 
-    /** A small tag: round ends, a 1 dp #333 line, nothing inside (its words carry {@code colour}). */
+    /** A small tag: square, a 1 dp #333 line, nothing inside (its words carry {@code colour}), as Budgetwise's. */
     static GradientDrawable tag(Context c, int colour) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(0);
-        g.setCornerRadius(dp(c, 100));
+        g.setCornerRadius(0);
         g.setStroke(line(c), EDGE);
         return g;
     }
@@ -313,7 +315,7 @@ final class Theme {
         return box(c, pressed ? PRESS : darkFill(), darkEdge(), 0);
     }
 
-    /** A TextView in Futura, at the size it's given (Futura's own, as Budgetwise's). No fringe, no glow. */
+    /** A TextView in Jost, at the size it's given (Budgetwise's sizes). No fringe, no glow. */
     static class FringeText extends TextView {
         FringeText(Context c) {
             super(c);
@@ -326,7 +328,7 @@ final class Theme {
         }
     }
 
-    /** Figures: plain ink, tabular, never letter-spaced (the name is from when they were polished silver). */
+    /** Figures: plain ink, tabular (the name is from when they were polished silver). */
     static class Chrome extends TextView {
         Chrome(Context c) {
             super(c);
@@ -334,7 +336,7 @@ final class Theme {
         }
     }
 
-    /** An input in Futura, as {@link FringeText}. */
+    /** An input in Jost, as {@link FringeText}. */
     static class FringeEdit extends android.widget.EditText {
         FringeEdit(Context c) {
             super(c);
@@ -347,10 +349,10 @@ final class Theme {
         }
     }
 
-    /** Small label (a kicker): capitals, 12, spaced +0.08em, as Nova's labels. */
+    /** Small label (a kicker): Medium capitals, 12, spaced +0.08em, as Budgetwise's. */
     static void label(Context c, TextView t) {
         t.setAllCaps(true);
-        t.setTypeface(uiMedium(c));
+        t.setTypeface(uiSemi(c));
         t.setTextSize(12);
         t.setLetterSpacing(0.08f);
     }

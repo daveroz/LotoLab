@@ -215,15 +215,15 @@ Monitor's and the other apps'. Until 2.x, Nova's glass look (navy glass cards, a
 - **Haptics**: tabs, buttons and rows that open tick (`CONTEXT_CLICK`); a switch's choice moving and the carousel
   landing on another lottery tick as a segment (`SEGMENT_TICK` on Android 14 and up), following the phone's own
   touch-feedback setting.
-- **Type** is Futura 100: Text Medium for everything you read, Bold for titles, figures, buttons and what's chosen.
-  Since 3.2 the sizes are Budgetwise's (`Ui.NAME` and the rest): a row's name 16, what you read 14, notes, details and
-  times 13, small notes 12; kickers and switches 12 and tags 11, in spaced capitals; the page's title 34 and a card's
-  main figure 30 (smaller only where it wouldn't fit). Since 3.3 they match how Budgetwise looks on the phone, where it
-  draws in Jost: Futura's capitals are 8% taller and its Text Medium carries two fifths more ink than Jost Regular. So
-  a row's figure is Jost Regular 16, as Budgetwise's (`Theme.figures`; SIL Open Font License,
-  `app/src/main/assets/fonts/JOST-OFL.txt`), a shade smaller and lighter than the name beside it, on one baseline,
-  shrinking only so that the name's longest word fits beside it; section headings are 12 Bold, which looks as
-  Budgetwise's 13.
+- **Type** is Jost (SIL Open Font License, `app/src/main/assets/fonts/JOST-OFL.txt`), the face Budgetwise draws in on
+  the phone, at Budgetwise's sizes and weights (`Ui.NAME` and the rest, from its `css/app.css`): Regular for what you
+  read, a row's name 16 and its figure 16 on one baseline (the figure shrinking only so that the name's longest word
+  fits beside it), what you read 14, notes, details and times 13, small notes 12; Medium for kickers, a table's heads,
+  switch and tab words (12, 12, 12, 10) and a card's main figure (30, smaller only where it wouldn't fit); Bold for the
+  page's title (34), section headings (13) and what's chosen. Tags are Budgetwise's "TRACKED": 9, Medium capitals in a
+  square 1 px frame. Rows are 56 dp at least with 12 dp above and below, and the page's margin is 5.6% of the screen's
+  width (16–24 dp), as Budgetwise's. Up to 3.3 the type was Futura 100 Text Medium, whose capitals are 8% taller and
+  which carries two fifths more ink than Jost Regular: next to Budgetwise it looked big and heavy (3.4).
   Nothing you read is under 12, lines are 1.4–1.5 of the size apart, and a word and its number, or a time, never
   break across lines. Sentence case for what you read; capitals for labels. History's rows put the day (16) over its
   time (13), the draw's audit at its end, then the numbers.

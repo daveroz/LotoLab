@@ -179,7 +179,7 @@ final class SummaryTab {
             first = false;
             LinearLayout head = ui.hbox();
             head.setGravity(Gravity.CENTER_VERTICAL);
-            head.addView(ui.text(l.game.name, single ? 17 : Ui.NAME, Theme.uiMedium(a), Theme.TEXT),
+            head.addView(ui.text(l.game.name, Ui.NAME, Theme.uiMedium(a), Theme.TEXT),
                     new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             if (l.audit != null) head.addView(ui.tag(T.f("%s · %d/100", l.audit.label(), l.audit.score), auditColor(l.audit.score)));
             lc.addView(head);

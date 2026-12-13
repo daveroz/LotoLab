@@ -49,7 +49,7 @@ final class Ui {
         return lp;
     }
 
-    /** Text in Futura at {@code sp} (Futura's own size, as Budgetwise's). */
+    /** Text in Jost at {@code sp} (Budgetwise's sizes). */
     TextView text(String s, float sp, Typeface tf, int color) {
         TextView t = new Theme.FringeText(a);
         t.setText(s);
@@ -64,26 +64,26 @@ final class Ui {
         return text(s, sp, tf, Theme.INK);
     }
 
-    /** Big figures in ink ({@link Theme.Chrome}). */
+    /** Big figures in ink ({@link Theme.Chrome}): Jost Medium, as Budgetwise's. */
     TextView chrome(String s, float sp) {
         TextView t = new Theme.Chrome(a);
         t.setText(s);
         t.setTextSize(sp);
-        t.setTypeface(Theme.uiMedium(a));
+        t.setTypeface(Theme.uiSemi(a));
+        if (sp >= 24) t.setLetterSpacing(-0.02f); // a card's figure, drawn a shade closer, as Budgetwise's
         t.setTextColor(0xFFFFFFFF);
         t.setIncludeFontPadding(false);
         return t;
     }
 
     /**
-     * Text sizes (sp), Budgetwise's: a row's name 16 and its figure 16 in Jost Regular, as Budgetwise's on the phone (a
-     * shade smaller and lighter than the name: Futura's capitals are 8% taller than Jost's), what you read 14, notes,
-     * details and times 13, small notes 12, kickers 12 and tags 11 in capitals, a table's heads 11. Nothing you read is
-     * under 12.
+     * Text sizes (sp) and weights, Budgetwise's (css/app.css): a row's name 16 and its figure 16 in Regular, what you
+     * read 14, notes, details and times 13, small notes 12; kickers 12 and a table's heads 12 in Medium capitals; tags 9
+     * in Medium capitals, as Budgetwise's "TRACKED". Nothing you read is under 12.
      */
-    static final float NAME = 16, FIGURE = 16, BODY = 14, NOTE = 13, SMALL = 12, LABEL = 12, TAG = 11, HEAD = 11;
-    /** A section's heading: Budgetwise's 13 in Bold capitals as it looks there, in Jost; Futura's are 8% taller. */
-    static final float SECTION = 12;
+    static final float NAME = 16, FIGURE = 16, BODY = 14, NOTE = 13, SMALL = 12, LABEL = 12, TAG = 9, HEAD = 12;
+    /** A section's heading: 13, Bold capitals, as Budgetwise's. */
+    static final float SECTION = 13;
 
     /** Body copy: 14, soft, lines 1.45 apart. */
     TextView body(String s) {
@@ -120,20 +120,26 @@ final class Ui {
         return t;
     }
 
-    /** A kicker: 12 capitals, spaced. */
+    /** A kicker: 12 Medium capitals, spaced. */
     TextView label(String s, int color) {
-        TextView t = text(s, LABEL, Theme.uiBold(a), color);
+        TextView t = text(s, LABEL, Theme.uiSemi(a), color);
         Theme.label(a, t);
         return t;
     }
 
     // ---------------------------------------------------------------- cards
 
+    /** The page's margin (dp): 5.6% of the screen's width, 16 to 24, as Budgetwise's. */
+    float page() {
+        android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
+        return Math.max(16, Math.min(24, Math.round(m.widthPixels / m.density * 0.056f)));
+    }
+
     /** Card corners: square, as everything in Nova. */
     static final float CARD_RADIUS = 0;
 
     /**
-     * A section heading over a group: 12 ({@link #SECTION}), Bold, spaced capitals, soft; on two lines where it's long,
+     * A section heading over a group: 13 ({@link #SECTION}), Bold, spaced capitals, soft; on two lines where it's long,
      * never cut short.
      */
     private TextView sectionTitle(String title) {
@@ -143,11 +149,11 @@ final class Ui {
         return t;
     }
 
-    /** A heading over a group, 28 dp above it and 12 dp below, with what kind of figures it holds on the right. */
+    /** A heading over a group, 30 dp above it and 12 dp below (Budgetwise's), with what kind of figures it holds on the right. */
     void section(LinearLayout parent, String title, String kind) {
         LinearLayout head = hbox();
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.setPadding(0, dp(28), 0, dp(12));
+        head.setPadding(0, dp(30), 0, dp(12));
         head.addView(sectionTitle(title), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (kind != null) head.addView(tag(kind, Theme.MUTED), wrap(8));
         parent.addView(head, matchWrap(0));
@@ -341,7 +347,7 @@ final class Ui {
         for (int i = 0; i < cells.length; i++) {
             TextView t;
             if (header) {
-                t = text(cells[i].toUpperCase(T.L), HEAD, Theme.uiMedium(a), Theme.MUTED);
+                t = text(cells[i].toUpperCase(T.L), HEAD, Theme.uiSemi(a), Theme.MUTED);
                 t.setLetterSpacing(0.08f);
             } else {
                 t = text(cells[i], NOTE, Theme.uiMedium(a),
@@ -405,8 +411,8 @@ final class Ui {
     }
 
     /**
-     * A row's name and its figure on one baseline (Futura and Jost sit at different heights in their lines, so
-     * centring them would set one higher than the other). The figure shrinks where the name's longest word wouldn't
+     * A row's name and its figure on one baseline (two sizes sit at different heights in their lines, so centring them
+     * would set one higher than the other). The figure shrinks where the name's longest word wouldn't
      * fit beside it, so no word is broken in two (a small phone with large text): figures shrink, never cut short.
      */
     private final class KvRow extends LinearLayout {
@@ -444,10 +450,15 @@ final class Ui {
         }
     }
 
-    /** Name on the left (16), figure {@code v} on the right ({@link KvRow}), optional note below (13). */
+    /**
+     * Name on the left (16), figure {@code v} on the right ({@link KvRow}), optional note below (13): 12 dp above and
+     * below, 56 dp at least, as Budgetwise's rows.
+     */
     LinearLayout kv(String name, TextView v, String note) {
         LinearLayout box = vbox();
-        box.setPadding(0, dp(8), 0, dp(8));
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setMinimumHeight(dp(56));
+        box.setPadding(0, dp(12), 0, dp(12));
         TextView n = text(name, NAME, Theme.uiMedium(a), Theme.TEXT);
         LinearLayout row = new KvRow(n, v);
         row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -659,7 +670,7 @@ final class Ui {
      */
     void fitSize(TextView t, String longest, float sp) {
         android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
-        float room = (m.widthPixels / m.density - 72) * m.density;
+        float room = (m.widthPixels / m.density - 2 * page() - 32) * m.density;
         // in pixels: the phone's font size setting scales large text less than small (Android 14), so not by sp
         float px = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, m);
         android.text.TextPaint p = new android.text.TextPaint(t.getPaint());
@@ -693,12 +704,18 @@ final class Ui {
         return row;
     }
 
-    /** A small tag ("ORDINARY · 100", "DESCRIPTIVE"): round ends, a 1 px #333 line, capitals (11), its words in {@code color}. */
+    /**
+     * A small tag ("ORDINARY · 100", "DESCRIPTIVE"), as Budgetwise's "TRACKED": square, a 1 px #333 line, Medium
+     * capitals (9) spaced +0.08em, its words in {@code color}.
+     */
     TextView tag(String s, int color) {
-        TextView t = text(s.toUpperCase(T.L), TAG, Theme.uiMedium(a), color == Theme.MUTED ? Theme.TEXT_SOFT : color);
-        t.setLetterSpacing(0.06f);
+        TextView t = text(s.toUpperCase(T.L), TAG, Theme.uiSemi(a), color == Theme.MUTED ? Theme.TEXT_SOFT : color);
+        t.setLetterSpacing(0.08f);
         t.setMaxLines(1);
-        t.setPadding(dp(10), dp(5), dp(10), dp(4));
+        // Budgetwise's padding 3/6/2 round a line as tall as the size (line-height 1): Jost's own line is 1.445 of it,
+        // so a dp less above and below sets the capitals where they sit there, 16 dp tall in all
+        t.setIncludeFontPadding(false);
+        t.setPadding(dp(6), dp(2), dp(6), dp(1));
         t.setBackground(Theme.tag(a, color));
         return t;
     }
@@ -747,7 +764,7 @@ final class Ui {
     /** The largest tile size up to `sizeDp` that lets `n` tiles fit the card's width on this screen. */
     float fit(float sizeDp, int n, int gapDp) {
         android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
-        float avail = m.widthPixels / m.density - 72; // screen minus the page and card margins
+        float avail = m.widthPixels / m.density - 2 * page() - 32; // screen minus the page's and the card's margins
         float gaps = (n - 1) * gapDp + gapDp;            // the extra number has a double gap
         return Math.max(22, Math.min(sizeDp, (avail - gaps) / n));
     }
@@ -759,12 +776,12 @@ final class Ui {
     }
 
     /**
-     * A number's cell: square, a 1 px #4D4D4D frame, the figure in ink and Bold; the extra number ({@code lit}) framed in
-     * clay. While {@link #ballsTraced} builds them, each frame traces itself in, 45 ms after the one before.
+     * A number's cell: square, a 1 px #4D4D4D frame, the figure in ink and Medium, as Budgetwise's figures; the extra
+     * number ({@code lit}) framed in clay. While {@link #ballsTraced} builds them, each frame traces itself in, 45 ms
+     * after the one before.
      */
     TextView ball(String s, boolean lit, float sizeDp) {
         TextView t = chrome(s, sizeDp * 0.34f);
-        t.setTypeface(Theme.monoBold(a));
         t.setGravity(Gravity.CENTER);
         int frame = lit ? Theme.CLAY : Theme.RING;
         t.setBackground(tracing ? new Theme.Frame(a, frame, 0, 45L * cellIndex, 560) : Theme.box(a, 0, frame, 0));

@@ -65,9 +65,9 @@ final class Charts {
             this.cells = cells;
         }
 
-        /** The baseline that centres figures (Futura's capitals and figures are 0.754 of the size) on {@code y}. */
+        /** The baseline that centres figures (Jost's capitals and figures are 0.70 of the size) on {@code y}. */
         private float mid(float y) {
-            return y + txt.getTextSize() * 0.377f;
+            return y + txt.getTextSize() * 0.35f;
         }
 
         @Override
@@ -80,8 +80,8 @@ final class Charts {
             edge.setStyle(Paint.Style.STROKE);
             edge.setStrokeWidth(Math.max(1f, Math.round(d)));
             int key = Theme.key();
-            // the positions' heads: 10, Bold, spaced capitals; the digits down the side 12; the counts in the cells 13
-            txt.setTypeface(Theme.uiBold(getContext()));
+            // the positions' heads: 10, Medium, spaced capitals; the digits down the side 12; the counts in the cells 13
+            txt.setTypeface(Theme.uiSemi(getContext()));
             txt.setLetterSpacing(0.1f);
             txt.setTextSize(10 * sp);
             for (int col = 0; col < cols; col++) {

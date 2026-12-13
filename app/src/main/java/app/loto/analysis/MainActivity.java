@@ -36,8 +36,6 @@ public class MainActivity extends Activity {
     static final ZoneId BOGOTA = ZoneId.of("America/Bogota");
     private static final int REQ_NOTIFY = 3;
 
-    /** The page's side margins (dp). */
-    private static final int PAD = 18;
     /** The tabs' icons: a ball, a calendar, bars. */
     private static final int[] TAB_GLYPHS = {Glyph.BALL, Glyph.CALENDAR, Glyph.CHART};
 
@@ -159,7 +157,7 @@ public class MainActivity extends Activity {
             item.setPadding(0, ui.dp(2), 0, ui.dp(2));
             tabIcon[i] = new ImageView(this);
             item.addView(tabIcon[i], new LinearLayout.LayoutParams(ui.dp(22), ui.dp(22)));
-            TextView word = ui.text(tabName(i).toUpperCase(T.L), 10, Theme.uiMedium(this), Theme.OFF);
+            TextView word = ui.text(tabName(i).toUpperCase(T.L), 10, Theme.uiSemi(this), Theme.OFF);
             word.setLetterSpacing(0.1f);
             word.setPadding(0, ui.dp(6), 0, 0);
             word.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -247,7 +245,8 @@ public class MainActivity extends Activity {
     private void applyInsets(int top, int bottom) {
         int dockH = ui.dp(70) + bottom;
         dock.setPadding(0, ui.dp(12), 0, ui.dp(12) + bottom);
-        col.setPadding(ui.dp(PAD), top + ui.dp(18), ui.dp(PAD), dockH + ui.dp(36));
+        int pad = ui.dp(ui.page());
+        col.setPadding(pad, top + ui.dp(20), pad, dockH + ui.dp(36));
         ViewGroup.LayoutParams sp = topShade.getLayoutParams();
         sp.height = top;
         topShade.setLayoutParams(sp);
@@ -262,7 +261,7 @@ public class MainActivity extends Activity {
      */
     private void header(LinearLayout col) {
         LinearLayout words = ui.vbox();
-        headSub = ui.text("", 12, Theme.uiMedium(this), Theme.MUTED);
+        headSub = ui.text("", 12, Theme.uiSemi(this), Theme.MUTED);
         headSub.setLetterSpacing(0.08f);
         headSub.setAllCaps(true);
         headSub.setSingleLine(true);
@@ -271,10 +270,10 @@ public class MainActivity extends Activity {
         headTitle = ui.text("", 34, Theme.uiBold(this), Theme.TEXT);
         headTitle.setLetterSpacing(0.02f);
         headTitle.setIncludeFontPadding(false);
-        headTitle.setPadding(0, ui.dp(10), 0, 0);
+        headTitle.setPadding(0, ui.dp(8), 0, 0);
         words.addView(headTitle);
         LinearLayout.LayoutParams lp = ui.matchWrap(0);
-        lp.bottomMargin = ui.dp(14);
+        lp.bottomMargin = ui.dp(20);
         col.addView(words, lp);
     }
 
@@ -295,7 +294,7 @@ public class MainActivity extends Activity {
             boolean on = i == tab;
             tabIcon[i].setImageDrawable(new Glyph(TAB_GLYPHS[i], on ? Theme.ON : Theme.OFF, on, on ? 2f : 1.5f));
             tabWord[i].setTextColor(on ? Theme.ON : Theme.OFF);
-            tabWord[i].setTypeface(on ? Theme.uiBold(this) : Theme.uiMedium(this));
+            tabWord[i].setTypeface(on ? Theme.uiBold(this) : Theme.uiSemi(this));
         }
         dock.refresh();
     }
