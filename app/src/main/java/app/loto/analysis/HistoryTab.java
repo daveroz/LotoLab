@@ -59,10 +59,12 @@ final class HistoryTab {
         LinearLayout res = ui.listCard(body, T.t("HISTORY"), null);
         LinearLayout scope = ui.listRow(res, true);
         LinearLayout sc = ui.vbox();
-        sc.addView(ui.text(MainActivity.scope(s), 13, Theme.uiMedium(a), Theme.TEXT_SOFT));
+        TextView what = ui.text(MainActivity.scope(s), 15, Theme.uiMedium(a), Theme.TEXT_SOFT);
+        Theme.lines(what, 1.3f);
+        sc.addView(what);
         for (Game g : s.games) {
-            TextView sch = ui.text(T.f("%s plays %s", g.name, g.scheduleText()), 12.5f, Theme.uiMedium(a), Theme.MUTED);
-            sch.setPadding(0, ui.dp(3), 0, 0);
+            TextView sch = ui.note(T.f("%s plays %s", g.name, g.scheduleText()));
+            sch.setPadding(0, ui.dp(4), 0, 0);
             sc.addView(sch);
         }
         scope.addView(sc, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -73,35 +75,21 @@ final class HistoryTab {
         boolean several = s.games.size() > 1;
         for (LocalDate day : o.days.keySet()) {
             for (Draw d : o.days.get(day)) {
+                // the day (16) over its time (13) with the draw's audit at its end, then the numbers
                 LinearLayout row = ui.listRow(res, false);
                 LinearLayout block = ui.vbox();
-                LinearLayout top = ui.hbox();
-                top.setGravity(Gravity.CENTER_VERTICAL);
                 int time = d.game.usualTime(day);
-                LinearLayout who = ui.vbox();
-                who.addView(ui.text(Fmt.dayHeading(day), 14.5f, Theme.uiMedium(a), Theme.TEXT));
+                block.addView(ui.text(Fmt.dayHeading(day), Ui.NAME, Theme.uiMedium(a), Theme.TEXT));
+                LinearLayout when = ui.hbox();
+                when.setGravity(Gravity.CENTER_VERTICAL);
                 String sub = (several ? d.game.shortName() + " · " : "") + (time >= 0 ? Fmt.time(time) : d.game.slot.label())
                         + (d.drawNo.isEmpty() ? "" : " · #" + d.drawNo);
-                TextView when = ui.text(sub, Ui.SMALL, Theme.uiMedium(a), Theme.MUTED);
-                when.setPadding(0, ui.dp(2), 0, 0);
-                who.addView(when);
-                top.addView(who, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                top.addView(ui.balls(d.game, d.nums, d.extra, Ui.NUM_S));
-                block.addView(top);
+                when.addView(ui.note(sub), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 Randomness.DrawScore ds = o.audits.get(key(d));
-                if (ds != null) {
-                    LinearLayout ar = ui.hbox();
-                    ar.setGravity(Gravity.CENTER_VERTICAL);
-                    ar.setPadding(0, ui.dp(10), 0, 0);
-                    ar.addView(ui.tag(T.f("%s · %d", ds.label(), ds.score), SummaryTab.auditColor(ds.score)));
-                    if (ds.score < 50) {
-                        TextView why = ui.text(String.join(" ", ds.reasons), Ui.SMALL, Theme.uiMedium(a), Theme.MUTED);
-                        why.setLineSpacing(0, 1.1f);
-                        why.setPadding(ui.dp(10), 0, 0, 0);
-                        ar.addView(why, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                    }
-                    block.addView(ar);
-                }
+                if (ds != null) when.addView(ui.tag(T.f("%s · %d", ds.label(), ds.score), SummaryTab.auditColor(ds.score)), ui.wrap(10));
+                block.addView(when, ui.matchWrap(4));
+                block.addView(ui.balls(d.game, d.nums, d.extra, Ui.NUM_S), ui.matchWrap(12));
+                if (ds != null && ds.score < 50) block.addView(ui.note(String.join(" ", ds.reasons)), ui.matchWrap(10));
                 row.addView(block, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             }
         }
@@ -113,8 +101,8 @@ final class HistoryTab {
         }
         if (!o.days.isEmpty()) {
             Game g0 = s.games.get(0);
-            String key = g0.digits() ? T.t("The blue tile is the quinta (fifth digit), where it was published.")
-                    : g0.extraMax > 0 ? T.t("The blue tile is the superbalota.") : null;
+            String key = g0.digits() ? T.t("The tile framed in clay is the quinta (fifth digit), where it was published.")
+                    : g0.extraMax > 0 ? T.t("The tile framed in clay is the superbalota.") : null;
             String audit = T.t("Audit: how ordinary each draw is, from 100 (completely typical) down; unusual draws are "
                     + "expected now and then (about 3 in 100 fair draws score below 10).");
             ui.hint(body, key == null ? audit : key + " " + audit);
@@ -129,7 +117,9 @@ final class HistoryTab {
             LocalDate missing = SummaryTab.missing(s.h, g, now);
             if (!firstGame) cov.addView(ui.hairline(0));
             firstGame = false;
-            cov.addView(ui.kv(g.name, T.f("%s draws", Fmt.num(n)), missing != null ? Theme.AMBER : Theme.TEXT,
+            TextView stored = ui.count(ui.value("", missing != null ? Theme.AMBER : Theme.TEXT), "draws:" + g.id, n,
+                    v -> T.f("%s draws", Fmt.num(Math.rint(v))));
+            cov.addView(ui.kv(g.name, stored,
                     n == 0 ? T.t("None yet.") : Fmt.shortDate(s.h.first(g)) + " – " + Fmt.shortDate(s.h.last(g)) + " · " + g.source
                             + (missing != null ? " · " + T.f("missing the result of %s", Fmt.dayMonthInline(missing)) : "")));
         }

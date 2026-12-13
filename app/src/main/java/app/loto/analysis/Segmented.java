@@ -30,6 +30,10 @@ final class Segmented extends LinearLayout {
     private static final int[] TWO = {0xFF141414, 0xFF1F1F1F}, THREE = {0xFF121212, 0xFF1A1A1A, 0xFF232323};
     /** The frame's slide and the glint, as on the web (ms). */
     private static final long SLIDE = 460, GLINT = 760;
+    /** The words' size (sp): 12, or smaller where the longest wouldn't fit its cell ({@link #fit}). */
+    private static final float WORDS = 12;
+    /** The width the words were last fitted to. */
+    private int fittedFor = -1;
 
     private final float px;
     private final TextView[] labels;
@@ -97,7 +101,7 @@ final class Segmented extends LinearLayout {
             }
             TextView t = new Theme.FringeText(c);
             t.setText(words[i].toUpperCase(java.util.Locale.getDefault())); // spaced capitals
-            t.setTextSize(12f / Theme.FONT_SCALE); // 12, as Nova's switch
+            t.setTextSize(WORDS); // 12, as Nova's switch
             t.setTypeface(i == selected ? Theme.uiBold(c) : Theme.uiMedium(c));
             t.setLetterSpacing(0.1f);
             t.setTextColor(i == selected ? CLAY : OFF);
@@ -144,6 +148,53 @@ final class Segmented extends LinearLayout {
     }
 
     int selected() { return selected; }
+
+    /**
+     * Amounts rather than words ($200, $1.000): figures, so tabular and not letter-spaced (Nova's rule), with less room
+     * kept at the cells' sides.
+     */
+    Segmented figures() {
+        int side = Math.round(3 * px);
+        for (TextView t : labels) {
+            t.setLetterSpacing(0);
+            t.setFontFeatureSettings("tnum");
+            ((android.view.View) t.getParent()).setPadding(side, 0, side, 0);
+        }
+        fittedFor = -1;
+        requestLayout();
+        return this;
+    }
+
+    @Override
+    protected void onMeasure(int widthSpec, int heightSpec) {
+        int w = MeasureSpec.getSize(widthSpec);
+        if (MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED && w > 0 && w != fittedFor) {
+            fittedFor = w;
+            fit(w);
+        }
+        super.onMeasure(widthSpec, heightSpec);
+    }
+
+    /**
+     * The words all at one size: {@link #WORDS}, or smaller so that the longest fits its cell whole, in Bold as when it's
+     * chosen. Never cut short with an ellipsis.
+     */
+    private void fit(int w) {
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        float cell = (w - getPaddingLeft() - getPaddingRight()) / (float) labels.length;
+        float base = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, WORDS, m), size = base;
+        android.text.TextPaint p = new android.text.TextPaint();
+        for (TextView t : labels) {
+            LinearLayout option = (LinearLayout) t.getParent();
+            float room = cell - option.getPaddingLeft() - option.getPaddingRight() - (option.getChildCount() > 1 ? 23 * px : 0) - px;
+            p.set(t.getPaint());
+            p.setTypeface(Theme.uiBold(getContext()));
+            p.setTextSize(base);
+            float need = p.measureText(t.getText().toString());
+            if (need > room) size = Math.min(size, base * room / need);
+        }
+        for (TextView t : labels) if (Math.abs(t.getTextSize() - size) > 0.1f) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+    }
 
     /**
      * The glint: a band of light running left to right through the lit frame as it fades, on Nova's ease, so it

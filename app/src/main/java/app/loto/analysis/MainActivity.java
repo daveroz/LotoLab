@@ -159,7 +159,7 @@ public class MainActivity extends Activity {
             item.setPadding(0, ui.dp(2), 0, ui.dp(2));
             tabIcon[i] = new ImageView(this);
             item.addView(tabIcon[i], new LinearLayout.LayoutParams(ui.dp(22), ui.dp(22)));
-            TextView word = ui.text(tabName(i).toUpperCase(T.L), 10 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.OFF);
+            TextView word = ui.text(tabName(i).toUpperCase(T.L), 10, Theme.uiMedium(this), Theme.OFF);
             word.setLetterSpacing(0.1f);
             word.setPadding(0, ui.dp(6), 0, 0);
             word.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -175,7 +175,10 @@ public class MainActivity extends Activity {
         }
         room.addView(dock, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
-        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> dock.refresh());
+        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> {
+            dock.refresh();
+            ui.scrolled(); // figures held below the fold count as they come into view
+        });
 
         room.setOnApplyWindowInsetsListener((v, in) -> {
             int top, bottom;
@@ -259,13 +262,13 @@ public class MainActivity extends Activity {
      */
     private void header(LinearLayout col) {
         LinearLayout words = ui.vbox();
-        headSub = ui.text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
+        headSub = ui.text("", 12, Theme.uiMedium(this), Theme.MUTED);
         headSub.setLetterSpacing(0.08f);
         headSub.setAllCaps(true);
         headSub.setSingleLine(true);
         headSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
         words.addView(headSub);
-        headTitle = ui.text("", 34 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
+        headTitle = ui.text("", 34, Theme.uiBold(this), Theme.TEXT);
         headTitle.setLetterSpacing(0.02f);
         headTitle.setIncludeFontPadding(false);
         headTitle.setPadding(0, ui.dp(10), 0, 0);
@@ -480,6 +483,7 @@ public class MainActivity extends Activity {
                     c.addView(ui.body(T.f("This view couldn't be worked out: %s", ((RuntimeException) result).getMessage())));
                     return;
                 }
+                ui.inPlace = inPlace; // its figures count on from what they showed
                 try {
                     switch (t) {
                         case SUMMARY: SummaryTab.show(this, body, sel, result); break;
@@ -491,10 +495,20 @@ public class MainActivity extends Activity {
                     body.removeAllViews();
                     LinearLayout c = ui.card(body, T.t("SOMETHING WENT WRONG"));
                     c.addView(ui.body(T.f("This view couldn't be worked out: %s", String.valueOf(e))));
+                } finally {
+                    ui.inPlace = false;
                 }
                 if (inPlace) scroll.post(() -> scroll.scrollTo(0, y));
             }));
         });
+    }
+
+    /** The tab bar's top, in the window: what's below it is out of view (a counting figure waits there). */
+    int floor() {
+        if (dock == null || dock.getHeight() == 0) return Integer.MAX_VALUE;
+        int[] at = new int[2];
+        dock.getLocationInWindow(at);
+        return at[1];
     }
 
     /** Re-renders keeping the scroll position (for choices made inside a tab). */

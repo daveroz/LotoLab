@@ -49,7 +49,7 @@ final class Ui {
         return lp;
     }
 
-    /** Text in Futura, its size as tuned for Carbon+ (drawn at the same capital height, {@link Theme#FONT_SCALE}). */
+    /** Text in Futura at {@code sp} (Futura's own size, as Budgetwise's). */
     TextView text(String s, float sp, Typeface tf, int color) {
         TextView t = new Theme.FringeText(a);
         t.setText(s);
@@ -75,36 +75,51 @@ final class Ui {
         return t;
     }
 
-    // Text sizes (sp, as tuned for Carbon+), set for small phones: readable without crowding.
-    static final float BODY = 14.5f, NOTE = 13f, LABEL = 11f, SMALL = 12f;
+    /**
+     * Text sizes (sp), Budgetwise's: a row's name and its figure 16, what you read 14, notes, details and times 13, small
+     * notes 12, kickers 12 and tags 11 in capitals, a table's heads 11. Nothing you read is under 12.
+     */
+    static final float NAME = 16, BODY = 14, NOTE = 13, SMALL = 12, LABEL = 12, TAG = 11, HEAD = 11;
 
-    /** Body copy. */
+    /** Body copy: 14, soft, lines 1.45 apart. */
     TextView body(String s) {
         TextView t = text(s, BODY, Theme.uiMedium(a), Theme.TEXT_SOFT);
-        t.setLineSpacing(0, 1.14f);
+        Theme.lines(t, 1.45f);
         return t;
     }
 
-    /** Quiet explanatory text. */
+    /**
+     * {@code s} with no-break spaces where a line shouldn't break: between a word and the number after it ("Quinta 5",
+     * "lunes 14"), inside a time ("11:00 a. m.", "23 h 53 min") and before a "·", so a wrapped note never leaves a
+     * number, half a time or a dot on its own.
+     */
+    static String keep(String s) {
+        return s.replaceAll(" (?=\\d)", "\u00A0")
+                .replaceAll("(?<=\\d) (?=[ap]\\.|h\\b|min\\b)", "\u00A0")
+                .replaceAll("(?<=[ap]\\.) (?=m\\.)", "\u00A0")
+                .replace(" ·", "\u00A0·");
+    }
+
+    /** A note, a time or a detail: 13, label grey, lines 1.4 apart, kept from breaking badly ({@link #keep}). */
     TextView note(String s) {
-        TextView t = text(s, NOTE, Theme.uiMedium(a), Theme.MUTED);
-        t.setLineSpacing(0, 1.12f);
+        TextView t = text(keep(s), NOTE, Theme.uiMedium(a), Theme.MUTED);
+        Theme.lines(t, 1.4f);
         return t;
     }
 
-    /** A note under a group, small and dim. */
+    /** A note under a group: 13, label grey, lines 1.5 apart, as Budgetwise's hint. */
     TextView hint(LinearLayout parent, String s) {
-        TextView t = text(s, 12.5f, Theme.uiMedium(a), Theme.DIM);
-        t.setPadding(dp(4), dp(10), dp(4), 0);
-        t.setLineSpacing(dp(2), 1f);
+        TextView t = text(s, NOTE, Theme.uiMedium(a), Theme.MUTED);
+        t.setPadding(dp(2), dp(12), dp(2), 0);
+        Theme.lines(t, 1.5f);
         parent.addView(t, matchWrap(0));
         return t;
     }
 
+    /** A kicker: 12 capitals, spaced. */
     TextView label(String s, int color) {
         TextView t = text(s, LABEL, Theme.uiBold(a), color);
         Theme.label(a, t);
-        t.setTextSize(LABEL);
         return t;
     }
 
@@ -113,12 +128,11 @@ final class Ui {
     /** Card corners: square, as everything in Nova. */
     static final float CARD_RADIUS = 0;
 
-    /** A section heading over a group: 13, Bold, spaced capitals, soft. */
+    /** A section heading over a group: 13, Bold, spaced capitals, soft; on two lines where it's long, never cut short. */
     private TextView sectionTitle(String title) {
-        TextView t = text(title.toUpperCase(T.L), 13 / Theme.FONT_SCALE, Theme.uiBold(a), Theme.TEXT_SOFT);
+        TextView t = text(title.toUpperCase(T.L), 13, Theme.uiBold(a), Theme.TEXT_SOFT);
         t.setLetterSpacing(0.1f);
-        t.setMaxLines(1);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        Theme.lines(t, 1.35f);
         return t;
     }
 
@@ -192,7 +206,7 @@ final class Ui {
         LinearLayout head = hbox();
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(0, dp(12), 0, dp(4));
-        TextView t = text(title, 13.5f, Theme.uiMedium(a), Theme.TEXT_SOFT);
+        TextView t = text(title, 15, Theme.uiMedium(a), Theme.TEXT_SOFT);
         head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         final ImageView chevron = new ImageView(a);
         chevron.setImageDrawable(new Glyph(Glyph.CHEVRON, Theme.OFF, false, 1.5f));
@@ -223,9 +237,9 @@ final class Ui {
         return s;
     }
 
-    /** A choice among amounts: a switch too (the same for every choice of a few). */
+    /** A choice among amounts: a switch too (the same for every choice of a few), its words figures ({@link Segmented#figures}). */
     Segmented chips(LinearLayout parent, String[] options, int selected, java.util.function.IntConsumer onPick, int topDp) {
-        return segmented(parent, options, Math.max(0, selected), onPick, topDp);
+        return segmented(parent, options, Math.max(0, selected), onPick, topDp).figures();
     }
 
     // ---------------------------------------------------------------- buttons
@@ -237,7 +251,7 @@ final class Ui {
         b.setTextColor(Theme.TEXT);
         b.setAllCaps(true);
         b.setTypeface(Theme.uiBold(a));
-        b.setTextSize(12 / Theme.FONT_SCALE);
+        b.setTextSize(12);
         b.setLetterSpacing(0.1f);
         b.setMaxLines(1);
         if (glyph >= 0) {
@@ -293,7 +307,7 @@ final class Ui {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(22), dp(22));
         ip.rightMargin = dp(14);
         row.addView(icon, ip);
-        TextView name = text(description, 16 / Theme.FONT_SCALE, Theme.uiMedium(a), Theme.TEXT);
+        TextView name = text(description, NAME, Theme.uiMedium(a), Theme.TEXT);
         row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         Segmented s = new Segmented(a, new String[]{T.t("Off"), T.t("On")}, (int[]) null, on ? 1 : 0, i -> l.onClick(row));
         s.setContentDescription(description);
@@ -320,7 +334,7 @@ final class Ui {
         for (int i = 0; i < cells.length; i++) {
             TextView t;
             if (header) {
-                t = text(cells[i].toUpperCase(T.L), 10 / Theme.FONT_SCALE, Theme.uiMedium(a), Theme.MUTED);
+                t = text(cells[i].toUpperCase(T.L), HEAD, Theme.uiMedium(a), Theme.MUTED);
                 t.setLetterSpacing(0.08f);
             } else {
                 t = text(cells[i], NOTE, Theme.uiMedium(a),
@@ -343,24 +357,191 @@ final class Ui {
 
     /** Name on the left, figure on the right, optional note below. */
     LinearLayout kv(String name, String value, int valueColor, String note) {
+        return kv(name, value(value, valueColor), note);
+    }
+
+    /** A row's figure: 16, tabular, right-aligned, on one line (for {@link #kv}; {@link #count} makes it count). */
+    TextView value(String value, int color) {
+        TextView v = text(value, NAME, Theme.monoMedium(a), color);
+        v.setFontFeatureSettings("tnum");
+        v.setGravity(Gravity.END);
+        v.setSingleLine(true);
+        return v;
+    }
+
+    /** Name on the left (16), figure {@code v} on the right, optional note below (13). */
+    LinearLayout kv(String name, TextView v, String note) {
         LinearLayout box = vbox();
-        box.setPadding(0, dp(6), 0, dp(6));
+        box.setPadding(0, dp(8), 0, dp(8));
         LinearLayout row = hbox();
         row.setGravity(Gravity.CENTER_VERTICAL);
-        TextView n = text(name, 14.5f, Theme.uiMedium(a), Theme.TEXT);
+        TextView n = text(name, NAME, Theme.uiMedium(a), Theme.TEXT);
         row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView v = text(value, 14.5f, Theme.monoMedium(a), valueColor);
-        v.setGravity(Gravity.END);
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         vp.leftMargin = dp(10);
         row.addView(v, vp);
         box.addView(row);
         if (note != null && !note.isEmpty()) {
             TextView t = note(note);
-            t.setPadding(0, dp(3), 0, 0);
+            t.setPadding(0, dp(4), 0, 0);
             box.addView(t);
         }
         return box;
+    }
+
+    // ---------------------------------------------------------------- counting
+
+    /** What each counted figure last showed, by its key, so a page drawn again in place counts on from there. */
+    private final java.util.Map<String, Double> shown = new java.util.HashMap<>();
+    /** Set while a page is drawn again in place (a choice made inside it, new results): figures count on from what they showed. */
+    boolean inPlace;
+    /** A count's length when no touch is waiting for it, and once a figure held below the fold scrolls into view (ms). */
+    static final long COUNT = 900, COUNT_LATER = 700;
+    /** A count started by a touch lands this long before {@link Theme#SETTLED}, as Budgetwise's (ms). */
+    private static final long EARLY = 40;
+
+    /**
+     * Makes {@code t} count up to {@code value}, written by {@code format}, as Budgetwise's and the trip planner's main
+     * figures do: from 0, or, when the page is drawn again in place, from what the figure under {@code key} showed last.
+     * On an ease-out (1 - (1 - t)²) it lands {@link Theme#SETTLED} after the touch that asked for it; a figure below the
+     * fold (the tab bar's top) holds until half of it has scrolled into view, then counts in 700 ms.
+     */
+    TextView count(TextView t, String key, double value, java.util.function.DoubleFunction<String> format) {
+        Double was = key == null ? null : shown.get(key);
+        double from = inPlace && was != null ? was : 0;
+        t.setFontFeatureSettings("tnum");
+        if (Math.abs(value - from) < 0.5) {
+            t.setText(format.apply(value));
+            if (key != null) shown.put(key, value);
+            return t;
+        }
+        new Counter(t, key, from, value, format).show(from);
+        return t;
+    }
+
+    /** Figures held below the fold, waiting for the page to scroll them into view. */
+    private final java.util.List<Counter> held = new java.util.ArrayList<>();
+
+    /** The page scrolled: figures held below the fold that are now half in view count (in 700 ms). */
+    void scrolled() {
+        if (!held.isEmpty()) for (Counter c : new java.util.ArrayList<>(held)) c.check();
+    }
+
+    /** The bottom of what's in view, in the window: the tab bar's top. */
+    private int floor() {
+        return a instanceof MainActivity ? ((MainActivity) a).floor() : Integer.MAX_VALUE;
+    }
+
+    /** A figure counting: it waits for its first frame, then counts at once if half of it is in view, else once it is. */
+    private final class Counter implements View.OnAttachStateChangeListener, android.view.ViewTreeObserver.OnPreDrawListener {
+        private final TextView t;
+        private final String key;
+        private final double from, to;
+        private final java.util.function.DoubleFunction<String> format;
+        private android.animation.ValueAnimator run;
+        private boolean drawing, waiting;
+
+        Counter(TextView t, String key, double from, double to, java.util.function.DoubleFunction<String> format) {
+            this.t = t;
+            this.key = key;
+            this.from = from;
+            this.to = to;
+            this.format = format;
+            t.addOnAttachStateChangeListener(this);
+            if (t.isAttachedToWindow()) onViewAttachedToWindow(t);
+        }
+
+        void show(double v) {
+            t.setText(format.apply(v));
+            if (key != null) shown.put(key, v);
+        }
+
+        @Override
+        public void onViewAttachedToWindow(View v) {
+            if (run != null || drawing) return;
+            drawing = true;
+            t.getViewTreeObserver().addOnPreDrawListener(this);
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(View v) {
+            quiet();
+            unhold();
+            if (run != null) run.cancel();
+        }
+
+        /** Its first frame: it counts now if half of it is in view, else it waits for the page to scroll ({@link #scrolled}). */
+        @Override
+        public boolean onPreDraw() {
+            quiet();
+            if (run != null || waiting) return true;
+            if (inView()) start(false);
+            else {
+                waiting = true;
+                held.add(this);
+            }
+            return true;
+        }
+
+        /** Held below the fold: it counts once half of it has scrolled into view. */
+        void check() {
+            if (!t.isAttachedToWindow()) unhold();
+            else if (inView()) {
+                unhold();
+                start(true);
+            }
+        }
+
+        private void unhold() {
+            if (waiting) held.remove(this);
+            waiting = false;
+        }
+
+        private void quiet() {
+            if (drawing) t.getViewTreeObserver().removeOnPreDrawListener(this);
+            drawing = false;
+        }
+
+        private boolean inView() {
+            if (!t.isShown() || t.getHeight() <= 0) return false;
+            android.graphics.Rect r = new android.graphics.Rect();
+            if (!t.getGlobalVisibleRect(r)) return false;
+            return Math.min(r.bottom, floor()) - r.top >= t.getHeight() / 2f;
+        }
+
+        /** Counts: landing by {@link Theme#SETTLED} after a recent touch, else in {@link #COUNT} ({@link #COUNT_LATER} after a wait). */
+        private void start(boolean later) {
+            long now = android.os.SystemClock.uptimeMillis(), length = later ? COUNT_LATER : COUNT;
+            if (!later && Theme.touchedAt >= 0 && now - Theme.touchedAt < Theme.SETTLED) {
+                length = Math.max(240, Theme.touchedAt + Theme.SETTLED - EARLY - now);
+            }
+            run = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            run.setDuration(length);
+            run.setInterpolator(f -> 1 - (1 - f) * (1 - f));
+            run.addUpdateListener(an -> show(from + (to - from) * (float) an.getAnimatedValue()));
+            run.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(android.animation.Animator an) {
+                    show(to);
+                }
+            });
+            run.start();
+        }
+    }
+
+    /**
+     * Sets {@code t}'s size to {@code sp}, or smaller, so that {@code longest} (the figure it ends on) fits across a card
+     * on this screen.
+     */
+    void fitSize(TextView t, String longest, float sp) {
+        android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
+        float room = (m.widthPixels / m.density - 72) * m.density;
+        // in pixels: the phone's font size setting scales large text less than small (Android 14), so not by sp
+        float px = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, m);
+        android.text.TextPaint p = new android.text.TextPaint(t.getPaint());
+        p.setTextSize(px);
+        float need = p.measureText(longest);
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, need > room ? (float) Math.floor(px * room / need) : px);
     }
 
     /** A status line: a square dot (sage: fine, clay: needs a look), its name and what's happening. */
@@ -374,14 +555,14 @@ final class Ui {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(8), dp(8));
         lp.rightMargin = dp(14);
         lp.leftMargin = dp(2);
-        lp.topMargin = dp(6);
+        lp.topMargin = dp(7);
         row.addView(dot, lp);
         LinearLayout txt = vbox();
-        txt.addView(text(title, 15, Theme.uiMedium(a), Theme.TEXT));
+        txt.addView(text(title, NAME, Theme.uiMedium(a), Theme.TEXT));
         if (detail != null && !detail.isEmpty()) {
-            TextView d = text(detail, 12.5f, Theme.uiMedium(a), Theme.MUTED);
-            d.setLineSpacing(0, 1.12f);
-            d.setPadding(0, dp(2), 0, 0);
+            TextView d = text(detail, NOTE, Theme.uiMedium(a), Theme.MUTED);
+            Theme.lines(d, 1.4f);
+            d.setPadding(0, dp(4), 0, 0);
             txt.addView(d);
         }
         row.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -390,7 +571,7 @@ final class Ui {
 
     /** A small tag ("ORDINARY · 100", "DESCRIPTIVE"): round ends, a 1 px #333 line, capitals (11), its words in {@code color}. */
     TextView tag(String s, int color) {
-        TextView t = text(s.toUpperCase(T.L), 11 / Theme.FONT_SCALE, Theme.uiMedium(a), color == Theme.MUTED ? Theme.TEXT_SOFT : color);
+        TextView t = text(s.toUpperCase(T.L), TAG, Theme.uiMedium(a), color == Theme.MUTED ? Theme.TEXT_SOFT : color);
         t.setLetterSpacing(0.06f);
         t.setMaxLines(1);
         t.setPadding(dp(10), dp(5), dp(10), dp(4));
@@ -458,7 +639,7 @@ final class Ui {
      * clay. While {@link #ballsTraced} builds them, each frame traces itself in, 45 ms after the one before.
      */
     TextView ball(String s, boolean lit, float sizeDp) {
-        TextView t = chrome(s, sizeDp * 0.44f);
+        TextView t = chrome(s, sizeDp * 0.34f);
         t.setTypeface(Theme.monoBold(a));
         t.setGravity(Gravity.CENTER);
         int frame = lit ? Theme.CLAY : Theme.RING;

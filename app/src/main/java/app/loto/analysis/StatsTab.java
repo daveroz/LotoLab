@@ -56,8 +56,11 @@ final class StatsTab {
         Game g = o.game;
         double p = o.jackpot;
         LinearLayout c = ui.card(body, T.f("CHANCE OF THE TOP PRIZE · %s", s.lottery.toUpperCase(T.L)), T.t("theoretical"));
+        // the card's figure: 30, as Budgetwise's, smaller only where it wouldn't fit; it counts up to the odds
         TextView big = ui.chrome(Combi.oneIn(p), 30);
-        big.setPadding(0, ui.dp(2), 0, ui.dp(8));
+        ui.fitSize(big, Combi.oneIn(p), 30);
+        if (p > 0 && 1 / p >= 10) ui.count(big, "jackpot:" + g.id, 1 / p, Combi::oneInCount);
+        big.setPadding(0, ui.dp(2), 0, ui.dp(10));
         c.addView(big);
         c.addView(ui.note(g.digits() ? T.f("%s per bet · 4 cifras: the four digits in order", Combi.percent(p))
                 : g.extraMax > 0 ? T.f("%s per ticket · %d numbers from 1–%d plus the superbalota (1–%d)", Combi.percent(p), g.count, g.max, g.extraMax)
@@ -101,14 +104,16 @@ final class StatsTab {
     private static LinearLayout cellList(MainActivity a, String title, List<Analysis.Cell> cells) {
         Ui ui = a.ui;
         LinearLayout l = ui.vbox();
-        l.addView(ui.label(title, Theme.DIM));
+        l.addView(ui.label(title, Theme.MUTED));
         for (Analysis.Cell c : cells) {
             LinearLayout row = ui.hbox();
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, ui.dp(5), 0, 0);
-            TextView name = ui.text(c.label, 14.5f, Theme.monoMedium(a), Ui.zColor(c.z));
+            row.setPadding(0, ui.dp(6), 0, 0);
+            TextView name = ui.text(c.label, Ui.NAME, Theme.monoMedium(a), Ui.zColor(c.z));
             row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            row.addView(ui.text(Fmt.num(c.observed) + "  " + Fmt.signed(c.z) + "σ", Ui.SMALL, Theme.monoMedium(a), Theme.MUTED));
+            TextView n = ui.text(Fmt.num(c.observed) + "  " + Fmt.signed(c.z) + "σ", Ui.NOTE, Theme.monoMedium(a), Theme.MUTED);
+            n.setFontFeatureSettings("tnum");
+            row.addView(n);
             l.addView(row);
         }
         return l;
@@ -123,16 +128,34 @@ final class StatsTab {
         Recommender.Rank best = r.ranking.get(0);
         c.addView(ui.note(T.f("Each model forecasts every draw from the earlier ones only. Score: how much more probability its "
                 + "forecasts gave the actual results than a fair guess, over the last %d draws (above 0 = better).", best.n)));
-        float[] w = {2.2f, 1.4f, 2.4f};
-        c.addView(ui.row(new String[]{T.t("Model"), T.t("Score"), T.t("CI (95%)")}, w, true, null), ui.matchWrap(10));
+        // a row a model: its name, and at the end its score (15) over its 95% interval (12), as Budgetwise's small notes
+        c.addView(ui.row(new String[]{T.t("Model"), T.t("Score") + " · " + T.t("CI (95%)")}, new float[]{1, 1}, true, null),
+                ui.matchWrap(10));
         int i = 0;
         for (Recommender.Rank k : r.ranking) {
             i++;
             boolean top = i == 1;
             int col = !Double.isNaN(k.lo) && k.lo > 0 ? Theme.GREEN : !Double.isNaN(k.hi) && k.hi < 0 ? Theme.MUTED : Theme.TEXT;
-            c.addView(ui.row(new String[]{(top ? "★ " : i + ". ") + k.model.shortTitle(), SummaryTab.score(k.mean),
-                    SummaryTab.score(k.lo) + " … " + SummaryTab.score(k.hi)}, w, false,
-                    new int[]{top ? Theme.TEXT : 0, col, 0}));
+            LinearLayout row = ui.hbox();
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, ui.dp(8), 0, ui.dp(8));
+            row.addView(ui.text((top ? "★ " : i + ". ") + k.model.shortTitle(), 15, Theme.uiMedium(a), top ? Theme.TEXT : Theme.TEXT_SOFT),
+                    new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout fig = ui.vbox();
+            fig.setGravity(Gravity.END);
+            TextView score = ui.text(SummaryTab.score(k.mean), 15, Theme.monoMedium(a), col);
+            TextView ci = ui.text(SummaryTab.score(k.lo) + " … " + SummaryTab.score(k.hi), Ui.SMALL, Theme.monoMedium(a), Theme.MUTED);
+            for (TextView t : new TextView[]{score, ci}) {
+                t.setFontFeatureSettings("tnum");
+                t.setSingleLine(true);
+                t.setGravity(Gravity.END);
+            }
+            ci.setPadding(0, ui.dp(3), 0, 0);
+            fig.addView(score);
+            fig.addView(ci);
+            row.addView(fig, ui.wrap(12));
+            if (i > 1) c.addView(ui.hairline(0));
+            c.addView(row, ui.matchWrap(0));
         }
         String evidence = Double.isNaN(r.mcP) ? T.t("Too few draws to test for an advantage.")
                 : r.advantage ? T.f("The top model beats chance (Monte Carlo p = %s, allowing for picking the best of %d).", Combi.pText(r.mcP), r.ranking.size())
@@ -141,7 +164,7 @@ final class StatsTab {
         c.addView(verdict(a, r.advantage ? 0.01 : 0.5, evidence));
         LinearLayout cand = ui.details(c, T.t("Each model's candidate today"));
         for (Recommender.Rank k : r.ranking) {
-            TextView name = ui.text(k.model.title(), 13.5f, Theme.uiMedium(a), k == best ? Theme.TEXT : Theme.TEXT_SOFT);
+            TextView name = ui.text(k.model.title(), 15, Theme.uiMedium(a), k == best ? Theme.TEXT : Theme.TEXT_SOFT);
             name.setPadding(0, ui.dp(12), 0, ui.dp(8));
             cand.addView(name);
             cand.addView(ui.balls(g, k.nums, k.extra, Ui.NUM_S));

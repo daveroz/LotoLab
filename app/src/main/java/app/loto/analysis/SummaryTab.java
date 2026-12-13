@@ -179,7 +179,7 @@ final class SummaryTab {
             first = false;
             LinearLayout head = ui.hbox();
             head.setGravity(Gravity.CENTER_VERTICAL);
-            head.addView(ui.text(l.game.name, single ? 18 : 16, Theme.uiMedium(a), Theme.TEXT),
+            head.addView(ui.text(l.game.name, single ? 17 : Ui.NAME, Theme.uiMedium(a), Theme.TEXT),
                     new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             if (l.audit != null) head.addView(ui.tag(T.f("%s · %d/100", l.audit.label(), l.audit.score), auditColor(l.audit.score)));
             lc.addView(head);
@@ -189,11 +189,10 @@ final class SummaryTab {
             }
             int time = l.game.usualTime(l.draw.date);
             TextView w = ui.note(Fmt.dayHeading(l.draw.date) + (time >= 0 ? " · " + Fmt.time(time) : ""));
-            w.setPadding(0, ui.dp(2), 0, ui.dp(14));
+            w.setPadding(0, ui.dp(4), 0, ui.dp(14));
             lc.addView(w);
             lc.addView(ui.ballsTraced(l.game, l.draw.nums, l.draw.extra, single ? Ui.NUM_L : Ui.NUM_M));
-            TextView fig = ui.text(figures(l.game, l.draw.nums, l.draw.extra), 13.5f, Theme.monoMedium(a), Theme.TEXT_SOFT);
-            fig.setPadding(0, ui.dp(14), 0, 0);
+            TextView fig = figuresLine(ui, figures(l.game, l.draw.nums, l.draw.extra));
             lc.addView(fig);
             String next = l.awaiting ? T.f("Today's %s draw: result soon.", Fmt.time(l.awaitingTime))
                     : l.nextDate != null ? T.f("Next draw: %s · %s (%s)", Fmt.dayMonthInline(l.nextDate), Fmt.time(l.nextTime), inTime(l.minutesToNext))
@@ -217,6 +216,14 @@ final class SummaryTab {
         notifications(a, body, s);
     }
 
+    /** A result's figures in one line ("Evens 2 · Odds 2 · Sum 12 · Pata 20"): 13, soft, as Budgetwise's notes. */
+    private static TextView figuresLine(Ui ui, String s) {
+        TextView fig = ui.text(Ui.keep(s), Ui.NOTE, Theme.monoMedium(ui.a), Theme.TEXT_SOFT);
+        Theme.lines(fig, 1.4f);
+        fig.setPadding(0, ui.dp(14), 0, 0);
+        return fig;
+    }
+
     private static void warn(MainActivity a, LinearLayout c, String text) {
         TextView t = a.ui.note(text);
         t.setTextColor(Theme.AMBER);
@@ -232,15 +239,15 @@ final class SummaryTab {
         int t = r.target == null ? -1 : g.timeOn(r.target);
         if (r.target != null) c.addView(ui.note(T.f("For %s", Fmt.dayMonthInline(r.target) + (t >= 0 ? " · " + Fmt.time(t) : ""))));
         c.addView(ui.balls(g, r.nums, r.extra, single ? Ui.NUM_L : Ui.NUM_M), ui.matchWrap(14));
-        TextView fig = ui.text(figures(g, r.nums, -1), 13.5f, Theme.monoMedium(a), Theme.TEXT_SOFT);
-        fig.setPadding(0, ui.dp(14), 0, 0);
-        c.addView(fig);
+        c.addView(figuresLine(ui, figures(g, r.nums, -1)));
         c.addView(ui.divider());
-        c.addView(ui.kv(T.t("Probability"), Combi.oneIn(r.theoryP), Theme.TEXT,
+        TextView odds = ui.value(Combi.oneIn(r.theoryP), Theme.TEXT);
+        if (r.theoryP > 0 && 1 / r.theoryP >= 10) ui.count(odds, "odds:" + g.id, 1 / r.theoryP, Combi::oneInCount);
+        c.addView(ui.kv(T.t("Probability"), odds,
                 r.advantage ? T.t("The model beats chance in the tests (see Stats).") : T.t("Same as any other number: no model beats chance.")),
                 ui.matchWrap(0));
-        TextView by = ui.text(T.f("%s · %s", r.model.shortTitle(), when(l.generatedAt)), 12.5f, Theme.uiMedium(a), Theme.DIM);
-        c.addView(by, ui.matchWrap(4));
+        TextView by = ui.text(T.f("%s · %s", r.model.shortTitle(), when(l.generatedAt)), Ui.SMALL, Theme.uiMedium(a), Theme.MUTED);
+        c.addView(by, ui.matchWrap(6));
     }
 
     /** El Dorado: what each bet wins, net, for the amount chosen. */
@@ -266,7 +273,10 @@ final class SummaryTab {
         for (Prizes.Bet b : bets) {
             if (!first) list.addView(ui.hairline(0));
             first = false;
-            list.addView(ui.kv(b.label(), Prizes.cop(Prizes.payout(b, s.checkWager, year).net), Theme.TEXT, null));
+            // each prize counts up, and on to the new amount when another bet is chosen
+            TextView won = ui.count(ui.value("", Theme.TEXT), "prize:" + b, Prizes.payout(b, s.checkWager, year).net,
+                    v -> Prizes.cop(Math.rint(v)));
+            list.addView(ui.kv(b.label(), won, null));
         }
         c.addView(list, ui.matchWrap(10));
         ui.hint(body, T.t("Net prize, after withholding where it applies."));

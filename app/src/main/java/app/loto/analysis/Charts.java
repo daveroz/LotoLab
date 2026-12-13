@@ -22,7 +22,8 @@ final class Charts {
     private static final int TRACK = 0xFF141414;
 
     private abstract static class Base extends View {
-        final float d;
+        /** A dp and an sp, in pixels. */
+        final float d, sp;
         final int heightPx;
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -32,9 +33,11 @@ final class Charts {
             super(c);
             d = getResources().getDisplayMetrics().density;
             heightPx = Math.round(heightDp * d);
+            sp = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 1, getResources().getDisplayMetrics());
             txt.setTypeface(Theme.monoMedium(c));
+            txt.setFontFeatureSettings("tnum");
             txt.setColor(Theme.MUTED);
-            txt.setTextSize(9 * d * Theme.FONT_SCALE);
+            txt.setTextSize(10 * sp);
             txt.setTextAlign(Paint.Align.CENTER);
         }
 
@@ -60,7 +63,11 @@ final class Charts {
         Heat(Context c, Analysis.Cell[][] cells) {
             super(c, 10 * 25 + 22);
             this.cells = cells;
-            txt.setTextSize(10.5f * d * Theme.FONT_SCALE);
+        }
+
+        /** The baseline that centres figures (Futura's capitals and figures are 0.754 of the size) on {@code y}. */
+        private float mid(float y) {
+            return y + txt.getTextSize() * 0.377f;
         }
 
         @Override
@@ -73,17 +80,21 @@ final class Charts {
             edge.setStyle(Paint.Style.STROKE);
             edge.setStrokeWidth(Math.max(1f, Math.round(d)));
             int key = Theme.key();
+            // the positions' heads: 10, Bold, spaced capitals; the digits down the side 12; the counts in the cells 13
             txt.setTypeface(Theme.uiBold(getContext()));
             txt.setLetterSpacing(0.1f);
+            txt.setTextSize(10 * sp);
             for (int col = 0; col < cols; col++) {
                 txt.setColor(Theme.MUTED);
-                c.drawText(Analysis.pos(col).toUpperCase(T.L), labelW + cw * col + cw / 2, 12 * d, txt);
+                c.drawText(Analysis.pos(col).toUpperCase(T.L), labelW + cw * col + cw / 2, mid(head / 2 - d), txt);
             }
             txt.setLetterSpacing(0f);
             txt.setTypeface(Theme.monoMedium(getContext()));
             for (int v = 0; v < 10; v++) {
-                txt.setColor(Theme.DIM);
-                c.drawText(String.valueOf(v), labelW / 2, head + ch * v + ch / 2 + 3.5f * d, txt);
+                txt.setColor(Theme.MUTED);
+                txt.setTextSize(12 * sp);
+                c.drawText(String.valueOf(v), labelW / 2, mid(head + ch * v + ch / 2), txt);
+                txt.setTextSize(13 * sp);
                 for (int col = 0; col < cols; col++) {
                     Analysis.Cell cell = cells[col][v];
                     double z = cell.z;
@@ -102,7 +113,7 @@ final class Charts {
                         }
                     }
                     txt.setColor(z >= 2 ? Theme.TEXT : z <= -1 ? Theme.DIM : Theme.TEXT_SOFT);
-                    c.drawText(String.format(Locale.US, "%d", Math.round(cell.observed)), r.centerX(), r.centerY() + 3.5f * d, txt);
+                    c.drawText(String.format(Locale.US, "%d", Math.round(cell.observed)), r.centerX(), mid(r.centerY()), txt);
                 }
             }
         }

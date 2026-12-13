@@ -83,10 +83,10 @@ final class Es {
                 "%s · %d");
         p("Show %d more days",
                 "Mostrar %d días más");
-        p("The blue tile is the quinta (fifth digit), where it was published.",
-                "La ficha azul es la quinta (quinta cifra), donde se publicó.");
-        p("The blue tile is the superbalota.",
-                "La ficha azul es la superbalota.");
+        p("The tile framed in clay is the quinta (fifth digit), where it was published.",
+                "La casilla con marco cobrizo es la quinta (quinta cifra), donde se publicó.");
+        p("The tile framed in clay is the superbalota.",
+                "La casilla con marco cobrizo es la superbalota.");
         p("Off",
                 "No");
         p("On",

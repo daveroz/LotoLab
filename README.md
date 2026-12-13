@@ -170,7 +170,8 @@ record, the model explorer and the lotto prize tiers are still in the engine, wi
 shows them since 1.5.
 Language: `T` (device language, number formats) and `Es` (the Spanish texts), plus `Fmt` for dates and times.
 App: `MainActivity` (the head, carousel, draws, tab bar, background work), `LogoCarousel` + `Svg` (the logos), `SummaryTab`, `HistoryTab`,
-`StatsTab`, `Charts` (the digit table), `Ui` (sections, cards and list rows, expandable details, buttons, number tiles, tables),
+`StatsTab`, `Charts` (the digit table), `Ui` (the type sizes, sections, cards and list rows, expandable details, buttons, number tiles,
+tables, figures that count up),
 `Theme` (Nova's colours, type, haptics, cards, rings, wells, lit and quiet buttons, the tracing frame), `StageView` (the black page),
 `Data` (bundled + stored history, recommendation log), `Fetcher` (sources), `Net`,
 `Notifier` + `DrawAlarmReceiver` + `ResultJobService` + `BootReceiver` (notifications). Nova's Android classes,
@@ -196,19 +197,28 @@ Monitor's and the other apps'. Until 2.x, Nova's glass look (navy glass cards, a
 - **Choices** of a few are a switch (`Segmented`), after a car's mode selector: cells stepping black to grey, the lit
   frame (#B2B2B2 over a 6% white fill) sliding to the choice in 460 ms with a glint running through it, the chosen
   word in clay and Bold. Tap a word or swipe across. The lottery's draws, the amount bet on El Dorado and
-  notifications Off / On.
+  notifications Off / On. The amounts are figures, so not letter-spaced; a word that wouldn't fit its cell is drawn
+  smaller, never cut short.
 - **The tabs** are a black bar under a #333 line (`GlassBar`), each an icon over its name; the open one ink and Bold
   with a heavier icon. Changing tab, a light glides along the line from the old tab to the new one (900 ms) and the
   page rises 28 dp into place (520 ms).
 - **Numbers** sit in square cells with a 1 px #4D4D4D frame, the figures in ink and Bold; the extra number (the
   quinta, the superbalota) is framed in clay. The latest result's frames trace themselves in one after another, as
   the display's start-up, all done within 1.2 s of the touch that asked for them (`Theme.Frame`).
+- **Main figures count up**, as Budgetwise's and the trip planner's (`Ui.count`): El Dorado's prizes (on from the
+  old amounts to the new when another bet is chosen), the recommendation's probability, the chance of the top prize and
+  the draws stored. On an ease-out they land 1.2 s after the touch that asked for them; a figure below the tab bar
+  waits until half of it has scrolled into view, then counts in 700 ms.
 - **Haptics**: tabs, buttons and rows that open tick (`CONTEXT_CLICK`); a switch's choice moving and the carousel
   landing on another lottery tick as a segment (`SEGMENT_TICK` on Android 14 and up), following the phone's own
   touch-feedback setting.
 - **Type** is Futura 100: Text Medium for everything you read, Bold for titles, figures, buttons and what's chosen.
-  Sizes are set for Futura (`Theme.FONT_SCALE` keeps the older ones at the same capital height). Sentence case for
-  what you read; capitals for labels.
+  Since 3.2 the sizes are Budgetwise's, in Futura's own size (`Ui.NAME` and the rest): a row's name and its figure 16,
+  what you read 14, notes, details and times 13, small notes 12; kickers and switches 12, tags 11 and section headings
+  13 Bold, in spaced capitals; the page's title 34 and a card's main figure 30 (smaller only where it wouldn't fit).
+  Nothing you read is under 12, lines are 1.4–1.5 of the size apart, and a word and its number, or a time, never
+  break across lines. Sentence case for what you read; capitals for labels. History's rows put the day (16) over its
+  time (13), the draw's audit at its end, then the numbers.
 
 ## Play responsibly
 Every lottery ticket has a negative expected return. The recommendations are for curiosity and

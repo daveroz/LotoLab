@@ -19,8 +19,9 @@ import android.widget.TextView;
  * #262626 hairlines between rows; greys from black to ink (#F2F2F2) and one warm accent, clay (#C18B68), for what's
  * chosen and what's live; sage (#AAA58C) for "fine". Labels in spaced capitals and everything you read in sentence
  * case; a switch after a car's mode selector ({@link Segmented}) and a black tab bar with a light that glides along
- * its top line ({@link GlassBar}). No glass, no glow, no gradients: things read by 1 px lines. Type is Futura 100:
- * Text Medium for reading, Bold for labels, titles and figures. Buttons and switches tick ({@link #feel}).
+ * its top line ({@link GlassBar}). No glass, no glow, no gradients: things read by 1 px lines. Type is Futura 100 at
+ * Budgetwise's sizes, Futura's own ({@link Ui#NAME} and the rest): Text Medium for reading, Bold for labels, titles and
+ * figures. Buttons and switches tick ({@link #feel}).
  */
 final class Theme {
     private Theme() {}
@@ -123,10 +124,15 @@ final class Theme {
     private static Typeface uiMedium, uiSemi, uiBold, monoMedium, monoSemi, monoBold;
 
     /**
-     * How large text is drawn for a given size. Every size was tuned for Carbon+, the font before Futura, whose capitals
-     * are 0.58 of its size; Futura's are 0.754, so sizes are scaled by this to keep the same capital height.
+     * Futura's own line box is 1.57 of its size (ascent 1.24, descent 0.33): {@link #lines} sets the height of a line as
+     * Budgetwise's CSS does, as a multiple of the size.
      */
-    static final float FONT_SCALE = 0.58f / 0.754f;
+    private static final float FONT_LINE = 1.57f;
+
+    /** Lines {@code k} times the text's size apart (Budgetwise's line-height), for text that wraps. */
+    static void lines(TextView t, float k) {
+        t.setLineSpacing(0, k / FONT_LINE);
+    }
 
     private static synchronized void init(Context c) {
         if (uiMedium != null) return;
@@ -302,14 +308,8 @@ final class Theme {
         return box(c, pressed ? PRESS : darkFill(), darkEdge(), 0);
     }
 
-    /** A TextView in Futura, its size set for it ({@link #FONT_SCALE}). No fringe, no glow. */
+    /** A TextView in Futura, at the size it's given (Futura's own, as Budgetwise's). No fringe, no glow. */
     static class FringeText extends TextView {
-        /** Sizes as tuned for Carbon+, drawn at the same capital height in Futura ({@link #FONT_SCALE}). */
-        @Override
-        public void setTextSize(int unit, float size) {
-            super.setTextSize(unit, size * FONT_SCALE);
-        }
-
         FringeText(Context c) {
             super(c);
         }
@@ -327,20 +327,10 @@ final class Theme {
             super(c);
             setFontFeatureSettings("tnum");
         }
-
-        @Override
-        public void setTextSize(int unit, float size) {
-            super.setTextSize(unit, size * FONT_SCALE);
-        }
     }
 
     /** An input in Futura, as {@link FringeText}. */
     static class FringeEdit extends android.widget.EditText {
-        @Override
-        public void setTextSize(int unit, float size) {
-            super.setTextSize(unit, size * FONT_SCALE);
-        }
-
         FringeEdit(Context c) {
             super(c);
         }
