@@ -20,8 +20,8 @@ import android.widget.TextView;
  * chosen and what's live; sage (#AAA58C) for "fine". Labels in spaced capitals and everything you read in sentence
  * case; a switch after a car's mode selector ({@link Segmented}) and a black tab bar with a light that glides along
  * its top line ({@link GlassBar}). No glass, no glow, no gradients: things read by 1 px lines. Type is Futura 100 at
- * Budgetwise's sizes, Futura's own ({@link Ui#NAME} and the rest): Text Medium for reading, Bold for labels, titles and
- * figures. Buttons and switches tick ({@link #feel}).
+ * Budgetwise's sizes, as they look in Budgetwise ({@link Ui#NAME} and the rest): Text Medium for reading, Bold for
+ * labels and titles; a row's figure in Jost Regular, as Budgetwise's on the phone. Buttons and switches tick ({@link #feel}).
  */
 final class Theme {
     private Theme() {}
@@ -99,9 +99,9 @@ final class Theme {
     static long touchedAt = -1;
 
     /**
-     * When the motion a control started (a switch's frame sliding, its glint) will be through ({@code
+     * When the quick part of the motion a control started (a switch's frame sliding, its glint) will be through ({@code
      * SystemClock.uptimeMillis}). Animators run on the main thread, so a screen built or redrawn while they run stops
-     * them in their tracks: work like that waits for this ({@link #whenStill}).
+     * them in their tracks: work like that waits for this ({@link #whenStill}), and stalls only their soft landing.
      */
     static long stillAt;
 
@@ -121,7 +121,7 @@ final class Theme {
         return new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f);
     }
 
-    private static Typeface uiMedium, uiSemi, uiBold, monoMedium, monoSemi, monoBold;
+    private static Typeface uiMedium, uiSemi, uiBold, monoMedium, monoSemi, monoBold, figures;
 
     /**
      * Futura's own line box is 1.57 of its size (ascent 1.24, descent 0.33): {@link #lines} sets the height of a line as
@@ -140,6 +140,9 @@ final class Theme {
         // Futura 100 everywhere: Text Medium (cut for small sizes) for text and numbers, Bold for titles and labels.
         Typeface regular = load(app, "fonts/futura100-text-medium.otf", Typeface.create("sans-serif-medium", Typeface.NORMAL));
         Typeface bold = load(app, "fonts/futura100-bold.otf", Typeface.create("sans-serif", Typeface.BOLD));
+        // A row's figure in Jost Regular, as Budgetwise's on the phone: Futura has no lighter cut here than Text Medium,
+        // whose figures read bold and big beside Budgetwise's (two fifths more ink, capitals 8% taller).
+        figures = load(app, "fonts/jost-400.ttf", regular);
         uiMedium = regular;
         uiSemi = regular;
         uiBold = bold;
@@ -162,6 +165,8 @@ final class Theme {
     static Typeface monoMedium(Context c) { init(c); return monoMedium; }
     static Typeface monoSemi(Context c) { init(c); return monoSemi; }
     static Typeface monoBold(Context c) { init(c); return monoBold; }
+    /** Jost Regular (SIL Open Font License, assets/fonts/JOST-OFL.txt): the figure in a row ({@link Ui#value}). */
+    static Typeface figures(Context c) { init(c); return figures; }
 
     // ---- drawables ----
 

@@ -205,17 +205,25 @@ Monitor's and the other apps'. Until 2.x, Nova's glass look (navy glass cards, a
 - **Numbers** sit in square cells with a 1 px #4D4D4D frame, the figures in ink and Bold; the extra number (the
   quinta, the superbalota) is framed in clay. The latest result's frames trace themselves in one after another, as
   the display's start-up, all done within 1.2 s of the touch that asked for them (`Theme.Frame`).
-- **Main figures count up**, as Budgetwise's and the trip planner's (`Ui.count`): El Dorado's prizes (on from the
-  old amounts to the new when another bet is chosen), the recommendation's probability, the chance of the top prize and
-  the draws stored. On an ease-out they land 1.2 s after the touch that asked for them; a figure below the tab bar
-  waits until half of it has scrolled into view, then counts in 700 ms.
+- **Main figures count up**, as Budgetwise's and the trip planner's (`Ui.count`): El Dorado's prizes, the
+  recommendation's probability, the chance of the top prize and the draws stored. On an ease-out they land 1.2 s after
+  the touch that asked for them; a figure below the tab bar waits until half of it has scrolled into view, then counts
+  in 700 ms. Another amount bet counts the prizes on from the old amounts at once, from the touch, landing in 0.7 s as
+  Budgetwise's figures do when another month is picked (`Ui.recount`): nothing is built again. Another draw keeps the
+  page until the new one is ready, built once the switch's quick part has played (180 ms), its figures counting from
+  nothing.
 - **Haptics**: tabs, buttons and rows that open tick (`CONTEXT_CLICK`); a switch's choice moving and the carousel
   landing on another lottery tick as a segment (`SEGMENT_TICK` on Android 14 and up), following the phone's own
   touch-feedback setting.
 - **Type** is Futura 100: Text Medium for everything you read, Bold for titles, figures, buttons and what's chosen.
-  Since 3.2 the sizes are Budgetwise's, in Futura's own size (`Ui.NAME` and the rest): a row's name and its figure 16,
-  what you read 14, notes, details and times 13, small notes 12; kickers and switches 12, tags 11 and section headings
-  13 Bold, in spaced capitals; the page's title 34 and a card's main figure 30 (smaller only where it wouldn't fit).
+  Since 3.2 the sizes are Budgetwise's (`Ui.NAME` and the rest): a row's name 16, what you read 14, notes, details and
+  times 13, small notes 12; kickers and switches 12 and tags 11, in spaced capitals; the page's title 34 and a card's
+  main figure 30 (smaller only where it wouldn't fit). Since 3.3 they match how Budgetwise looks on the phone, where it
+  draws in Jost: Futura's capitals are 8% taller and its Text Medium carries two fifths more ink than Jost Regular. So
+  a row's figure is Jost Regular 16, as Budgetwise's (`Theme.figures`; SIL Open Font License,
+  `app/src/main/assets/fonts/JOST-OFL.txt`), a shade smaller and lighter than the name beside it, on one baseline,
+  shrinking only so that the name's longest word fits beside it; section headings are 12 Bold, which looks as
+  Budgetwise's 13.
   Nothing you read is under 12, lines are 1.4–1.5 of the size apart, and a word and its number, or a time, never
   break across lines. Sentence case for what you read; capitals for labels. History's rows put the day (16) over its
   time (13), the draw's audit at its end, then the numbers.

@@ -420,7 +420,7 @@ public class MainActivity extends Activity {
             for (int i = 0; i < names.length; i++) names[i] = games.get(i).shortName();
             ui.segmented(drawBox, names, gameIdx, idx -> {
                 gameIdx = idx; // the frame slides over by itself: the control isn't built again
-                render();
+                render(true, false); // the page stays till the new one is ready; its figures count from nothing
             }, 6);
         }
         int at = java.util.Arrays.asList(Game.LOTTERIES).indexOf(lottery);
@@ -444,18 +444,24 @@ public class MainActivity extends Activity {
 
     // ------------------------------------------------------------------ rendering
 
-    void render() { render(false); }
+    void render() { render(false, false); }
 
     /**
-     * inPlace: keep showing the current cards while working (a choice made inside a tab, or new results arriving),
-     * then swap them and keep the scroll position.
+     * inPlace: a choice made inside a tab, or new results arriving: the current cards stay while working, then are
+     * swapped at the same scroll position, and figures count on from what they showed.
      */
-    void render(boolean inPlace) {
+    void render(boolean inPlace) { render(inPlace, inPlace); }
+
+    /**
+     * keep: the current cards stay while working (no "Working it out…" between), then are swapped at the same scroll
+     * position. countOn: the new cards' figures count on from what the old ones showed, not up from nothing.
+     */
+    void render(boolean keep, boolean countOn) {
         if (history == null) return;
         final int gen = ++generation;
         final Sel sel = snapshot();
         final int t = tab;
-        if (!inPlace || body.getChildCount() == 0) {
+        if (!keep || body.getChildCount() == 0) {
             body.removeAllViews();
             body.addView(loading(T.t("Working it out…")));
         }
@@ -483,7 +489,7 @@ public class MainActivity extends Activity {
                     c.addView(ui.body(T.f("This view couldn't be worked out: %s", ((RuntimeException) result).getMessage())));
                     return;
                 }
-                ui.inPlace = inPlace; // its figures count on from what they showed
+                ui.inPlace = countOn; // its figures count on from what they showed
                 try {
                     switch (t) {
                         case SUMMARY: SummaryTab.show(this, body, sel, result); break;
@@ -498,7 +504,7 @@ public class MainActivity extends Activity {
                 } finally {
                     ui.inPlace = false;
                 }
-                if (inPlace) scroll.post(() -> scroll.scrollTo(0, y));
+                if (keep) scroll.post(() -> scroll.scrollTo(0, y));
             }));
         });
     }

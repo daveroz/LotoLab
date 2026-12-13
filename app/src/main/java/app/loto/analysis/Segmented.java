@@ -30,6 +30,11 @@ final class Segmented extends LinearLayout {
     private static final int[] TWO = {0xFF141414, 0xFF1F1F1F}, THREE = {0xFF121212, 0xFF1A1A1A, 0xFF232323};
     /** The frame's slide and the glint, as on the web (ms). */
     private static final long SLIDE = 460, GLINT = 760;
+    /**
+     * The slide's quick part (ms): on Nova's ease the frame has gone nine tenths of the way by then and the glint three
+     * quarters, so a page built then stalls only their soft landing, and the page's figures needn't wait for it.
+     */
+    private static final long QUICK = 180;
     /** The words' size (sp): 12, or smaller where the longest wouldn't fit its cell ({@link #fit}). */
     private static final float WORDS = 12;
     /** The width the words were last fitted to. */
@@ -199,11 +204,11 @@ final class Segmented extends LinearLayout {
     /**
      * The glint: a band of light running left to right through the lit frame as it fades, on Nova's ease, so it
      * crosses quickly and bright and fades out as the frame lands (the trip planner's, to the frame). Work that would
-     * stall the main thread meanwhile waits for it ({@link Theme#whenStill}).
+     * stall the main thread waits for its quick part ({@link #QUICK}, {@link Theme#whenStill}).
      */
     private void shine() {
         if (shine != null) shine.cancel();
-        Theme.stillAt = Math.max(Theme.stillAt, android.os.SystemClock.uptimeMillis() + SLIDE);
+        Theme.stillAt = Math.max(Theme.stillAt, android.os.SystemClock.uptimeMillis() + QUICK);
         shine = ValueAnimator.ofFloat(0f, 1f);
         shine.setDuration(GLINT);
         shine.setInterpolator(Theme.ease());

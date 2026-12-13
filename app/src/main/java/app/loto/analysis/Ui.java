@@ -76,10 +76,14 @@ final class Ui {
     }
 
     /**
-     * Text sizes (sp), Budgetwise's: a row's name and its figure 16, what you read 14, notes, details and times 13, small
-     * notes 12, kickers 12 and tags 11 in capitals, a table's heads 11. Nothing you read is under 12.
+     * Text sizes (sp), Budgetwise's: a row's name 16 and its figure 16 in Jost Regular, as Budgetwise's on the phone (a
+     * shade smaller and lighter than the name: Futura's capitals are 8% taller than Jost's), what you read 14, notes,
+     * details and times 13, small notes 12, kickers 12 and tags 11 in capitals, a table's heads 11. Nothing you read is
+     * under 12.
      */
-    static final float NAME = 16, BODY = 14, NOTE = 13, SMALL = 12, LABEL = 12, TAG = 11, HEAD = 11;
+    static final float NAME = 16, FIGURE = 16, BODY = 14, NOTE = 13, SMALL = 12, LABEL = 12, TAG = 11, HEAD = 11;
+    /** A section's heading: Budgetwise's 13 in Bold capitals as it looks there, in Jost; Futura's are 8% taller. */
+    static final float SECTION = 12;
 
     /** Body copy: 14, soft, lines 1.45 apart. */
     TextView body(String s) {
@@ -128,9 +132,12 @@ final class Ui {
     /** Card corners: square, as everything in Nova. */
     static final float CARD_RADIUS = 0;
 
-    /** A section heading over a group: 13, Bold, spaced capitals, soft; on two lines where it's long, never cut short. */
+    /**
+     * A section heading over a group: 12 ({@link #SECTION}), Bold, spaced capitals, soft; on two lines where it's long,
+     * never cut short.
+     */
     private TextView sectionTitle(String title) {
-        TextView t = text(title.toUpperCase(T.L), 13, Theme.uiBold(a), Theme.TEXT_SOFT);
+        TextView t = text(title.toUpperCase(T.L), SECTION, Theme.uiBold(a), Theme.TEXT_SOFT);
         t.setLetterSpacing(0.1f);
         Theme.lines(t, 1.35f);
         return t;
@@ -360,22 +367,89 @@ final class Ui {
         return kv(name, value(value, valueColor), note);
     }
 
-    /** A row's figure: 16, tabular, right-aligned, on one line (for {@link #kv}; {@link #count} makes it count). */
+    /**
+     * A row's figure: Jost Regular 16, as Budgetwise's, tabular, right-aligned, on one line (for {@link #kv}; {@link
+     * #count} makes it count).
+     */
     TextView value(String value, int color) {
-        TextView v = text(value, NAME, Theme.monoMedium(a), color);
+        Figure v = new Figure(a);
+        v.setText(value);
+        v.setTextSize(FIGURE);
+        v.setTypeface(Theme.figures(a));
+        v.setTextColor(color);
         v.setFontFeatureSettings("tnum");
         v.setGravity(Gravity.END);
         v.setSingleLine(true);
         return v;
     }
 
-    /** Name on the left (16), figure {@code v} on the right, optional note below (13). */
+    /** A row's figure ({@link #value}): it knows the widest it will show while it counts, so its row can make room. */
+    static final class Figure extends Theme.FringeText {
+        private String[] ends = new String[0];
+
+        Figure(android.content.Context c) {
+            super(c);
+        }
+
+        /** What a count starts and ends on. */
+        void ends(String... texts) {
+            ends = texts;
+            requestLayout();
+        }
+
+        float widest(android.text.TextPaint p) {
+            float w = p.measureText(getText().toString());
+            for (String e : ends) w = Math.max(w, p.measureText(e));
+            return w;
+        }
+    }
+
+    /**
+     * A row's name and its figure on one baseline (Futura and Jost sit at different heights in their lines, so
+     * centring them would set one higher than the other). The figure shrinks where the name's longest word wouldn't
+     * fit beside it, so no word is broken in two (a small phone with large text): figures shrink, never cut short.
+     */
+    private final class KvRow extends LinearLayout {
+        private final TextView name, value;
+        private final float full;
+
+        KvRow(TextView name, TextView value) {
+            super(a);
+            this.name = name;
+            this.value = value;
+            this.full = value.getTextSize();
+            setOrientation(HORIZONTAL);
+            setGravity(Gravity.TOP); // with the children's baselines aligned (LinearLayout's own)
+            setBaselineAligned(true);
+        }
+
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            int w = MeasureSpec.getSize(widthSpec) - getPaddingLeft() - getPaddingRight();
+            if (MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED && w > 0 && value.getLayoutParams() != null) {
+                float word = 0;
+                android.text.TextPaint np = name.getPaint();
+                for (String part : name.getText().toString().split(" ")) word = Math.max(word, np.measureText(part));
+                float room = w - ((LayoutParams) value.getLayoutParams()).leftMargin - (float) Math.ceil(word) - 1;
+                android.text.TextPaint p = new android.text.TextPaint(value.getPaint());
+                p.setTextSize(full);
+                float need = (value instanceof Figure ? ((Figure) value).widest(p) : p.measureText(value.getText().toString()))
+                        + value.getPaddingLeft() + value.getPaddingRight();
+                float least = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, SMALL,
+                        getResources().getDisplayMetrics());
+                float size = need > room ? Math.max(least, (float) Math.floor(full * Math.max(0, room) / need)) : full;
+                if (Math.abs(value.getTextSize() - size) > 0.1f) value.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+            }
+            super.onMeasure(widthSpec, heightSpec);
+        }
+    }
+
+    /** Name on the left (16), figure {@code v} on the right ({@link KvRow}), optional note below (13). */
     LinearLayout kv(String name, TextView v, String note) {
         LinearLayout box = vbox();
         box.setPadding(0, dp(8), 0, dp(8));
-        LinearLayout row = hbox();
-        row.setGravity(Gravity.CENTER_VERTICAL);
         TextView n = text(name, NAME, Theme.uiMedium(a), Theme.TEXT);
+        LinearLayout row = new KvRow(n, v);
         row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         vp.leftMargin = dp(10);
@@ -397,8 +471,13 @@ final class Ui {
     boolean inPlace;
     /** A count's length when no touch is waiting for it, and once a figure held below the fold scrolls into view (ms). */
     static final long COUNT = 900, COUNT_LATER = 700;
+    /** A count for a choice made inside a page ({@link #recount}) lands this long after the touch, as Budgetwise's do when
+     *  another month is picked (ms). */
+    static final long CHOICE = 700;
     /** A count started by a touch lands this long before {@link Theme#SETTLED}, as Budgetwise's (ms). */
     private static final long EARLY = 40;
+    /** One frame: an animator starts on the frame after it's asked to, so a count's length leaves it out (ms). */
+    private static final long FRAME = 16;
 
     /**
      * Makes {@code t} count up to {@code value}, written by {@code format}, as Budgetwise's and the trip planner's main
@@ -415,9 +494,33 @@ final class Ui {
             if (key != null) shown.put(key, value);
             return t;
         }
-        new Counter(t, key, from, value, format).show(from);
+        if (t instanceof Figure) ((Figure) t).ends(format.apply(from), format.apply(value));
+        new Counter(t, key, from, value, format, false).show(from);
         return t;
     }
+
+    /**
+     * A choice made inside the page (another amount): {@code t} counts on from what it shows to {@code value} at once,
+     * starting on the next frame and landing {@link #CHOICE} after the touch, as Budgetwise's figures do when another
+     * month is picked. Nothing is built again, so nothing waits for the switch's glint.
+     */
+    void recount(TextView t, String key, double value, java.util.function.DoubleFunction<String> format) {
+        Double was = shown.get(key);
+        double from = was == null ? value : was; // mid-count, what it shows now
+        if (Math.abs(value - from) < 0.5) {
+            Counter old = live.remove(t);
+            if (old != null) old.stop();
+            t.setText(format.apply(value));
+            if (t instanceof Figure) ((Figure) t).ends(format.apply(value));
+            shown.put(key, value);
+            return;
+        }
+        if (t instanceof Figure) ((Figure) t).ends(format.apply(from), format.apply(value));
+        new Counter(t, key, from, value, format, true).show(from);
+    }
+
+    /** The count running on each figure, so a new one takes over from it. */
+    private final java.util.Map<TextView, Counter> live = new java.util.WeakHashMap<>();
 
     /** Figures held below the fold, waiting for the page to scroll them into view. */
     private final java.util.List<Counter> held = new java.util.ArrayList<>();
@@ -438,15 +541,20 @@ final class Ui {
         private final String key;
         private final double from, to;
         private final java.util.function.DoubleFunction<String> format;
+        /** For a choice made inside the page: lands {@link #CHOICE} after the touch. */
+        private final boolean choice;
         private android.animation.ValueAnimator run;
-        private boolean drawing, waiting;
+        private boolean drawing, waiting, stopped;
 
-        Counter(TextView t, String key, double from, double to, java.util.function.DoubleFunction<String> format) {
+        Counter(TextView t, String key, double from, double to, java.util.function.DoubleFunction<String> format, boolean choice) {
             this.t = t;
             this.key = key;
             this.from = from;
             this.to = to;
             this.format = format;
+            this.choice = choice;
+            Counter old = live.put(t, this);
+            if (old != null) old.stop(); // this one counts on from where that one got to
             t.addOnAttachStateChangeListener(this);
             if (t.isAttachedToWindow()) onViewAttachedToWindow(t);
         }
@@ -467,6 +575,16 @@ final class Ui {
         public void onViewDetachedFromWindow(View v) {
             quiet();
             unhold();
+            if (run != null) run.cancel();
+            live.remove(t, this);
+        }
+
+        /** Another count has taken over: this one goes quiet without showing where it was heading. */
+        void stop() {
+            stopped = true;
+            quiet();
+            unhold();
+            t.removeOnAttachStateChangeListener(this);
             if (run != null) run.cancel();
         }
 
@@ -509,11 +627,14 @@ final class Ui {
             return Math.min(r.bottom, floor()) - r.top >= t.getHeight() / 2f;
         }
 
-        /** Counts: landing by {@link Theme#SETTLED} after a recent touch, else in {@link #COUNT} ({@link #COUNT_LATER} after a wait). */
+        /**
+         * Counts: landing by {@link Theme#SETTLED} after a recent touch ({@link #CHOICE} for a choice made inside the
+         * page), else in {@link #COUNT} ({@link #COUNT_LATER} after a wait).
+         */
         private void start(boolean later) {
-            long now = android.os.SystemClock.uptimeMillis(), length = later ? COUNT_LATER : COUNT;
+            long now = android.os.SystemClock.uptimeMillis(), length = later ? COUNT_LATER : choice ? CHOICE : COUNT;
             if (!later && Theme.touchedAt >= 0 && now - Theme.touchedAt < Theme.SETTLED) {
-                length = Math.max(240, Theme.touchedAt + Theme.SETTLED - EARLY - now);
+                length = Math.max(240, Theme.touchedAt + (choice ? CHOICE : Theme.SETTLED) - EARLY - FRAME - now);
             }
             run = android.animation.ValueAnimator.ofFloat(0f, 1f);
             run.setDuration(length);
@@ -522,7 +643,10 @@ final class Ui {
             run.addListener(new android.animation.AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(android.animation.Animator an) {
+                    if (stopped) return;
                     show(to);
+                    if (t instanceof Figure) ((Figure) t).ends(format.apply(to));
+                    live.remove(t, Counter.this);
                 }
             });
             run.start();

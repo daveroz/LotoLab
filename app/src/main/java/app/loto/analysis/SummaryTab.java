@@ -262,21 +262,24 @@ final class SummaryTab {
             labels[i] = Prizes.cop(amounts[i]);
             if (Math.abs(s.checkWager - amounts[i]) < 0.5) chosen = i;
         }
-        ui.chips(c, labels, chosen, i -> {
-            a.checkWager = amounts[i];
-            a.rerenderInPlace();
-        }, 0);
         int year = ZonedDateTime.now(MainActivity.BOGOTA).getYear();
         Prizes.Bet[] bets = {Prizes.Bet.FOUR, Prizes.Bet.THREE, Prizes.Bet.TWO, Prizes.Bet.ONE, Prizes.Bet.FOUR_ANY, Prizes.Bet.THREE_ANY};
+        java.util.function.DoubleFunction<String> cop = v -> Prizes.cop(Math.rint(v));
+        TextView[] won = new TextView[bets.length];
+        // another amount: the prizes count on to it at once, from the touch; nothing else on the page depends on it,
+        // so nothing is built again (a page built again waits for the switch's glint, and its figures with it)
+        ui.chips(c, labels, chosen, i -> {
+            a.checkWager = amounts[i];
+            for (int k = 0; k < bets.length; k++) {
+                ui.recount(won[k], "prize:" + bets[k], Prizes.payout(bets[k], amounts[i], year).net, cop);
+            }
+        }, 0);
         LinearLayout list = ui.vbox();
-        boolean first = true;
-        for (Prizes.Bet b : bets) {
-            if (!first) list.addView(ui.hairline(0));
-            first = false;
-            // each prize counts up, and on to the new amount when another bet is chosen
-            TextView won = ui.count(ui.value("", Theme.TEXT), "prize:" + b, Prizes.payout(b, s.checkWager, year).net,
-                    v -> Prizes.cop(Math.rint(v)));
-            list.addView(ui.kv(b.label(), won, null));
+        for (int k = 0; k < bets.length; k++) {
+            if (k > 0) list.addView(ui.hairline(0));
+            // each prize counts up as the page comes in
+            won[k] = ui.count(ui.value("", Theme.TEXT), "prize:" + bets[k], Prizes.payout(bets[k], s.checkWager, year).net, cop);
+            list.addView(ui.kv(bets[k].label(), won[k], null));
         }
         c.addView(list, ui.matchWrap(10));
         ui.hint(body, T.t("Net prize, after withholding where it applies."));
