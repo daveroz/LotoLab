@@ -171,7 +171,7 @@ shows them since 1.5.
 Language: `T` (device language, number formats) and `Es` (the Spanish texts), plus `Fmt` for dates and times.
 App: `MainActivity` (the head, carousel, draws, tab bar, background work), `LogoCarousel` + `Svg` (the logos), `SummaryTab`, `HistoryTab`,
 `StatsTab`, `Charts` (the digit table), `Ui` (the type sizes, sections, cards and list rows, expandable details, buttons, number tiles,
-tables, figures that count up),
+tables, figures that count up, numbers that roll), `Reel` (a number's figures on reels),
 `Theme` (Nova's colours, type, haptics, cards, rings, wells, lit and quiet buttons, the tracing frame), `StageView` (the black page),
 `Data` (bundled + stored history, recommendation log), `Fetcher` (sources), `Net`,
 `Notifier` + `DrawAlarmReceiver` + `ResultJobService` + `BootReceiver` (notifications). Nova's Android classes,
@@ -202,9 +202,16 @@ Monitor's and the other apps'. Until 2.x, Nova's glass look (navy glass cards, a
 - **The tabs** are a black bar under a #333 line (`GlassBar`), each an icon over its name; the open one ink and Bold
   with a heavier icon. Changing tab, a light glides along the line from the old tab to the new one (900 ms) and the
   page rises 28 dp into place (520 ms).
-- **Numbers** sit in square cells with a 1 px #4D4D4D frame, the figures in ink and Bold; the extra number (the
-  quinta, the superbalota) is framed in clay. The latest result's frames trace themselves in one after another, as
-  the display's start-up, all done within 1.2 s of the touch that asked for them (`Theme.Frame`).
+- **Numbers** sit in square cells with a 1 px #4D4D4D frame (48, 40 or 34 dp, the figures 0.38 of that, since 3.5), the
+  figures in white Medium; the extra number (the quinta, the superbalota) is framed in clay. The latest result's
+  frames trace themselves in one after another, as the display's start-up, all done within 1.2 s of the touch that
+  asked for them (`Theme.Frame`).
+- **Numbers roll** on reels as the page comes in, as an old counting machine's (`Reel`, `Ui.Roll`, since 3.5): each digit
+  on a wheel of its own rolls from 0 up to it, the figures sliding down through the cell (the next coming in at the
+  top), flat and inside the frame. A cell starts 45 ms after the one before, as the frames trace in, on the count's
+  ease-out, the row's last cell landing 1.2 s after the touch that asked for the page; a row below the tab bar rolls
+  once half of it has scrolled into view (700 ms), and what's folded rolls when it's opened. A page drawn again in
+  place (new results, more days) doesn't roll again.
 - **Main figures count up**, as Budgetwise's and the trip planner's (`Ui.count`): El Dorado's prizes, the
   recommendation's probability, the chance of the top prize and the draws stored. On an ease-out they land 1.2 s after
   the touch that asked for them; a figure below the tab bar waits until half of it has scrolled into view, then counts

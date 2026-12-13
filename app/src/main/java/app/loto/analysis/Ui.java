@@ -231,11 +231,24 @@ final class Ui {
             Theme.feel(v, Theme.TAP);
             boolean open = box.getVisibility() != View.VISIBLE;
             box.setVisibility(open ? View.VISIBLE : View.GONE);
+            if (open) afterLayout(box, this::scrolled); // what was folded inside moves now it's seen
             chevron.animate().rotation(open ? 90 : 0).setDuration(200).start();
         });
         parent.addView(head, matchWrap(0));
         parent.addView(box, matchWrap(0));
         return box;
+    }
+
+    /** Runs {@code r} once, just before {@code v}'s next frame is drawn (its layout done). */
+    static void afterLayout(View v, Runnable r) {
+        v.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                v.getViewTreeObserver().removeOnPreDrawListener(this);
+                r.run();
+                return true;
+            }
+        });
     }
 
     // ---------------------------------------------------------------- choices
@@ -533,12 +546,12 @@ final class Ui {
     /** The count running on each figure, so a new one takes over from it. */
     private final java.util.Map<TextView, Counter> live = new java.util.WeakHashMap<>();
 
-    /** Figures held below the fold, waiting for the page to scroll them into view. */
-    private final java.util.List<Counter> held = new java.util.ArrayList<>();
+    /** Figures and reels held below the fold, waiting for the page to scroll them into view. */
+    private final java.util.List<Waiter> held = new java.util.ArrayList<>();
 
-    /** The page scrolled: figures held below the fold that are now half in view count (in 700 ms). */
+    /** The page scrolled, or something folded opened: what's held below the fold and now half in view moves. */
     void scrolled() {
-        if (!held.isEmpty()) for (Counter c : new java.util.ArrayList<>(held)) c.check();
+        if (!held.isEmpty()) for (Waiter w : new java.util.ArrayList<>(held)) w.check();
     }
 
     /** The bottom of what's in view, in the window: the tab bar's top. */
@@ -546,60 +559,70 @@ final class Ui {
         return a instanceof MainActivity ? ((MainActivity) a).floor() : Integer.MAX_VALUE;
     }
 
-    /** A figure counting: it waits for its first frame, then counts at once if half of it is in view, else once it is. */
-    private final class Counter implements View.OnAttachStateChangeListener, android.view.ViewTreeObserver.OnPreDrawListener {
-        private final TextView t;
-        private final String key;
-        private final double from, to;
-        private final java.util.function.DoubleFunction<String> format;
-        /** For a choice made inside the page: lands {@link #CHOICE} after the touch. */
-        private final boolean choice;
-        private android.animation.ValueAnimator run;
-        private boolean drawing, waiting, stopped;
+    /**
+     * Something that moves once, when it's seen (a figure counting, a number's reels rolling): it waits for its first
+     * frame, then starts at once if half of it is in view, else once the page has scrolled it there.
+     */
+    private abstract class Waiter implements View.OnAttachStateChangeListener, android.view.ViewTreeObserver.OnPreDrawListener {
+        final View v;
+        android.animation.ValueAnimator run;
+        private boolean drawing, waiting;
+        boolean stopped;
 
-        Counter(TextView t, String key, double from, double to, java.util.function.DoubleFunction<String> format, boolean choice) {
-            this.t = t;
-            this.key = key;
-            this.from = from;
-            this.to = to;
-            this.format = format;
-            this.choice = choice;
-            Counter old = live.put(t, this);
-            if (old != null) old.stop(); // this one counts on from where that one got to
-            t.addOnAttachStateChangeListener(this);
-            if (t.isAttachedToWindow()) onViewAttachedToWindow(t);
+        Waiter(View v) {
+            this.v = v;
         }
 
-        void show(double v) {
-            t.setText(format.apply(v));
-            if (key != null) shown.put(key, v);
+        /** Starts watching for its first frame (once the subclass is ready). */
+        void watch() {
+            v.addOnAttachStateChangeListener(this);
+            if (v.isAttachedToWindow()) onViewAttachedToWindow(v);
+        }
+
+        /** Moves: {@code later} once it was held below the fold. */
+        abstract void start(boolean later);
+
+        /** The view left the window: it goes to where it was heading. */
+        void detached() {
+            if (run != null) run.cancel();
+        }
+
+        /**
+         * How long a movement takes: landing {@code after} the touch that asked for it when the touch was recent, else
+         * {@link #COUNT} ({@link #COUNT_LATER} once held below the fold).
+         */
+        long length(boolean later, long after) {
+            long now = android.os.SystemClock.uptimeMillis(), length = later ? COUNT_LATER : COUNT;
+            if (!later && Theme.touchedAt >= 0 && now - Theme.touchedAt < Theme.SETTLED) {
+                length = Math.max(240, Theme.touchedAt + after - EARLY - FRAME - now);
+            }
+            return length;
         }
 
         @Override
-        public void onViewAttachedToWindow(View v) {
+        public void onViewAttachedToWindow(View view) {
             if (run != null || drawing) return;
             drawing = true;
-            t.getViewTreeObserver().addOnPreDrawListener(this);
+            v.getViewTreeObserver().addOnPreDrawListener(this);
         }
 
         @Override
-        public void onViewDetachedFromWindow(View v) {
+        public void onViewDetachedFromWindow(View view) {
             quiet();
             unhold();
-            if (run != null) run.cancel();
-            live.remove(t, this);
+            detached();
         }
 
-        /** Another count has taken over: this one goes quiet without showing where it was heading. */
+        /** Another has taken over: this one goes quiet without showing where it was heading. */
         void stop() {
             stopped = true;
             quiet();
             unhold();
-            t.removeOnAttachStateChangeListener(this);
+            v.removeOnAttachStateChangeListener(this);
             if (run != null) run.cancel();
         }
 
-        /** Its first frame: it counts now if half of it is in view, else it waits for the page to scroll ({@link #scrolled}). */
+        /** Its first frame: it moves now if half of it is in view, else it waits for the page to scroll ({@link #scrolled}). */
         @Override
         public boolean onPreDraw() {
             quiet();
@@ -612,9 +635,9 @@ final class Ui {
             return true;
         }
 
-        /** Held below the fold: it counts once half of it has scrolled into view. */
+        /** Held below the fold: it moves once half of it has scrolled into view. */
         void check() {
-            if (!t.isAttachedToWindow()) unhold();
+            if (!v.isAttachedToWindow()) unhold();
             else if (inView()) {
                 unhold();
                 start(true);
@@ -627,29 +650,61 @@ final class Ui {
         }
 
         private void quiet() {
-            if (drawing) t.getViewTreeObserver().removeOnPreDrawListener(this);
+            if (drawing) v.getViewTreeObserver().removeOnPreDrawListener(this);
             drawing = false;
         }
 
         private boolean inView() {
-            if (!t.isShown() || t.getHeight() <= 0) return false;
+            if (!v.isShown() || v.getHeight() <= 0) return false;
             android.graphics.Rect r = new android.graphics.Rect();
-            if (!t.getGlobalVisibleRect(r)) return false;
-            return Math.min(r.bottom, floor()) - r.top >= t.getHeight() / 2f;
+            if (!v.getGlobalVisibleRect(r)) return false;
+            return Math.min(r.bottom, floor()) - r.top >= v.getHeight() / 2f;
+        }
+    }
+
+    /** A figure counting: it waits for its first frame, then counts at once if half of it is in view, else once it is. */
+    private final class Counter extends Waiter {
+        private final TextView t;
+        private final String key;
+        private final double from, to;
+        private final java.util.function.DoubleFunction<String> format;
+        /** For a choice made inside the page: lands {@link #CHOICE} after the touch. */
+        private final boolean choice;
+
+        Counter(TextView t, String key, double from, double to, java.util.function.DoubleFunction<String> format, boolean choice) {
+            super(t);
+            this.t = t;
+            this.key = key;
+            this.from = from;
+            this.to = to;
+            this.format = format;
+            this.choice = choice;
+            Counter old = live.put(t, this);
+            if (old != null) old.stop(); // this one counts on from where that one got to
+            watch();
+        }
+
+        void show(double v) {
+            t.setText(format.apply(v));
+            if (key != null) shown.put(key, v);
+        }
+
+        @Override
+        void detached() {
+            super.detached();
+            live.remove(t, this);
         }
 
         /**
          * Counts: landing by {@link Theme#SETTLED} after a recent touch ({@link #CHOICE} for a choice made inside the
          * page), else in {@link #COUNT} ({@link #COUNT_LATER} after a wait).
          */
-        private void start(boolean later) {
-            long now = android.os.SystemClock.uptimeMillis(), length = later ? COUNT_LATER : choice ? CHOICE : COUNT;
-            if (!later && Theme.touchedAt >= 0 && now - Theme.touchedAt < Theme.SETTLED) {
-                length = Math.max(240, Theme.touchedAt + (choice ? CHOICE : Theme.SETTLED) - EARLY - FRAME - now);
-            }
+        @Override
+        void start(boolean later) {
+            long length = choice && !later ? Math.min(CHOICE, length(false, CHOICE)) : length(later, Theme.SETTLED);
             run = android.animation.ValueAnimator.ofFloat(0f, 1f);
             run.setDuration(length);
-            run.setInterpolator(f -> 1 - (1 - f) * (1 - f));
+            run.setInterpolator(COUNTING);
             run.addUpdateListener(an -> show(from + (to - from) * (float) an.getAnimatedValue()));
             run.addListener(new android.animation.AnimatorListenerAdapter() {
                 @Override
@@ -658,6 +713,56 @@ final class Ui {
                     show(to);
                     if (t instanceof Figure) ((Figure) t).ends(format.apply(to));
                     live.remove(t, Counter.this);
+                }
+            });
+            run.start();
+        }
+    }
+
+    /** A count's ease-out, 1 - (1 - t)²: quick out of the gate, landing without a long tail. */
+    private static final android.animation.TimeInterpolator COUNTING = f -> 1 - (1 - f) * (1 - f);
+
+    /** A cell's reels start this long after the cell before's, as the frames trace in ({@link #ballsTraced}) (ms). */
+    static final long STAGGER = 45;
+
+    /**
+     * A number's reels rolling from 0 to it ({@link Reel}), as the figures count: on the count's ease, the row's last
+     * cell landing {@link Theme#SETTLED} after the touch that asked for the page, each cell {@link #STAGGER} after the
+     * one before; a row below the fold rolls once half of it has scrolled into view.
+     */
+    private final class Roll extends Waiter {
+        private final Reel r;
+        private final int index, count;
+
+        Roll(Reel r, int index, int count) {
+            super(r);
+            this.r = r;
+            this.index = index;
+            this.count = count;
+            r.at(0f);
+            watch();
+        }
+
+        @Override
+        void detached() {
+            super.detached();
+            r.at(1f);
+        }
+
+        @Override
+        void start(boolean later) {
+            long length = length(later, Theme.SETTLED);
+            // the cells' starts spread over the row's time, leaving each at least 240 ms to roll
+            long gap = count > 1 ? Math.min(STAGGER, Math.max(0, (length - 240) / (count - 1))) : 0;
+            run = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            run.setStartDelay(gap * index);
+            run.setDuration(length - gap * (count - 1));
+            run.setInterpolator(COUNTING);
+            run.addUpdateListener(an -> r.at((float) an.getAnimatedValue()));
+            run.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(android.animation.Animator an) {
+                    r.at(1f);
                 }
             });
             run.start();
@@ -723,7 +828,9 @@ final class Ui {
     // ---------------------------------------------------------------- numbers
 
     /** The three number sizes used everywhere (dp): large for the headline result and pick, medium, small for lists. */
-    static final float NUM_L = 44, NUM_M = 36, NUM_S = 30;
+    static final float NUM_L = 48, NUM_M = 40, NUM_S = 34;
+    /** A number's figures, as a share of its cell's side. */
+    private static final float FIGURES = 0.38f;
 
     /** A combination as square cells with a 1 px frame, the figures in ink; the extra number framed in clay. */
     LinearLayout balls(Game g, int[] nums, int extra, float sizeDp) {
@@ -742,11 +849,12 @@ final class Ui {
 
     /** While {@link #ballsTraced} builds its cells. */
     private boolean tracing;
-    /** The cell being built, for its place in the start-up. */
-    private int cellIndex;
+    /** The cell being built, for its place in the start-up, and how many its row has. */
+    private int cellIndex, cellCount;
 
     LinearLayout balls(Game g, int[] nums, int extra, float sizeDp, int gapDp) {
         cellIndex = 0;
+        cellCount = nums.length + (extra >= 0 ? 1 : 0);
         sizeDp = fit(sizeDp, nums.length + (extra >= 0 ? 1 : 0), gapDp);
         LinearLayout row = hbox();
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -777,16 +885,22 @@ final class Ui {
 
     /**
      * A number's cell: square, a 1 px #4D4D4D frame, the figure in ink and Medium, as Budgetwise's figures; the extra
-     * number ({@code lit}) framed in clay. While {@link #ballsTraced} builds them, each frame traces itself in, 45 ms
-     * after the one before.
+     * number ({@code lit}) framed in clay. Its figures roll up from 0 on reels as the page comes in ({@link Roll}), not
+     * when the page is drawn again in place. While {@link #ballsTraced} builds them, each frame traces itself in,
+     * {@link #STAGGER} after the one before, as the reels start.
      */
     TextView ball(String s, boolean lit, float sizeDp) {
-        TextView t = chrome(s, sizeDp * 0.34f);
+        Reel t = new Reel(a);
+        t.setText(s);
+        t.setTextSize(sizeDp * FIGURES);
+        t.setTypeface(Theme.uiSemi(a));
+        t.setTextColor(0xFFFFFFFF); // white, as the big figures
         t.setGravity(Gravity.CENTER);
-        int frame = lit ? Theme.CLAY : Theme.RING;
-        t.setBackground(tracing ? new Theme.Frame(a, frame, 0, 45L * cellIndex, 560) : Theme.box(a, 0, frame, 0));
-        cellIndex++;
         t.setIncludeFontPadding(false);
+        int frame = lit ? Theme.CLAY : Theme.RING;
+        t.setBackground(tracing ? new Theme.Frame(a, frame, 0, STAGGER * cellIndex, 560) : Theme.box(a, 0, frame, 0));
+        if (!inPlace) new Roll(t, cellIndex, cellCount);
+        cellIndex++;
         return t;
     }
 
