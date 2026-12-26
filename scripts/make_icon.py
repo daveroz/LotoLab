@@ -1,6 +1,6 @@
 """LotoLab's app icon, in Nova 2's app icon family (Nova_Visuals' tools/app_icon.py, copied beside this file as
-scripts/app_icon.py): on black, a lab's flask drawn in one ecru line, its lip at the mouth, with a lottery ball in burnt sienna
-inside: the draws, studied.
+scripts/app_icon.py): on the family's light in purple, a lab's flask drawn in one white line, its lip at the mouth, with a
+lottery ball inside: the draws, studied.
 
 Writes, from the repository root (needs numpy and Pillow):
   app/src/main/res/mipmap-*dpi/        the adaptive icon's layers (ic_launcher_{background,foreground}.webp)
