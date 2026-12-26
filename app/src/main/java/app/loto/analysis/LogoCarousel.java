@@ -18,7 +18,7 @@ import java.io.InputStream;
  * The lotteries' logos in a row you swipe through: the chosen one large in the middle, its neighbours smaller and
  * dimmer at the edges, wrapping around, and a square dot for each under them (the chosen one ink). Swipe left or right, or
  * tap a side logo. The logos are the SVG files in assets/logos/<lottery>.svg (dorado.svg, baloto.svg, miloto.svg),
- * drawn by {@link Svg} in ink (#F2F2F2), as Nova draws figures, keeping their exact shapes and proportions. No
+ * drawn by {@link Svg} in ink (#E9E0D0), as Nova draws figures, keeping their exact shapes and proportions. No
  * glow behind them: in Nova things read by their edges.
  */
 final class LogoCarousel extends View {
@@ -131,7 +131,7 @@ final class LogoCarousel extends View {
         float dy = getHeight() - 8 * d, gap = 12 * d, x0 = cx - gap * (names.length - 1) / 2;
         for (int i = 0; i < names.length; i++) {
             boolean on = i == near;
-            dot.setColor(on ? Theme.ON : Theme.RING); // square, as Nova's dots
+            dot.setColor(on ? Theme.CLAY : Theme.RING); // square, as Nova's dots
             float r = (on ? 3f : 2.5f) * d, x = x0 + gap * i;
             c.drawRect(x - r, dy - r, x + r, dy + r, dot);
         }

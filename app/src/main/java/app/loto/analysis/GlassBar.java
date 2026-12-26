@@ -10,13 +10,13 @@ import android.view.View;
 import android.widget.LinearLayout;
 
 /**
- * Nova's tab bar ({@code dock}): black across the bottom of the screen under a 1 px #333 line, each tab an icon over
- * its word. Changing tab, a light glides along the top line from the old tab to the new one ({@link #glide}). Without
- * {@code dock}, a bar at the top of a screen: #111, square, a #333 line round it. (Until 3.0 frosted glass over the
+ * Nova's tab bar ({@code dock}): the card's near-black (#12110F) across the bottom of the screen, no line, each tab an
+ * icon over its word, the open one clay. Changing tab, a light glides along the top edge from the old tab to the new one ({@link #glide}). Without
+ * {@code dock}, a bar at the top of a screen: #12110F, square, a #3A3731 line round it. (Until 3.0 frosted glass over the
  * page, blurred; the name stays.)
  */
 final class GlassBar extends LinearLayout {
-    private static final int LINE = 0xFF333333;
+    private static final int LINE = 0xFF3A3731;
     private static final long GLIDE = 900;
 
     private final float px;
@@ -45,7 +45,7 @@ final class GlassBar extends LinearLayout {
     }
 
     /**
-     * The light gliding along the top line from tab {@code from} to tab {@code to} of {@code n}: in over the first
+     * The light gliding along the top edge from tab {@code from} to tab {@code to} of {@code n}: in over the first
      * 15%, across by 70%, out by the end, 900 ms in all.
      */
     void glide(int from, int to, int n) {
@@ -85,16 +85,15 @@ final class GlassBar extends LinearLayout {
         float line = Math.max(1f, Math.round(px)), in = line / 2;
         paint.setShader(null);
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(dock ? Theme.BG : Theme.CARD);
+        paint.setColor(Theme.CARD);
         canvas.drawRect(0, 0, w, h, paint);
         paint.setColor(LINE);
         if (dock) {
-            canvas.drawRect(0, 0, w, line, paint);
-            if (glideAlpha > 0) { // white, clay at its middle, fading at its ends, 2 px, over the line
+            if (glideAlpha > 0) { // clay, fading at its ends, 2 px
                 float tw = (float) w / count, x = glideAt * w;
                 paint.setShader(new LinearGradient(x, 0, x + tw, 0,
-                        new int[]{0x00FFFFFF, 0xFFFFFFFF, Theme.CLAY, 0xFFFFFFFF, 0x00FFFFFF},
-                        new float[]{0f, 0.3f, 0.5f, 0.7f, 1f}, Shader.TileMode.CLAMP));
+                        new int[]{0x00C18B68, Theme.CLAY, Theme.CLAY, 0x00C18B68},
+                        new float[]{0f, 0.3f, 0.7f, 1f}, Shader.TileMode.CLAMP));
                 paint.setAlpha(Math.round(255 * glideAlpha));
                 canvas.drawRect(x, 0, x + tw, 2 * line, paint);
                 paint.setShader(null);

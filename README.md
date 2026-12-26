@@ -82,15 +82,15 @@ translation changes a placeholder.
 The carousel shows each lottery's logo from `app/src/main/assets/logos/<lottery>.svg` (`dorado.svg`,
 `baloto.svg`, `miloto.svg`), drawn at runtime by a small SVG renderer (`Svg.java`: paths, shapes, groups,
 transforms, gradients, clip paths) so they stay sharp at any size and keep their proportions. Single-colour
-logos are drawn in flat ink (#F2F2F2), as Nova's figures; multicolour ones are mapped tone by tone onto Nova's greys,
+logos are drawn in flat ink (#E9E0D0), as Nova's figures; multicolour ones are mapped tone by tone onto Nova's greys,
 black to ink.
 
 ## The app icon
 Since 3.0, in Nova 2's app icon family (the `Nova_Visuals` repository's `tools/app_icon.py`, copied to
-`scripts/app_icon.py`): on black, a lab's flask drawn in one light grey line (#F2F2F2, 3.2 dp, square ends and mitred
-corners), its lip at the mouth, with a lottery ball in clay inside (#C18B68): the draws, studied. Before 3.1 it was a
+`scripts/app_icon.py`): on black, a lab's flask drawn in one ecru line (#E9E0D0, 3.2 dp, square ends and mitred
+corners), its lip at the mouth, with a lottery ball in burnt sienna inside (#8B5333): the draws, studied. Before 3.1 it was a
 ball with a 7 on it. The same grid, line and
-clay as the trip planner's, SAB Monitor's, Fuji Remote's, Worldly's and the TV launcher's icons; only the mark
+sienna as the trip planner's, SAB Monitor's, Fuji Remote's, Worldly's and the TV launcher's icons; only the mark
 differs. `python3 scripts/make_icon.py` (numpy and Pillow) writes the adaptive icon's two layers
 (`mipmap-*dpi/ic_launcher_{background,foreground}.webp`), the silhouette for themed icons
 (`drawable/ic_launcher_monochrome.xml`) and the master picture (`assets/icon.webp`).
@@ -172,7 +172,7 @@ Language: `T` (device language, number formats) and `Es` (the Spanish texts), pl
 App: `MainActivity` (the head, carousel, draws, tab bar, background work), `LogoCarousel` + `Svg` (the logos), `SummaryTab`, `HistoryTab`,
 `StatsTab`, `Charts` (the digit table), `Ui` (the type sizes, sections, cards and list rows, expandable details, buttons, number tiles,
 tables, figures that count up, numbers that roll), `Reel` (a number's figures on reels),
-`Theme` (Nova's colours, type, haptics, cards, rings, wells, lit and quiet buttons, the tracing frame), `StageView` (the black page),
+`Theme` (Nova's colours, type, haptics, cards, rings, wells, lit and quiet buttons, the number tile that fades up), `StageView` (the black page),
 `Data` (bundled + stored history, recommendation log), `Fetcher` (sources), `Net`,
 `Notifier` + `DrawAlarmReceiver` + `ResultJobService` + `BootReceiver` (notifications). Nova's Android classes,
 shared with Worldly, Fuji Remote and the TV launcher: `Scene` (the accent), `Stage` (flat cards), `Segmented` (the
@@ -185,30 +185,31 @@ Since 3.0, **Nova, the driver display** (the `Nova_Visuals` repository), the sam
 Monitor's and the other apps'. Until 2.x, Nova's glass look (navy glass cards, an icy light, silver figures, a face).
 
 - **The page** is black (`StageView`), the status bar black over it.
-- **Greys and one accent.** Text in ink (#F2F2F2), soft (#B2B2B2) and label (#8F8F8F) greys; lines #262626 (between
-  rows), #333 (buttons, the tab bar) and #4D4D4D (frames). **Clay** (#C18B68) marks what's chosen, live or above
-  expectation: the switch's word, the extra number's frame, a draw due any minute, the digits that came up more.
+- **Warm greys, sienna and clay** (Nova's palette since 3.6: muted and earthy, no frames). Text in ecru (#E9E0D0, for
+  words and figures only, never a bar, a card or a button), soft (#BDB6A9) and label (#9C958A); hairlines #2A2824
+  between rows. **Burnt sienna** (#8B5333) fills what matters most: the extra number's tile. **Clay** (#C18B68) marks
+  the open tab, what's live or above expectation: a draw due any minute, the digits that came up more.
   **Sage** (#AAA58C) means fine and clay "needs a look", always with words. No glass, no glow, no gradients.
-- **Cards** are flat #111, square, with no line round them. Lists are rows of 56 dp at least with #262626 hairlines
+- **Cards** are flat #12110F, square, with no line round them. Lists are rows of 56 dp at least with #2A2824 hairlines
   16 dp in from each side. A section heading in 13 Bold soft capitals sits over each group, its kind (theoretical,
   descriptive, predictive evidence) in a small round-ended tag at the right.
 - **The head** of the page: a kicker in spaced capitals (the lottery and what it is) over the tab's name, the title, in
   34 Bold capitals. Then the logos, in ink, with square dots under them.
-- **Choices** of a few are a switch (`Segmented`), after a car's mode selector: cells stepping black to grey, the lit
-  frame (#B2B2B2 over a 6% white fill) sliding to the choice in 460 ms with a glint running through it, the chosen
-  word in clay and Bold. Tap a word or swipe across. The lottery's draws, the amount bet on El Dorado and
+- **Choices** of a few are a switch (`Segmented`), after a car's mode selector: cells on one
+  ground (#1B1A17, #22201D on a card), the chosen one lighter (#4A463E) with its word in ecru at the same weight, the
+  change fading over in 480 ms (until 3.6 a lit frame sliding to the choice, with a glint). Tap a word or swipe across. The lottery's draws, the amount bet on El Dorado and
   notifications Off / On. The amounts are figures, so not letter-spaced; a word that wouldn't fit its cell is drawn
   smaller, never cut short.
-- **The tabs** are a black bar under a #333 line (`GlassBar`), each an icon over its name; the open one ink and Bold
-  with a heavier icon. Changing tab, a light glides along the line from the old tab to the new one (900 ms) and the
+- **The tabs** are a near-black bar (#12110F, as the cards), no line (`GlassBar`), each an icon over its name; the open one
+  clay with a heavier icon. Changing tab, a clay light glides along its top edge from the old tab to the new one (900 ms) and the
   page rises 28 dp into place (520 ms).
-- **Numbers** sit in square cells with a 1 px #4D4D4D frame (48, 40 or 34 dp, the figures 0.38 of that, since 3.5), the
-  figures in white Medium; the extra number (the quinta, the superbalota) is framed in clay. The latest result's
-  frames trace themselves in one after another, as the display's start-up, all done within 1.2 s of the touch that
+- **Numbers** sit on square tiles (#22201D, no frame; 48, 40 or 34 dp, the figures 0.38 of that, since 3.5), the
+  figures in ecru Medium; the extra number (the quinta, the superbalota) has a burnt sienna tile. The latest result's
+  tiles fade up one after another, as the display's start-up, all done within 1.2 s of the touch that
   asked for them (`Theme.Frame`).
 - **Numbers roll** on reels as the page comes in, as an old counting machine's (`Reel`, `Ui.Roll`, since 3.5): each digit
   on a wheel of its own rolls from 0 up to it, the figures sliding down through the cell (the next coming in at the
-  top), flat and inside the frame. A cell starts 45 ms after the one before, as the frames trace in, on the count's
+  top), flat and inside the tile. A cell starts 45 ms after the one before, as the tiles fade up, on the count's
   ease-out, the row's last cell landing 1.2 s after the touch that asked for the page; a row below the tab bar rolls
   once half of it has scrolled into view (700 ms), and what's folded rolls when it's opened. A page drawn again in
   place (new results, more days) doesn't roll again.
@@ -217,7 +218,7 @@ Monitor's and the other apps'. Until 2.x, Nova's glass look (navy glass cards, a
   the touch that asked for them; a figure below the tab bar waits until half of it has scrolled into view, then counts
   in 700 ms. Another amount bet counts the prizes on from the old amounts at once, from the touch, landing in 0.7 s as
   Budgetwise's figures do when another month is picked (`Ui.recount`): nothing is built again. Another draw keeps the
-  page until the new one is ready, built once the switch's quick part has played (180 ms), its figures counting from
+  page until the new one is ready, built once the switch's ground has faded over (360 ms), its figures counting from
   nothing.
 - **Haptics**: tabs, buttons and rows that open tick (`CONTEXT_CLICK`); a switch's choice moving and the carousel
   landing on another lottery tick as a segment (`SEGMENT_TICK` on Android 14 and up), following the phone's own
@@ -227,8 +228,8 @@ Monitor's and the other apps'. Until 2.x, Nova's glass look (navy glass cards, a
   read, a row's name 16 and its figure 16 on one baseline (the figure shrinking only so that the name's longest word
   fits beside it), what you read 14, notes, details and times 13, small notes 12; Medium for kickers, a table's heads,
   switch and tab words (12, 12, 12, 10) and a card's main figure (30, smaller only where it wouldn't fit); Bold for the
-  page's title (34), section headings (13) and what's chosen. Tags are Budgetwise's "TRACKED": 9, Medium capitals in a
-  square 1 px frame. Rows are 56 dp at least with 12 dp above and below, and the page's margin is 5.6% of the screen's
+  page's title (34), section headings (13). Tags are 9, Medium capitals on a
+  round-ended #36332D ground. Rows are 56 dp at least with 12 dp above and below, and the page's margin is 5.6% of the screen's
   width (16–24 dp), as Budgetwise's. Up to 3.3 the type was Futura 100 Text Medium, whose capitals are 8% taller and
   which carries two fifths more ink than Jost Regular: next to Budgetwise it looked big and heavy (3.4).
   Nothing you read is under 12, lines are 1.4–1.5 of the size apart, and a word and its number, or a time, never
