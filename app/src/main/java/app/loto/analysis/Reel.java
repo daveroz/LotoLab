@@ -8,7 +8,7 @@ import android.text.TextPaint;
 /**
  * A number's figures on reels, as an old counting machine's: each digit on a wheel of its own that rolls from 0 up to
  * it, the figures sliding down through the cell (the next one coming in at the top as the last leaves at the foot),
- * flat, inside the cell's frame. {@link Ui#ball} makes one and rolls it; at rest it shows its number, centred.
+ * flat, inside its tile. {@link Ui#ball} makes one and rolls it; at rest it shows its number, centred.
  */
 final class Reel extends Theme.Chrome {
     /** How far the wheels have rolled: 0 shows every digit at 0, 1 the number. */
@@ -16,7 +16,7 @@ final class Reel extends Theme.Chrome {
     /** The figures' ink, top to bottom, at the size they were measured for. */
     private final Rect ink = new Rect();
     private float inkFor = -1;
-    /** The frame's line, which the figures stay inside. */
+    /** The edge the figures stay inside. */
     private final int line;
 
     Reel(Context c) {

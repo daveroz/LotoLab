@@ -14,9 +14,9 @@ import java.util.Locale;
 
 /**
  * Building blocks of every screen, in Nova (the driver display): a section heading in spaced capitals over each group,
- * the group in a flat #111 card, #262626 hairlines between rows, a switch for a few choices, square buttons with a 1 px
+ * the group in a flat #12110F card, #2A2824 hairlines between rows, a switch for a few choices, square buttons with a 1 px
  * line, a square dot (sage: fine, clay: needs a look) for status, and numbers in square cells with a 1 px frame, the
- * extra number framed in clay. The latest draw's frames trace themselves in, as the display's start-up.
+ * extra number's in burnt sienna. The latest draw's tiles fade up, as the display's start-up.
  */
 final class Ui {
     final Activity a;
@@ -71,7 +71,7 @@ final class Ui {
         t.setTextSize(sp);
         t.setTypeface(Theme.uiSemi(a));
         if (sp >= 24) t.setLetterSpacing(-0.02f); // a card's figure, drawn a shade closer, as Budgetwise's
-        t.setTextColor(0xFFFFFFFF);
+        t.setTextColor(Theme.TEXT);
         t.setIncludeFontPadding(false);
         return t;
     }
@@ -195,7 +195,7 @@ final class Ui {
         return row;
     }
 
-    /** A hairline, #262626, 1 px, {@code inDp} in from each side. */
+    /** A hairline, #2A2824, 1 px, {@code inDp} in from each side. */
     View hairline(int inDp) {
         View line = new View(a);
         line.setBackgroundColor(Theme.hairline());
@@ -254,8 +254,8 @@ final class Ui {
     // ---------------------------------------------------------------- choices
 
     /**
-     * A choice of a few options ({@link Segmented}): cells stepping black to grey, the lit frame sliding to whatever is
-     * picked, its word in clay. {@code onPick} hears the new choice.
+     * A choice of a few options ({@link Segmented}): cells on one ground, whatever is picked lighter, its word
+     * in ecru. {@code onPick} hears the new choice.
      */
     Segmented segmented(LinearLayout parent, String[] options, int selected, java.util.function.IntConsumer onPick, int topDp) {
         Segmented s = new Segmented(a, options, (int[]) null, selected, onPick::accept);
@@ -270,7 +270,7 @@ final class Ui {
 
     // ---------------------------------------------------------------- buttons
 
-    /** A quieter action: square, a 1 px #333 line, its label in ink capitals (12, Bold), a glyph before it. It ticks. */
+    /** A quieter action: a pill on the raised ground, its label in ink capitals (12, Bold), a glyph before it. It ticks. */
     TextView secondaryButton(String label, int glyph, View.OnClickListener l) {
         TextView b = new Centred(a);
         b.setText(label);
@@ -289,7 +289,7 @@ final class Ui {
         b.setGravity(Gravity.CENTER);
         b.setMinHeight(dp(44));
         b.setPadding(dp(18), 0, dp(18), 0);
-        b.setBackground(Theme.pressable(Theme.dark(a, 0, false), Theme.dark(a, 0, true)));
+        b.setBackground(Theme.pressable(Theme.button(a, false, false), Theme.button(a, false, true)));
         b.setClickable(true);
         b.setFocusable(true);
         b.setOnClickListener(v -> {
@@ -526,7 +526,7 @@ final class Ui {
     /**
      * A choice made inside the page (another amount): {@code t} counts on from what it shows to {@code value} at once,
      * starting on the next frame and landing {@link #CHOICE} after the touch, as Budgetwise's figures do when another
-     * month is picked. Nothing is built again, so nothing waits for the switch's glint.
+     * month is picked. Nothing is built again, so nothing waits for the switch.
      */
     void recount(TextView t, String key, double value, java.util.function.DoubleFunction<String> format) {
         Double was = shown.get(key);
@@ -722,7 +722,7 @@ final class Ui {
     /** A count's ease-out, 1 - (1 - t)²: quick out of the gate, landing without a long tail. */
     private static final android.animation.TimeInterpolator COUNTING = f -> 1 - (1 - f) * (1 - f);
 
-    /** A cell's reels start this long after the cell before's, as the frames trace in ({@link #ballsTraced}) (ms). */
+    /** A cell's reels start this long after the cell before's, as the tiles fade up ({@link #ballsTraced}) (ms). */
     static final long STAGGER = 45;
 
     /**
@@ -810,7 +810,7 @@ final class Ui {
     }
 
     /**
-     * A small tag ("ORDINARY · 100", "DESCRIPTIVE"), as Budgetwise's "TRACKED": square, a 1 px #333 line, Medium
+     * A small tag ("ORDINARY · 100", "DESCRIPTIVE"), round ends on #36332D, Medium
      * capitals (9) spaced +0.08em, its words in {@code color}.
      */
     TextView tag(String s, int color) {
@@ -832,12 +832,12 @@ final class Ui {
     /** A number's figures, as a share of its cell's side. */
     private static final float FIGURES = 0.38f;
 
-    /** A combination as square cells with a 1 px frame, the figures in ink; the extra number framed in clay. */
+    /** A combination as square tiles, the figures in ecru; the extra number's in burnt sienna. */
     LinearLayout balls(Game g, int[] nums, int extra, float sizeDp) {
         return balls(g, nums, extra, sizeDp, sizeDp >= NUM_M ? 6 : 5);
     }
 
-    /** As {@link #balls}, the frames tracing themselves in one after another: the latest draw's start-up. */
+    /** As {@link #balls}, the tiles fading up one after another: the latest draw's start-up. */
     LinearLayout ballsTraced(Game g, int[] nums, int extra, float sizeDp) {
         tracing = true;
         try {
@@ -884,9 +884,9 @@ final class Ui {
     }
 
     /**
-     * A number's cell: square, a 1 px #4D4D4D frame, the figure in ink and Medium, as Budgetwise's figures; the extra
-     * number ({@code lit}) framed in clay. Its figures roll up from 0 on reels as the page comes in ({@link Roll}), not
-     * when the page is drawn again in place. While {@link #ballsTraced} builds them, each frame traces itself in,
+     * A number's tile: square, #22201D, no frame, the figure in ecru and Medium, as Budgetwise's figures; the extra
+     * number's ({@code lit}) in burnt sienna. Its figures roll up from 0 on reels as the page comes in ({@link Roll}), not
+     * when the page is drawn again in place. While {@link #ballsTraced} builds them, each tile fades up,
      * {@link #STAGGER} after the one before, as the reels start.
      */
     TextView ball(String s, boolean lit, float sizeDp) {
@@ -894,11 +894,11 @@ final class Ui {
         t.setText(s);
         t.setTextSize(sizeDp * FIGURES);
         t.setTypeface(Theme.uiSemi(a));
-        t.setTextColor(0xFFFFFFFF); // white, as the big figures
+        t.setTextColor(Theme.TEXT); // ecru, as the big figures
         t.setGravity(Gravity.CENTER);
         t.setIncludeFontPadding(false);
-        int frame = lit ? Theme.CLAY : Theme.RING;
-        t.setBackground(tracing ? new Theme.Frame(a, frame, 0, STAGGER * cellIndex, 560) : Theme.box(a, 0, frame, 0));
+        int fill = lit ? Theme.FILL : Theme.RAISED;
+        t.setBackground(tracing ? new Theme.Frame(fill, STAGGER * cellIndex, 560) : Theme.box(a, fill, 0, 0));
         if (!inPlace) new Roll(t, cellIndex, cellCount);
         cellIndex++;
         return t;

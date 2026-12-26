@@ -19,7 +19,7 @@ final class Charts {
     private Charts() {}
 
     /** A cell's fill: the switch's first grey. */
-    private static final int TRACK = 0xFF141414;
+    private static final int TRACK = Theme.RAISED;
 
     private abstract static class Base extends View {
         /** A dp and an sp, in pixels. */
@@ -76,9 +76,6 @@ final class Charts {
             float w = getWidth(), head = 18 * d, labelW = 22 * d;
             float cw = (w - labelW) / cols, ch = (getHeight() - head) / 10f;
             Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-            Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
-            edge.setStyle(Paint.Style.STROKE);
-            edge.setStrokeWidth(Math.max(1f, Math.round(d)));
             int key = Theme.key();
             // the positions' heads: 10, Medium, spaced capitals; the digits down the side 12; the counts in the cells 13
             txt.setTypeface(Theme.uiSemi(getContext()));
@@ -106,13 +103,12 @@ final class Charts {
                         float a = (float) Math.min(0.55, 0.06 + z * 0.18);
                         fill.setColor(Scene.alpha(key, a));
                         c.drawRect(r, fill);
-                        if (z >= 2) { // far above: framed in clay too
-                            float in = edge.getStrokeWidth() / 2;
-                            edge.setColor(key);
-                            c.drawRect(r.left + in, r.top + in, r.right - in, r.bottom - in, edge);
+                        if (z >= 2) { // far above: filled in burnt sienna
+                            fill.setColor(Theme.FILL);
+                            c.drawRect(r, fill);
                         }
                     }
-                    txt.setColor(z >= 2 ? Theme.TEXT : z <= -1 ? Theme.DIM : Theme.TEXT_SOFT);
+                    txt.setColor(z >= 1 ? Theme.TEXT : z <= -1 ? Theme.DIM : Theme.TEXT_SOFT);
                     c.drawText(String.format(Locale.US, "%d", Math.round(cell.observed)), r.centerX(), mid(r.centerY()), txt);
                 }
             }

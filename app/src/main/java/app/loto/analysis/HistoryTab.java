@@ -101,8 +101,8 @@ final class HistoryTab {
         }
         if (!o.days.isEmpty()) {
             Game g0 = s.games.get(0);
-            String key = g0.digits() ? T.t("The tile framed in clay is the quinta (fifth digit), where it was published.")
-                    : g0.extraMax > 0 ? T.t("The tile framed in clay is the superbalota.") : null;
+            String key = g0.digits() ? T.t("The brown tile is the quinta (fifth digit), where it was published.")
+                    : g0.extraMax > 0 ? T.t("The brown tile is the superbalota.") : null;
             String audit = T.t("Audit: how ordinary each draw is, from 100 (completely typical) down; unusual draws are "
                     + "expected now and then (about 3 in 100 fair draws score below 10).");
             ui.hint(body, key == null ? audit : key + " " + audit);

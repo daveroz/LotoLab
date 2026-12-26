@@ -146,7 +146,7 @@ public class MainActivity extends Activity {
         bottomFade.setVisibility(View.GONE); // the tab bar is solid black: nothing to fade under
         room.addView(bottomFade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(110), Gravity.BOTTOM));
 
-        // ---- the tab bar: black across the bottom under a #333 line, each tab an icon over its name ----
+        // ---- the tab bar: black across the bottom under a #3A3731 line, each tab an icon over its name ----
         dock = new GlassBar(this, behind, 0, true);
         dock.setOrientation(LinearLayout.HORIZONTAL);
         dock.setGravity(Gravity.CENTER_VERTICAL);
@@ -294,7 +294,7 @@ public class MainActivity extends Activity {
             boolean on = i == tab;
             tabIcon[i].setImageDrawable(new Glyph(TAB_GLYPHS[i], on ? Theme.ON : Theme.OFF, on, on ? 2f : 1.5f));
             tabWord[i].setTextColor(on ? Theme.ON : Theme.OFF);
-            tabWord[i].setTypeface(on ? Theme.uiBold(this) : Theme.uiSemi(this));
+            tabWord[i].setTypeface(Theme.uiSemi(this)); // the open tab changes colour, not weight
         }
         dock.refresh();
     }
@@ -418,7 +418,7 @@ public class MainActivity extends Activity {
             String[] names = new String[games.size()];
             for (int i = 0; i < names.length; i++) names[i] = games.get(i).shortName();
             ui.segmented(drawBox, names, gameIdx, idx -> {
-                gameIdx = idx; // the frame slides over by itself: the control isn't built again
+                gameIdx = idx; // the choice fades over by itself: the control isn't built again
                 render(true, false); // the page stays till the new one is ready; its figures count from nothing
             }, 6);
         }
@@ -478,7 +478,7 @@ public class MainActivity extends Activity {
                 data = e instanceof RuntimeException ? e : new RuntimeException(e);
             }
             final Object result = data;
-            // built once a switch's glint has played: building the cards stalls the main thread, and the glint with it
+            // built once a switch's change has faded over: building the cards stalls the main thread, and the fade with it
             runOnUiThread(() -> Theme.whenStill(body, () -> {
                 if (gen != generation || isFinishing()) return;
                 final int y = scroll.getScrollY();

@@ -267,7 +267,7 @@ final class SummaryTab {
         java.util.function.DoubleFunction<String> cop = v -> Prizes.cop(Math.rint(v));
         TextView[] won = new TextView[bets.length];
         // another amount: the prizes count on to it at once, from the touch; nothing else on the page depends on it,
-        // so nothing is built again (a page built again waits for the switch's glint, and its figures with it)
+        // so nothing is built again (a page built again waits for the switch, and its figures with it)
         ui.chips(c, labels, chosen, i -> {
             a.checkWager = amounts[i];
             for (int k = 0; k < bets.length; k++) {

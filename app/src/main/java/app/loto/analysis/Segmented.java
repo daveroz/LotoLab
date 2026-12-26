@@ -3,10 +3,7 @@ package app.loto.analysis;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.RectF;
-import android.graphics.Shader;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.ViewConfiguration;
@@ -15,26 +12,20 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Nova's switch, after a car's mode selector: two or three cells side by side stepping from black to grey, a 1 px #333
- * line round them, and the lit frame (#B2B2B2, 1 px, over a 6% white fill) sliding to the choice in 460 ms with a
- * glint running through it. The chosen word is clay and Bold, the others #8F8F8F. Tap a word or swipe across; a change
- * ticks ({@link Theme#feel}). Square. (Until 3.0 a recessed track with a raised pill.)
+ * Nova's switch, after a car's mode selector: cells side by side on the ground (#1B1A17), no line round them, the
+ * chosen one lighter (#4A463E) with its word in ecru at the same weight, the others #9C958A. A change fades over: the
+ * word's colour in 480 ms, the cell's ground in 360 ms; nothing slides, no glint, no glow. 44 dp tall in 12 type.
+ * Tap a word or swipe across; a change ticks ({@link Theme#feel}). Square. (Until 3.6, cells stepping
+ * from black to grey inside a 1 px #3A3731 line, with a lit frame sliding to the choice and a glint through it.)
  */
 final class Segmented extends LinearLayout {
     interface Listener { void picked(int index); }
 
-    /** Chosen and not chosen, as the tab bar uses them: ink and label. (The switch's own chosen word is clay.) */
-    static final int ON = 0xFFF2F2F2, OFF = 0xFF8F8F8F;
-    private static final int CLAY = 0xFFC18B68, LINE = 0xFF333333, FRAME = 0xFFB2B2B2, LIT = 0x0FFFFFFF;
-    /** The cells' greys, black to grey: two cells, three cells. */
-    private static final int[] TWO = {0xFF141414, 0xFF1F1F1F}, THREE = {0xFF121212, 0xFF1A1A1A, 0xFF232323};
-    /** The frame's slide and the glint, as on the web (ms). */
-    private static final long SLIDE = 460, GLINT = 760;
-    /**
-     * The slide's quick part (ms): on Nova's ease the frame has gone nine tenths of the way by then and the glint three
-     * quarters, so a page built then stalls only their soft landing, and the page's figures needn't wait for it.
-     */
-    private static final long QUICK = 180;
+    /** Chosen and not chosen, as the tab bar uses them: clay and label. (The switch's own chosen word is ecru.) */
+    static final int ON = 0xFFC18B68, OFF = 0xFF9C958A;
+    private static final int WORD = 0xFFE9E0D0, GROUND = 0xFF1B1A17, CHOSEN = 0xFF4A463E;
+    /** How long the word's colour and the cell's ground take to change, as on the web (ms). */
+    private static final long COLOUR = 480, FILL = 360;
     /** The words' size (sp): 12, or smaller where the longest wouldn't fit its cell ({@link #fit}). */
     private static final float WORDS = 12;
     /** The width the words were last fitted to. */
@@ -45,14 +36,13 @@ final class Segmented extends LinearLayout {
     private final Glyph[] icons;
     private final Listener listener;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final RectF box = new RectF(), pill = new RectF();
+    /** What the cells sit on: the ground, a step lighter inside a card, where the ground would hardly show. */
+    private int ground = GROUND;
     private final int slop;
     private int selected;
-    /** Where the frame is, in options (0 = over the first; fractions while it slides). */
-    private float at;
-    /** How far the glint has run through the frame (0 to 1), or -1 when it isn't running. */
-    private float glint = -1;
-    private ValueAnimator slide, shine;
+    /** How chosen each cell looks (0 to 1): its ground ({@link #fill}) and its word ({@link #ink}). */
+    private final float[] fill, ink;
+    private ValueAnimator change;
     private float downX;
     private boolean swiping;
 
@@ -74,25 +64,25 @@ final class Segmented extends LinearLayout {
         super(c);
         this.listener = listener;
         this.selected = selected;
-        this.at = selected;
         px = c.getResources().getDisplayMetrics().density;
         slop = ViewConfiguration.get(c).getScaledTouchSlop();
         setOrientation(HORIZONTAL);
         setWillNotDraw(false);
-        int line = Math.max(1, Math.round(px));
-        setPadding(line, line, line, line);
         labels = new TextView[words.length];
         icons = new Glyph[words.length];
+        fill = new float[words.length];
+        ink = new float[words.length];
         for (int i = 0; i < words.length; i++) {
             final int index = i;
+            fill[i] = ink[i] = i == selected ? 1 : 0;
             LinearLayout option = new LinearLayout(c);
             option.setOrientation(HORIZONTAL);
             option.setGravity(Gravity.CENTER);
-            option.setMinimumHeight(Math.round(42 * px));
+            option.setMinimumHeight(Math.round(44 * px));
             option.setPadding(Math.round(6 * px), 0, Math.round(6 * px), 0);
             if (glyphs != null) {
                 ImageView icon = new ImageView(c);
-                icons[i] = new Glyph(glyphs[i], i == selected ? CLAY : OFF, false, 1.5f);
+                icons[i] = new Glyph(glyphs[i], i == selected ? WORD : OFF, false, 1.5f);
                 icon.setImageDrawable(icons[i]);
                 LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Math.round(16 * px), Math.round(16 * px));
                 ip.rightMargin = Math.round(7 * px);
@@ -107,9 +97,9 @@ final class Segmented extends LinearLayout {
             TextView t = new Theme.FringeText(c);
             t.setText(words[i].toUpperCase(java.util.Locale.getDefault())); // spaced capitals
             t.setTextSize(WORDS); // 12, as Nova's switch
-            t.setTypeface(i == selected ? Theme.uiBold(c) : Theme.uiSemi(c));
+            t.setTypeface(Theme.uiSemi(c)); // the chosen word changes colour, not weight
             t.setLetterSpacing(0.1f);
-            t.setTextColor(i == selected ? CLAY : OFF);
+            t.setTextColor(i == selected ? WORD : OFF);
             t.setSingleLine(true);
             t.setEllipsize(android.text.TextUtils.TruncateAt.END);
             labels[i] = t;
@@ -119,40 +109,6 @@ final class Segmented extends LinearLayout {
             addView(option, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         }
     }
-
-    /**
-     * Picks option {@code index}, the frame sliding over to it with a glint (or jumping, without {@code animate}).
-     * Tapping the chosen one again runs the glint alone, as on the web, with no tick and nothing picked.
-     */
-    void select(int index, boolean animate) {
-        if (index == selected && animate) {
-            if (isAttachedToWindow()) shine();
-            return;
-        }
-        int from = selected;
-        selected = index;
-        if (slide != null) slide.cancel();
-        if (animate && isAttachedToWindow()) {
-            Theme.feel(this, Theme.SWITCH);
-            slide = ValueAnimator.ofFloat(at, index);
-            slide.setDuration(SLIDE);
-            slide.setInterpolator(Theme.ease());
-            slide.addUpdateListener(a -> {
-                at = (float) a.getAnimatedValue();
-                paintLabels();
-                invalidate();
-            });
-            slide.start();
-            shine();
-        } else {
-            at = index;
-            paintLabels();
-            invalidate();
-        }
-        if (from != index && listener != null && animate) listener.picked(index);
-    }
-
-    int selected() { return selected; }
 
     /**
      * Amounts rather than words ($200, $1.000): figures, so tabular and not letter-spaced (Nova's rule), with less room
@@ -181,8 +137,7 @@ final class Segmented extends LinearLayout {
     }
 
     /**
-     * The words all at one size: {@link #WORDS}, or smaller so that the longest fits its cell whole, in Bold as when it's
-     * chosen. Never cut short with an ellipsis.
+     * The words all at one size: {@link #WORDS}, or smaller so that the longest fits its cell whole. Never cut short with an ellipsis.
      */
     private void fit(int w) {
         android.util.DisplayMetrics m = getResources().getDisplayMetrics();
@@ -193,7 +148,7 @@ final class Segmented extends LinearLayout {
             LinearLayout option = (LinearLayout) t.getParent();
             float room = cell - option.getPaddingLeft() - option.getPaddingRight() - (option.getChildCount() > 1 ? 23 * px : 0) - px;
             p.set(t.getPaint());
-            p.setTypeface(Theme.uiBold(getContext()));
+            p.setTypeface(Theme.uiSemi(getContext()));
             p.setTextSize(base);
             float need = p.measureText(t.getText().toString());
             if (need > room) size = Math.min(size, base * room / need);
@@ -202,38 +157,53 @@ final class Segmented extends LinearLayout {
     }
 
     /**
-     * The glint: a band of light running left to right through the lit frame as it fades, on Nova's ease, so it
-     * crosses quickly and bright and fades out as the frame lands (the trip planner's, to the frame). Work that would
-     * stall the main thread waits for its quick part ({@link #QUICK}, {@link Theme#whenStill}).
+     * Picks option {@code index}, the old cell darkening and its word fading back as the new one lightens and its word
+     * turns ecru (or at once, without {@code animate}). Tapping the chosen one again does nothing.
      */
-    private void shine() {
-        if (shine != null) shine.cancel();
-        Theme.stillAt = Math.max(Theme.stillAt, android.os.SystemClock.uptimeMillis() + QUICK);
-        shine = ValueAnimator.ofFloat(0f, 1f);
-        shine.setDuration(GLINT);
-        shine.setInterpolator(Theme.ease());
-        shine.addUpdateListener(a -> {
-            glint = (float) a.getAnimatedValue();
-            invalidate();
-        });
-        shine.addListener(new android.animation.AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(android.animation.Animator a) {
-                glint = -1;
+    void select(int index, boolean animate) {
+        if (index == selected) return;
+        selected = index;
+        if (change != null) change.cancel();
+        if (animate && isAttachedToWindow()) {
+            Theme.feel(this, Theme.SWITCH);
+            Theme.stillAt = Math.max(Theme.stillAt, android.os.SystemClock.uptimeMillis() + FILL);
+            final float[] fillFrom = fill.clone(), inkFrom = ink.clone();
+            change = ValueAnimator.ofFloat(0f, 1f);
+            change.setDuration(COLOUR);
+            change.setInterpolator(new android.view.animation.LinearInterpolator()); // each part eases itself below
+            change.addUpdateListener(a -> {
+                float ms = a.getCurrentPlayTime();
+                // the CSS "ease" curve, over each part's own time
+                float f = ease(Math.min(1f, ms / FILL)), k = ease(Math.min(1f, ms / (float) COLOUR));
+                for (int i = 0; i < fill.length; i++) {
+                    float to = i == selected ? 1 : 0;
+                    fill[i] = fillFrom[i] + (to - fillFrom[i]) * f;
+                    ink[i] = inkFrom[i] + (to - inkFrom[i]) * k;
+                }
+                paintLabels();
                 invalidate();
-            }
-        });
-        shine.start();
+            });
+            change.start();
+        } else {
+            for (int i = 0; i < fill.length; i++) fill[i] = ink[i] = i == index ? 1 : 0;
+            paintLabels();
+            invalidate();
+        }
+        if (listener != null && animate) listener.picked(index);
     }
 
-    /** The words and icons: clay and Bold under the frame, #8F8F8F elsewhere, blending as it passes. */
+    int selected() { return selected; }
+
+    /** CSS's "ease" (cubic-bezier(0.25, 0.1, 0.25, 1)), as the web's switch fades. */
+    private static final android.view.animation.PathInterpolator EASE =
+            new android.view.animation.PathInterpolator(0.25f, 0.1f, 0.25f, 1f);
+    private static float ease(float t) { return EASE.getInterpolation(t); }
+
+    /** The words and icons: ecru when chosen, #9C958A otherwise, blending as they change. */
     private void paintLabels() {
         for (int i = 0; i < labels.length; i++) {
-            float near = Math.max(0f, 1f - Math.abs(at - i));
-            int c = Scene.mix(OFF, CLAY, near);
+            int c = Scene.mix(OFF, WORD, ink[i]);
             labels[i].setTextColor(c);
-            android.graphics.Typeface tf = near > 0.5f ? Theme.uiBold(getContext()) : Theme.uiSemi(getContext());
-            if (labels[i].getTypeface() != tf) labels[i].setTypeface(tf);
             if (icons[i] != null) icons[i].setColour(c);
         }
     }
@@ -269,51 +239,24 @@ final class Segmented extends LinearLayout {
     }
 
     @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        ground = GROUND;
+        for (android.view.ViewParent p = getParent(); p instanceof android.view.View; p = p.getParent()) {
+            if (((android.view.View) p).getBackground() instanceof Theme.Card) ground = Theme.RAISED;
+        }
+    }
+
+    /** Each cell on the ground, lighter as it is chosen. */
+    @Override
     protected void onDraw(Canvas canvas) {
         int w = getWidth(), h = getHeight(), n = labels.length;
         if (w <= 0 || h <= 0 || n == 0) return;
-        float line = Math.max(1f, Math.round(px)), in = line / 2;
-        float cell = (w - 2 * line) / n;
-        // the cells, black to grey
-        paint.setShader(null);
         paint.setStyle(Paint.Style.FILL);
         for (int i = 0; i < n; i++) {
-            paint.setColor(n == 2 ? TWO[i] : n == 3 ? THREE[i] : Scene.mix(THREE[0], THREE[2], n == 1 ? 0 : i / (n - 1f)));
-            canvas.drawRect(line + i * cell, line, line + (i + 1) * cell, h - line, paint);
+            android.view.View option = getChildAt(i);
+            paint.setColor(Scene.mix(ground, CHOSEN, fill[i]));
+            canvas.drawRect(option.getLeft(), 0, option.getRight(), h, paint);
         }
-        // the line round them
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(line);
-        paint.setColor(LINE);
-        box.set(in, in, w - in, h - in);
-        canvas.drawRect(box, paint);
-        // the lit frame over the choice, over the line
-        pill.set(at * cell, 0, at * cell + cell + 2 * line, h);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(LIT);
-        canvas.drawRect(pill, paint);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(FRAME);
-        canvas.drawRect(pill.left + in, pill.top + in, pill.right - in, pill.bottom - in, paint);
-        paint.setStyle(Paint.Style.FILL);
-    }
-
-    /** The glint goes over the words, as on the web, inside the frame's line. */
-    @Override
-    protected void dispatchDraw(Canvas canvas) {
-        super.dispatchDraw(canvas);
-        if (glint < 0 || pill.isEmpty()) return;
-        // a band 45% of the frame wide, from just left of it to just past its right side, white at 32% fading to 0
-        float line = Math.max(1f, Math.round(px));
-        float inner = pill.width() - 2 * line, gw = inner * 0.45f;
-        float x = pill.left + line - gw + glint * inner * 1.44f;
-        canvas.save();
-        canvas.clipRect(pill.left + line, pill.top + line, pill.right - line, pill.bottom - line);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setShader(new LinearGradient(x, 0, x + gw, 0, new int[]{0x00FFFFFF,
-                Scene.alpha(0xFFFFFFFF, 0.32f * (1 - glint)), 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
-        canvas.drawRect(x, pill.top, x + gw, pill.bottom, paint);
-        paint.setShader(null);
-        canvas.restore();
     }
 }
