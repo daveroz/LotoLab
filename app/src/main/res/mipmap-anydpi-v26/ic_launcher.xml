@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- LotoLab's icon (3.0, Nova 2's app icon family; drawn by scripts/make_icon.py): on black, a lottery ball in one
-     light grey line with a 7 on it, a clay bar under it, and a small bright point on its rim. The monochrome layer is
-     for themed icons (Android 13 and up). -->
+<!-- The app's icon, in Nova's app icon family (drawn by scripts/make_icon.py): its mark in white over its light, and its
+     silhouette for themed icons. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />

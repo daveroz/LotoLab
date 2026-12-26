@@ -87,11 +87,11 @@ black to ink.
 
 ## The app icon
 Since 3.0, in Nova 2's app icon family (the `Nova_Visuals` repository's `tools/app_icon.py`, copied to
-`scripts/app_icon.py`): on black, a lab's flask drawn in one ecru line (#E9E0D0, 3.2 dp, square ends and mitred
-corners), its lip at the mouth, with a lottery ball in burnt sienna inside (#8B5333): the draws, studied. Before 3.1 it was a
+`scripts/app_icon.py`): a lab's flask drawn in one white line (3.2 dp, square ends and mitred corners), its lip at the
+mouth, with a lottery ball inside: the draws, studied. It stands on the family's light in purple. Before 3.1 it was a
 ball with a 7 on it. The same grid, line and
-sienna as the trip planner's, SAB Monitor's, Fuji Remote's, Worldly's and the TV launcher's icons; only the mark
-differs. `python3 scripts/make_icon.py` (numpy and Pillow) writes the adaptive icon's two layers
+light as the trip planner's, SAB Monitor's, Fuji Remote's, Worldly's and the TV launcher's icons; only the mark and
+the colour differ. `python3 scripts/make_icon.py` (numpy and Pillow) writes the adaptive icon's two layers
 (`mipmap-*dpi/ic_launcher_{background,foreground}.webp`), the silhouette for themed icons
 (`drawable/ic_launcher_monochrome.xml`) and the master picture (`assets/icon.webp`).
 
