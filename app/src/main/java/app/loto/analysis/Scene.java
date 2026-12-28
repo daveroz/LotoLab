@@ -82,7 +82,7 @@ final class Scene {
      * clay for its shadow, a pale clay at its brightest; structure in the greys (lines #BDB6A9, quiet labels #9C958A).
      * Until 3.0 it was Worldly's ice (#8FCBFF).
      */
-    static final int IDLE = 0xFFC18B68, IDLE_DEEP = 0xFF8E6248, IDLE_HOT = 0xFFE6C7B1;
+    static final int IDLE = 0xFFA296AD, IDLE_DEEP = 0xFF665B72, IDLE_HOT = 0xFFE6C7B1;
 
     /** Nova's own light: clay, on greys ({@link #IDLE}). */
     static Scene idle() {

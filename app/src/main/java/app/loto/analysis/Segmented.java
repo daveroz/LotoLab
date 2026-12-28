@@ -12,24 +12,21 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Nova's switch, after a car's mode selector: cells side by side on the ground (#1B1A17), no line round them, the
- * chosen one lighter (#4A463E) with its word in ecru at the same weight, the others #9C958A. A change fades over: the
- * word's colour in 480 ms, the cell's ground in 360 ms; nothing slides, no glint, no glow. 44 dp tall in 12 type.
- * Tap a word or swipe across; a change ticks ({@link Theme#feel}). Square. (Until 3.6, cells stepping
- * from black to grey inside a 1 px #3A3731 line, with a lit frame sliding to the choice and a glint through it.)
+ * Nova's switch: a track on the ground, and inside it, 4 dp in on every side, the chosen piece, lighter, its word in ecru
+ * at the same weight. A page's leading switch ({@link #named}) says what it is of, small, first in its track, and has its
+ * piece in the accent. A change fades over: the word's colour in 480 ms, the piece in 360 ms. 44 dp tall in 14 type. Tap a
+ * word or swipe across; a change ticks ({@link Theme#feel}).
  */
 final class Segmented extends LinearLayout {
     interface Listener { void picked(int index); }
 
-    /** Chosen and not chosen, as the tab bar uses them: clay and label. (The switch's own chosen word is ecru.) */
-    static final int ON = 0xFFC18B68, OFF = 0xFF9C958A;
-    private static final int WORD = 0xFFE9E0D0, GROUND = 0xFF1B1A17, CHOSEN = 0xFF4A463E;
+    /** Chosen and not chosen, as the tab bar uses them: the accent and label. (The switch's own chosen word is ecru.) */
+    static final int ON = 0xFFA296AD, OFF = 0xFF9C958A;
+    private static final int WORD = 0xFFE9E0D0, GROUND = Theme.GROUND;
+    static final int CHOSEN = Theme.PICKED;
     /** How long the word's colour and the cell's ground take to change, as on the web (ms). */
-    private static final long COLOUR = 480, FILL = 360;
-    /** The words' size (sp): 12, or smaller where the longest wouldn't fit its cell ({@link #fit}). */
-    private static final float WORDS = 12;
-    /** The width the words were last fitted to. */
-    private int fittedFor = -1;
+    private static final long COLOUR = 480;
+    static final long FILL = 360;
 
     private final float px;
     private final TextView[] labels;
@@ -79,7 +76,7 @@ final class Segmented extends LinearLayout {
             option.setOrientation(HORIZONTAL);
             option.setGravity(Gravity.CENTER);
             option.setMinimumHeight(Math.round(44 * px));
-            option.setPadding(Math.round(6 * px), 0, Math.round(6 * px), 0);
+            option.setPadding(Math.round(8 * px), 0, Math.round(8 * px), 0);
             if (glyphs != null) {
                 ImageView icon = new ImageView(c);
                 icons[i] = new Glyph(glyphs[i], i == selected ? WORD : OFF, false, 1.5f);
@@ -95,10 +92,9 @@ final class Segmented extends LinearLayout {
                 option.addView(pic, ip);
             }
             TextView t = new Theme.FringeText(c);
-            t.setText(words[i].toUpperCase(java.util.Locale.getDefault())); // spaced capitals
-            t.setTextSize(WORDS); // 12, as Nova's switch
+            t.setText(words[i]);
+            t.setTextSize(14f / Theme.FONT_SCALE); // 14, as Nova's switch
             t.setTypeface(Theme.uiSemi(c)); // the chosen word changes colour, not weight
-            t.setLetterSpacing(0.1f);
             t.setTextColor(i == selected ? WORD : OFF);
             t.setSingleLine(true);
             t.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -111,49 +107,20 @@ final class Segmented extends LinearLayout {
     }
 
     /**
-     * Amounts rather than words ($200, $1.000): figures, so tabular and not letter-spaced (Nova's rule), with less room
-     * kept at the cells' sides.
+     * Words that don't fit their cells close up (12, 2 dp each side), as {@code .seg.tight} does on
+     * the web. Call once laid out.
      */
-    Segmented figures() {
-        int side = Math.round(3 * px);
+    void fit() {
+        boolean tight = false;
         for (TextView t : labels) {
-            t.setLetterSpacing(0);
-            t.setFontFeatureSettings("tnum");
-            ((android.view.View) t.getParent()).setPadding(side, 0, side, 0);
+            android.text.Layout l = t.getLayout();
+            if (l != null && l.getEllipsisCount(0) > 0) tight = true;
         }
-        fittedFor = -1;
-        requestLayout();
-        return this;
-    }
-
-    @Override
-    protected void onMeasure(int widthSpec, int heightSpec) {
-        int w = MeasureSpec.getSize(widthSpec);
-        if (MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED && w > 0 && w != fittedFor) {
-            fittedFor = w;
-            fit(w);
+        if (!tight) return;
+        for (int i = 0; i < labels.length; i++) {
+            labels[i].setTextSize(12f / Theme.FONT_SCALE);
+            ((android.view.View) labels[i].getParent()).setPadding(Math.round(2 * px), 0, Math.round(2 * px), 0);
         }
-        super.onMeasure(widthSpec, heightSpec);
-    }
-
-    /**
-     * The words all at one size: {@link #WORDS}, or smaller so that the longest fits its cell whole. Never cut short with an ellipsis.
-     */
-    private void fit(int w) {
-        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
-        float cell = (w - getPaddingLeft() - getPaddingRight()) / (float) labels.length;
-        float base = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, WORDS, m), size = base;
-        android.text.TextPaint p = new android.text.TextPaint();
-        for (TextView t : labels) {
-            LinearLayout option = (LinearLayout) t.getParent();
-            float room = cell - option.getPaddingLeft() - option.getPaddingRight() - (option.getChildCount() > 1 ? 23 * px : 0) - px;
-            p.set(t.getPaint());
-            p.setTypeface(Theme.uiSemi(getContext()));
-            p.setTextSize(base);
-            float need = p.measureText(t.getText().toString());
-            if (need > room) size = Math.min(size, base * room / need);
-        }
-        for (TextView t : labels) if (Math.abs(t.getTextSize() - size) > 0.1f) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
     }
 
     /**
@@ -172,7 +139,7 @@ final class Segmented extends LinearLayout {
             change.setDuration(COLOUR);
             change.setInterpolator(new android.view.animation.LinearInterpolator()); // each part eases itself below
             change.addUpdateListener(a -> {
-                float ms = a.getCurrentPlayTime();
+                float ms = a.getAnimatedFraction() * COLOUR; // not the play time, which stays 0 with the phone's animations off
                 // the CSS "ease" curve, over each part's own time
                 float f = ease(Math.min(1f, ms / FILL)), k = ease(Math.min(1f, ms / (float) COLOUR));
                 for (int i = 0; i < fill.length; i++) {
@@ -193,6 +160,41 @@ final class Segmented extends LinearLayout {
     }
 
     int selected() { return selected; }
+
+    /** What the switch is of, small, first in its track; and a page's leading switch, its piece in the accent. */
+    Segmented named(String name) {
+        TextView t = new Theme.FringeText(getContext());
+        t.setText(name);
+        t.setAllCaps(true);
+        t.setTextSize(12f / Theme.FONT_SCALE);
+        t.setTypeface(Theme.uiSemi(getContext()));
+        t.setLetterSpacing(0.08f);
+        t.setTextColor(OFF);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setPadding(Math.round(12 * px), 0, Math.round(10 * px), 0);
+        addView(t, 0, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
+        first = 1;
+        lead = true;
+        return this;
+    }
+
+    /** A page's leading switch, on the picture's foot: its piece in the accent. */
+    Segmented leading() {
+        lead = true;
+        return this;
+    }
+
+    /** Amounts rather than words ($200, $1.000): figures, so tabular, with less room kept at the cells' sides. */
+    Segmented figures() {
+        for (TextView t : labels) {
+            t.setFontFeatureSettings("tnum");
+            ((android.view.View) t.getParent()).setPadding(Math.round(3 * px), 0, Math.round(3 * px), 0);
+        }
+        return this;
+    }
+
+    private int first;
+    private boolean lead;
 
     /** CSS's "ease" (cubic-bezier(0.25, 0.1, 0.25, 1)), as the web's switch fades. */
     private static final android.view.animation.PathInterpolator EASE =
@@ -232,7 +234,9 @@ final class Segmented extends LinearLayout {
         if (!swiping) return super.onTouchEvent(e);
         int n = labels.length;
         float cell = (getWidth() - getPaddingLeft() - getPaddingRight()) / (float) n;
-        int i = Math.max(0, Math.min(n - 1, (int) ((e.getX() - getPaddingLeft()) / cell)));
+        float x0 = getChildAt(first).getLeft();
+        cell = (getWidth() - x0) / n;
+        int i = Math.max(0, Math.min(n - 1, (int) ((e.getX() - x0) / cell)));
         if (i != selected) select(i, true);
         if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) swiping = false;
         return true;
@@ -253,10 +257,14 @@ final class Segmented extends LinearLayout {
         int w = getWidth(), h = getHeight(), n = labels.length;
         if (w <= 0 || h <= 0 || n == 0) return;
         paint.setStyle(Paint.Style.FILL);
+        float r = (ground == GROUND ? Theme.R : Theme.INSIDE) * px, in = 4 * px, piece = Math.max(r - in, 4 * px);
+        paint.setColor(ground);
+        canvas.drawRoundRect(0, 0, w, h, r, r, paint);
         for (int i = 0; i < n; i++) {
-            android.view.View option = getChildAt(i);
-            paint.setColor(Scene.mix(ground, CHOSEN, fill[i]));
-            canvas.drawRect(option.getLeft(), 0, option.getRight(), h, paint);
+            if (fill[i] <= 0) continue;
+            android.view.View option = getChildAt(i + first);
+            paint.setColor(Scene.mix(ground, lead ? Theme.FILL : CHOSEN, fill[i]));
+            canvas.drawRoundRect(option.getLeft() + (i == 0 && first == 0 ? in : 0), in, option.getRight() - (i == n - 1 ? in : 0), h - in, piece, piece, paint);
         }
     }
 }

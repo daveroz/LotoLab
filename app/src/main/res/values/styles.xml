@@ -2,9 +2,9 @@
 <resources>
     <!-- Nova (the driver display): a black page, clay for the cursor and selection handles -->
     <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:colorAccent">#C18B68</item>
-        <item name="android:colorControlActivated">#C18B68</item>
-        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorAccent">#A296AD</item>
+        <item name="android:colorControlActivated">#A296AD</item>
+        <item name="android:windowBackground">#040503</item>
         <item name="android:statusBarColor">#00000000</item>
         <item name="android:navigationBarColor">#00000000</item>
         <item name="android:textColorHint">#7F796F</item>

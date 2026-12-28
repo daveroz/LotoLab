@@ -73,42 +73,18 @@ final class Es {
                 "(festivos: horario del domingo)");
         p("(no draw on public holidays)",
                 "(no juega los festivos)");
-        p("HISTORY",
-                "HISTORIAL");
-        p("%s plays %s",
-                "%s juega %s");
         p("No results stored for this selection.",
                 "No hay resultados guardados para esta selección.");
-        p("%s · %d",
-                "%s · %d");
         p("Show %d more days",
                 "Mostrar %d días más");
-        p("The brown tile is the quinta (fifth digit), where it was published.",
-                "La casilla marrón es la quinta (quinta cifra), donde se publicó.");
-        p("The brown tile is the superbalota.",
-                "La casilla marrón es la superbalota.");
         p("Off",
                 "No");
         p("On",
                 "Sí");
         p("Audit: how ordinary each draw is, from 100 (completely typical) down; unusual draws are expected now and then (about 3 in 100 fair draws score below 10).",
                 "Auditoría: qué tan común es cada sorteo, de 100 (completamente típico) hacia abajo; es normal que de vez en cuando salga uno inusual (cerca de 3 de cada 100 sorteos justos quedan por debajo de 10).");
-        p("HISTORY STORED",
-                "HISTORIAL GUARDADO");
         p("%s draws",
                 "%s sorteos");
-        p("None yet.",
-                "Todavía ninguno.");
-        p("missing the result of %s",
-                "falta el resultado del %s");
-        p("Not refreshed yet on this phone.",
-                "Aún no se ha actualizado en este teléfono.");
-        p("Last refresh: %s.",
-                "Última actualización: %s.");
-        p("Bundled with the app, completed from the repository's copy (updated twice a day) and from the sites below each time the app refreshes. Results are only ever added, never removed.",
-                "Viene con la app, se completa con la copia del repositorio (actualizada dos veces al día) y con los sitios de abajo cada vez que la app se actualiza. Los resultados solo se agregan, nunca se borran.");
-        p("LAST REFRESH",
-                "ÚLTIMA ACTUALIZACIÓN");
         p("Lottery: %s. Swipe left or right to change.",
                 "Lotería: %s. Desliza a la izquierda o a la derecha para cambiar.");
         p("Summary",
@@ -117,26 +93,14 @@ final class Es {
                 "Historial");
         p("Stats",
                 "Estadísticas");
-        p("Chance · 3 draws a day",
-                "Chance · 3 sorteos al día");
-        p("5 of 43 + superbalota",
-                "5 de 43 + superbalota");
-        p("5 of 39 · 4 draws a week",
-                "5 de 39 · 4 sorteos por semana");
         p("Loading the draw history…",
                 "Cargando el historial de sorteos…");
         p("Working it out…",
                 "Calculando…");
-        p("SOMETHING WENT WRONG",
-                "ALGO SALIÓ MAL");
         p("This view couldn't be worked out: %s",
                 "No se pudo calcular esta vista: %s");
-        p("NO DRAWS",
-                "SIN SORTEOS");
         p("There are no stored results for %s yet; they'll appear as soon as they're fetched.",
                 "Aún no hay resultados guardados de %s; aparecerán en cuanto se descarguen.");
-        p("%s · %s draws",
-                "%s · %s sorteos");
         p("Results",
                 "Resultados");
         p("A notification when a result you follow is announced",
@@ -197,20 +161,6 @@ final class Es {
                 "Los números deben ser distintos y estar entre 1 y %d.");
         p("The superbalota must be between 1 and %d.",
                 "La superbalota debe estar entre 1 y %d.");
-        p("CHANCE OF THE TOP PRIZE · %s",
-                "PROBABILIDAD DEL PREMIO MAYOR · %s");
-        p("theoretical",
-                "teórico");
-        p("%s per bet · 4 cifras: the four digits in order",
-                "%s por apuesta · 4 cifras: las cuatro cifras en orden");
-        p("%s per ticket · %d numbers from 1–%d plus the superbalota (1–%d)",
-                "%s por apuesta · %d números del 1 al %d más la superbalota (1–%d)");
-        p("%s per ticket · %d numbers from 1–%d",
-                "%s por apuesta · %d números del 1 al %d");
-        p("MODEL RANKING",
-                "RANKING DE MODELOS");
-        p("predictive evidence",
-                "evidencia predictiva");
         p("Each model forecasts every draw from the earlier ones only. Score: how much more probability its forecasts gave the actual results than a fair guess, over the last %d draws (above 0 = better).",
                 "Cada modelo pronostica cada sorteo solo con los anteriores. Puntaje: cuánta más probabilidad dieron sus pronósticos a los resultados reales que una elección justa, en los últimos %d sorteos (más de 0 = mejor).");
         p("Model",
@@ -381,20 +331,14 @@ final class Es {
                 "Inusual");
         p("Very unusual",
                 "Muy inusual");
-        p("HOT & COLD DIGITS",
-                "CIFRAS CALIENTES Y FRÍAS");
-        p("HOT & COLD NUMBERS",
-                "NÚMEROS CALIENTES Y FRÍOS");
-        p("descriptive",
-                "descriptivo");
         p("How often each digit came up in each position. A fair draw gives every cell %s; lit cells came up more, dark ones less.",
                 "Cuántas veces salió cada cifra en cada posición. Un sorteo justo da %s en cada casilla; las iluminadas salieron más, las oscuras menos.");
         p("Times each number was drawn; a fair draw gives each %s.",
                 "Veces que salió cada número; un sorteo justo da %s a cada uno.");
         p("Most frequent",
-                "Los más frecuentes");
+                "Más frecuentes");
         p("Least frequent",
-                "Los menos frecuentes");
+                "Menos frecuentes");
         p("Overall chi-square p = %s: %s",
                 "Chi cuadrado global p = %s: %s");
         p("the spread is what fair draws produce.",
@@ -421,24 +365,10 @@ final class Es {
                 "en %d h %d min");
         p("in %d days",
                 "en %d días");
-        p("Evens %d · Odds %d · Sum %d",
-                "Pares %d · Impares %d · Suma %d");
-        p("Pata %d%d",
-                "Pata %d%d");
-        p("Quinta %d",
-                "Quinta %d");
-        p("LATEST RESULT",
-                "ÚLTIMO RESULTADO");
-        p("LATEST RESULTS",
-                "ÚLTIMOS RESULTADOS");
-        p("%s · %d/100",
-                "%s · %d/100");
         p("No results stored yet.",
                 "Todavía no hay resultados guardados.");
         p("Today's %s draw: result soon.",
                 "Sorteo de hoy a las %s: resultado pronto.");
-        p("Next draw: %s · %s (%s)",
-                "Próximo sorteo: %s · %s (%s)");
         p("No draw scheduled in the next week.",
                 "No hay sorteos programados en la próxima semana.");
         p("Result of %s missing; checking again soon.",
@@ -449,27 +379,63 @@ final class Es {
                 "Última actualización %s.");
         p("%d source(s) didn't answer (see History).",
                 "%d fuente(s) no respondieron (ver Historial).");
-        p("TODAY'S RECOMMENDATION",
-                "RECOMENDACIÓN DE HOY");
-        p("RECOMMENDATION · %s",
-                "RECOMENDACIÓN · %s");
-        p("For %s",
-                "Para el %s");
         p("Probability",
                 "Probabilidad");
         p("The model beats chance in the tests (see Stats).",
                 "El modelo supera al azar en las pruebas (ver Estadísticas).");
         p("Same as any other number: no model beats chance.",
                 "La misma de cualquier otro número: ningún modelo supera al azar.");
-        p("%s · %s",
-                "%s · %s");
-        p("WHAT YOU WIN",
-                "LO QUE GANAS");
         p("Net prize, after withholding where it applies.",
                 "Premio neto, ya descontada la retención cuando aplica.");
-        p("NOTIFICATIONS",
-                "NOTIFICACIONES");
         p("%s results",
                 "Resultados de %s");
+        p("Evens",
+                "Pares");
+        p("Odds",
+                "Impares");
+        p("Sum",
+                "Suma");
+        p("Latest result",
+                "Último resultado");
+        p("Next draw",
+                "Próximo sorteo");
+        p("Today's recommendation, by the %s model",
+                "Recomendación de hoy, del modelo %s");
+        p("What you win",
+                "Lo que ganas");
+        p("Notifications",
+                "Notificaciones");
+        p("Results stored",
+                "Resultados guardados");
+        p("since %s",
+                "desde el %s");
+        p("The coloured tile is the quinta (fifth digit), where it was published.",
+                "La casilla de color es la quinta (quinta cifra), donde se publicó.");
+        p("The coloured tile is the superbalota.",
+                "La casilla de color es la superbalota.");
+        p("Last refresh",
+                "Última actualización");
+        p("Chance of the top prize",
+                "Probabilidad del premio mayor");
+        p("4 cifras: the four digits in order",
+                "4 cifras: las cuatro cifras en orden");
+        p("%d numbers from 1–%d plus the superbalota (1–%d)",
+                "%d números del 1 al %d más la superbalota (1–%d)");
+        p("%d numbers from 1–%d",
+                "%d números del 1 al %d");
+        p("Hot & cold digits",
+                "Cifras calientes y frías");
+        p("Hot & cold numbers",
+                "Números calientes y fríos");
+        p("Model ranking",
+                "Ranking de modelos");
+        p("last %d draws",
+                "últimos %d sorteos");
+        p("No draws",
+                "Sin sorteos");
+        p("Something went wrong",
+                "Algo salió mal");
+        p("Bundled with the app, completed from the repository's copy (updated twice a day) and from the sites above each time the app refreshes. Results are only ever added, never removed.",
+                "Viene con la app, se completa con la copia del repositorio (actualizada dos veces al día) y con los sitios de arriba cada vez que la app se actualiza. Los resultados solo se agregan, nunca se borran.");
     }
 }

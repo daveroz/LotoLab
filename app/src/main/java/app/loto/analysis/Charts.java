@@ -11,18 +11,18 @@ import android.view.View;
 import java.util.Locale;
 
 /**
- * Charts in Nova's one accent: square cells in the switch's greys; values above expectation are washed in clay,
+ * Charts in Nova's one accent: cells in the raised ground; values above expectation are washed in it,
  * stronger the further they are from fair, and those below it stay dark, their figures dimmer. No second colour. Each
  * view has a fixed height and fills the card's width.
  */
 final class Charts {
     private Charts() {}
 
-    /** A cell's fill: the switch's first grey. */
+    /** A cell's fill: the raised ground. */
     private static final int TRACK = Theme.RAISED;
 
     private abstract static class Base extends View {
-        /** A dp and an sp, in pixels. */
+        /** A dp, and a dp of type, in pixels. */
         final float d, sp;
         final int heightPx;
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -33,11 +33,11 @@ final class Charts {
             super(c);
             d = getResources().getDisplayMetrics().density;
             heightPx = Math.round(heightDp * d);
-            sp = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 1, getResources().getDisplayMetrics());
-            txt.setTypeface(Theme.monoMedium(c));
+            sp = d * Theme.asDrawn(c);
+            txt.setTypeface(Theme.uiMedium(c));
             txt.setFontFeatureSettings("tnum");
             txt.setColor(Theme.MUTED);
-            txt.setTextSize(10 * sp);
+            txt.setTextSize(11 * sp);
             txt.setTextAlign(Paint.Align.CENTER);
         }
 
@@ -77,35 +77,35 @@ final class Charts {
             float cw = (w - labelW) / cols, ch = (getHeight() - head) / 10f;
             Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
             int key = Theme.key();
-            // the positions' heads: 10, Medium, spaced capitals; the digits down the side 12; the counts in the cells 13
+            // the positions' heads: 11, Medium, spaced capitals; the digits down the side 12; the counts in the cells 14
             txt.setTypeface(Theme.uiSemi(getContext()));
-            txt.setLetterSpacing(0.1f);
-            txt.setTextSize(10 * sp);
+            txt.setLetterSpacing(0.06f);
+            txt.setTextSize(11 * sp);
             for (int col = 0; col < cols; col++) {
                 txt.setColor(Theme.MUTED);
                 c.drawText(Analysis.pos(col).toUpperCase(T.L), labelW + cw * col + cw / 2, mid(head / 2 - d), txt);
             }
             txt.setLetterSpacing(0f);
-            txt.setTypeface(Theme.monoMedium(getContext()));
+            txt.setTypeface(Theme.uiMedium(getContext()));
             for (int v = 0; v < 10; v++) {
                 txt.setColor(Theme.MUTED);
                 txt.setTextSize(12 * sp);
                 c.drawText(String.valueOf(v), labelW / 2, mid(head + ch * v + ch / 2), txt);
-                txt.setTextSize(13 * sp);
+                txt.setTextSize(14 * sp);
                 for (int col = 0; col < cols; col++) {
                     Analysis.Cell cell = cells[col][v];
                     double z = cell.z;
                     RectF r = new RectF(labelW + cw * col + 2 * d, head + ch * v + 2 * d, labelW + cw * (col + 1) - 2 * d,
                             head + ch * (v + 1) - 2 * d);
                     fill.setColor(TRACK);
-                    c.drawRect(r, fill);
+                    c.drawRoundRect(r, Theme.CELL * d, Theme.CELL * d, fill);
                     if (z > 0) { // came up more: lit, stronger the further from fair
                         float a = (float) Math.min(0.55, 0.06 + z * 0.18);
                         fill.setColor(Scene.alpha(key, a));
-                        c.drawRect(r, fill);
-                        if (z >= 2) { // far above: filled in burnt sienna
+                        c.drawRoundRect(r, Theme.CELL * d, Theme.CELL * d, fill);
+                        if (z >= 2) { // far above: filled in the accent
                             fill.setColor(Theme.FILL);
-                            c.drawRect(r, fill);
+                            c.drawRoundRect(r, Theme.CELL * d, Theme.CELL * d, fill);
                         }
                     }
                     txt.setColor(z >= 1 ? Theme.TEXT : z <= -1 ? Theme.DIM : Theme.TEXT_SOFT);
