@@ -43,10 +43,10 @@ public class MainActivity extends Activity {
     History history;
     private ScrollView scroll;
     private LogoCarousel carousel;
-    private LinearLayout col, drawBox, body;
+    private StageView stage;
+    private LinearLayout col, lead, drawBox, body;
     private GlassBar dock;
     private View topShade, bottomFade;
-    private TextView headTitle, headSub;
     private final ImageView[] tabIcon = new ImageView[STATS + 1];
     private final TextView[] tabWord = new TextView[STATS + 1];
     /** Fetches the newest results every 15 minutes while the app is in front. */
@@ -105,61 +105,63 @@ public class MainActivity extends Activity {
         fromIntent(getIntent());
         edgeToEdge();
 
-        // The room: black, the page over it, both in a frame of their own so the tab bar can show them blurred
-        // (BackdropFrame, GlassBar)
+        // The room: the picture behind (StageView), the page over it
         FrameLayout room = new FrameLayout(this);
-        BackdropFrame behind = new BackdropFrame(this);
-        room.addView(behind, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        behind.addView(new StageView(this), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        stage = new StageView(this);
+        room.addView(stage, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(0);
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
-        behind.addView(scroll, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        room.addView(scroll, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         col = ui.vbox();
         scroll.addView(col, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // ---- the page's head: a kicker (the lottery) over the tab's name ----
-        header(col);
-
-        // ---- the lotteries: swipe through their emblems, in ink ----
+        // ---- on the picture: the lotteries (swipe through their emblems, in ink), the open tab's first card and, on the
+        // picture's foot, the lottery's draws ----
         carousel = new LogoCarousel(this, Game.LOTTERIES, java.util.Arrays.asList(Game.LOTTERIES).indexOf(lottery), i -> {
             lottery = Game.LOTTERIES[i];
             gameIdx = 0; // always the lottery's first draw (Mañana, Baloto...)
             limit = 40;
-            showTab(); // the kicker names the lottery
             buildSelectors();
             render();
         });
-        col.addView(carousel, ui.matchWrap(4));
+        col.addView(carousel, ui.matchWrap(0));
+        lead = ui.vbox();
+        col.addView(lead, ui.matchWrap(12));
 
         drawBox = ui.vbox();
-        col.addView(drawBox, ui.matchWrap(2));
+        col.addView(drawBox, ui.matchWrap(0));
         body = ui.vbox();
         col.addView(body, ui.matchWrap(0));
 
-        // under the status bar, black
+        col.addOnLayoutChangeListener((v, l, t, r, b2, ol, ot, or, ob) -> stage.invalidate()); // its foot follows the page
+
+        // once the page is scrolled, a shade under the status bar keeps the clock readable
         topShade = new View(this);
-        topShade.setBackgroundColor(Theme.BG); // the status bar is black
+        topShade.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Scene.alpha(Theme.BG, 0.94f), Scene.alpha(Theme.BG, 0.6f), Theme.BG & 0xFFFFFF}));
+        topShade.setAlpha(0f);
         room.addView(topShade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(24), Gravity.TOP));
         bottomFade = new View(this);
-        bottomFade.setVisibility(View.GONE); // the tab bar is solid black: nothing to fade under
-        room.addView(bottomFade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(110), Gravity.BOTTOM));
+        bottomFade.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
+                new int[]{Theme.BG, Theme.BG & 0xFFFFFF}));
+        room.addView(bottomFade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(40), Gravity.BOTTOM));
 
-        // ---- the tab bar: black across the bottom under a #3A3731 line, each tab an icon over its name ----
-        dock = new GlassBar(this, behind, 0, true);
+        // ---- the tab bar, with a light along its top that glides to the chosen tab ----
+        dock = new GlassBar(this, room, 0, true);
         dock.setOrientation(LinearLayout.HORIZONTAL);
         dock.setGravity(Gravity.CENTER_VERTICAL);
         for (int i = 0; i <= STATS; i++) {
             final int t = i;
             LinearLayout item = ui.vbox();
             item.setGravity(Gravity.CENTER_HORIZONTAL);
-            item.setPadding(0, ui.dp(2), 0, ui.dp(2));
             tabIcon[i] = new ImageView(this);
             item.addView(tabIcon[i], new LinearLayout.LayoutParams(ui.dp(22), ui.dp(22)));
-            TextView word = ui.text(tabName(i).toUpperCase(T.L), 10, Theme.uiSemi(this), Theme.OFF);
-            word.setLetterSpacing(0.1f);
-            word.setPadding(0, ui.dp(6), 0, 0);
+            TextView word = ui.text(tabName(i).toUpperCase(T.L), 11, Theme.uiSemi(this), Theme.OFF);
+            word.setLetterSpacing(0.06f);
+            Theme.lines(word, 1.4f); // room for a J's tail: its line is 15, 4 under the icon, as 11 at 6 would stand
+            word.setPadding(0, ui.dp(4), 0, 0);
             word.setGravity(Gravity.CENTER_HORIZONTAL);
             tabWord[i] = word;
             item.addView(word);
@@ -174,7 +176,8 @@ public class MainActivity extends Activity {
         room.addView(dock, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> {
-            dock.refresh();
+            stage.invalidate(); // the picture follows the page, and the clock keeps its ground once words pass under it
+            topShade.setAlpha(Math.min(1f, y / (float) ui.dp(14)));
             ui.scrolled(); // figures held below the fold count as they come into view
         });
 
@@ -243,53 +246,20 @@ public class MainActivity extends Activity {
 
     /** Room for the status bar ({@code top}) and the navigation bar ({@code bottom}). */
     private void applyInsets(int top, int bottom) {
-        int dockH = ui.dp(70) + bottom;
-        dock.setPadding(0, ui.dp(12), 0, ui.dp(12) + bottom);
+        int dockH = ui.dp(72) + bottom; // 72, the icon (22), its word (11) and 6 between them in the middle
+        dock.setPadding(0, ui.dp(16.5f), 0, ui.dp(72) - ui.dp(16.5f) - ui.dp(22) - ui.dp(4) - ui.dp(15) + bottom);
         int pad = ui.dp(ui.page());
-        col.setPadding(pad, top + ui.dp(20), pad, dockH + ui.dp(36));
+        col.setPadding(pad, top + ui.dp(8), pad, dockH + ui.dp(40));
         ViewGroup.LayoutParams sp = topShade.getLayoutParams();
-        sp.height = top;
+        sp.height = top + ui.dp(14);
         topShade.setLayoutParams(sp);
         ViewGroup.LayoutParams fp = bottomFade.getLayoutParams();
-        fp.height = dockH + ui.dp(40);
+        ((FrameLayout.LayoutParams) fp).bottomMargin = dockH;
         bottomFade.setLayoutParams(fp);
     }
 
-    /**
-     * The page's head, as Nova's: a kicker in spaced capitals (the lottery and what it is) over the tab's name, the title,
-     * in big Bold capitals.
-     */
-    private void header(LinearLayout col) {
-        LinearLayout words = ui.vbox();
-        headSub = ui.text("", 12, Theme.uiSemi(this), Theme.MUTED);
-        headSub.setLetterSpacing(0.08f);
-        headSub.setAllCaps(true);
-        headSub.setSingleLine(true);
-        headSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        words.addView(headSub);
-        headTitle = ui.text("", 34, Theme.uiBold(this), Theme.TEXT);
-        headTitle.setLetterSpacing(0.02f);
-        headTitle.setIncludeFontPadding(false);
-        headTitle.setPadding(0, ui.dp(8), 0, 0);
-        words.addView(headTitle);
-        LinearLayout.LayoutParams lp = ui.matchWrap(0);
-        lp.bottomMargin = ui.dp(20);
-        col.addView(words, lp);
-    }
-
-    /** What each lottery is, under the page's name. */
-    static String lotteryLine(String lottery) {
-        switch (lottery) {
-            case "Dorado": return T.t("Chance · 3 draws a day");
-            case "Baloto": return T.t("5 of 43 + superbalota");
-            default: return T.t("5 of 39 · 4 draws a week");
-        }
-    }
-
-    /** The head and the tab bar for the open tab and the chosen lottery. */
+    /** The tab bar for the open tab. */
     private void showTab() {
-        headTitle.setText(tabName(tab).toUpperCase(T.L));
-        headSub.setText(lottery + " · " + lotteryLine(lottery));
         for (int i = 0; i <= STATS; i++) {
             boolean on = i == tab;
             tabIcon[i].setImageDrawable(new Glyph(TAB_GLYPHS[i], on ? Theme.ON : Theme.OFF, on, on ? 2f : 1.5f));
@@ -300,7 +270,7 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Opens tab {@code t}: a light glides along the tab bar's line from the old tab to the new one and the page rises
+     * Opens tab {@code t}: a light glides along the tab bar's top from the old tab to the new one and the page's cards rise
      * into place (520 ms), as Nova's; the open tab tapped again goes to the top.
      */
     private void selectTab(int t) {
@@ -312,9 +282,11 @@ public class MainActivity extends Activity {
         tab = t;
         showTab();
         scroll.scrollTo(0, 0);
-        body.setAlpha(0f);
-        body.setTranslationY(ui.dp(28));
-        body.animate().alpha(1f).translationY(0).setDuration(520).setInterpolator(Theme.ease()).start();
+        for (View v : new View[]{lead, body}) { // the logo and the draws stay: they are the same on every tab
+            v.setAlpha(0f);
+            v.setTranslationY(ui.dp(28));
+            v.animate().alpha(1f).translationY(0).setDuration(520).setInterpolator(Theme.ease()).start();
+        }
         render();
     }
 
@@ -363,11 +335,13 @@ public class MainActivity extends Activity {
         if (history != null && System.currentTimeMillis() - Data.sp(this).getLong("fetchAt", 0) > REFRESH_MS) fetch();
         ticker.removeCallbacks(tick);
         ticker.postDelayed(tick, REFRESH_MS);
+        stage.setRunning(true);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        stage.setRunning(false);
         ticker.removeCallbacks(tick);
         Data.sp(this).edit().putString("lottery", lottery).putInt("game", gameIdx).apply();
     }
@@ -414,14 +388,16 @@ public class MainActivity extends Activity {
         drawBox.removeAllViews();
         List<Game> games = Game.of(lottery);
         gameIdx = Math.max(0, Math.min(games.size() - 1, gameIdx));
-        if (games.size() > 1) {
+        boolean several = games.size() > 1;
+        if (several) {
             String[] names = new String[games.size()];
             for (int i = 0; i < names.length; i++) names[i] = games.get(i).shortName();
             ui.segmented(drawBox, names, gameIdx, idx -> {
                 gameIdx = idx; // the choice fades over by itself: the control isn't built again
                 render(true, false); // the page stays till the new one is ready; its figures count from nothing
-            }, 6);
+            }, 16).leading();
         }
+        stage.follow(scroll, several ? drawBox : lead);
         int at = java.util.Arrays.asList(Game.LOTTERIES).indexOf(lottery);
         if (at >= 0 && carousel.index() != at) carousel.select(at);
         showTab();
@@ -468,6 +444,8 @@ public class MainActivity extends Activity {
             Object data;
             try {
                 sel.sample = sel.h.sample(sel.games, sel.days);
+                final Object first = t == SUMMARY ? SummaryTab.lead(sel) : null; // the first card is ready long before the rest
+                runOnUiThread(() -> Theme.whenStill(lead, () -> showLead(gen, sel, t, first, countOn)));
                 switch (t) {
                     case SUMMARY: data = SummaryTab.compute(sel); break;
                     case HISTORY: data = HistoryTab.compute(sel); break;
@@ -484,7 +462,7 @@ public class MainActivity extends Activity {
                 final int y = scroll.getScrollY();
                 body.removeAllViews();
                 if (result instanceof RuntimeException) {
-                    LinearLayout c = ui.card(body, T.t("SOMETHING WENT WRONG"));
+                    LinearLayout c = ui.card(body, T.t("Something went wrong"));
                     c.addView(ui.body(T.f("This view couldn't be worked out: %s", ((RuntimeException) result).getMessage())));
                     return;
                 }
@@ -498,7 +476,7 @@ public class MainActivity extends Activity {
                 } catch (RuntimeException e) {
                     android.util.Log.e("LotoLab", "couldn't show tab " + t, e);
                     body.removeAllViews();
-                    LinearLayout c = ui.card(body, T.t("SOMETHING WENT WRONG"));
+                    LinearLayout c = ui.card(body, T.t("Something went wrong"));
                     c.addView(ui.body(T.f("This view couldn't be worked out: %s", String.valueOf(e))));
                 } finally {
                     ui.inPlace = false;
@@ -506,6 +484,24 @@ public class MainActivity extends Activity {
                 if (keep) scroll.post(() -> scroll.scrollTo(0, y));
             }));
         });
+    }
+
+    /** The open tab's first card, on the picture. */
+    private void showLead(int gen, Sel sel, int t, Object data, boolean countOn) {
+        if (gen != generation || isFinishing()) return;
+        ui.inPlace = countOn;
+        try {
+            lead.removeAllViews();
+            switch (t) {
+                case SUMMARY: SummaryTab.lead(this, lead, sel, data); break;
+                case HISTORY: HistoryTab.lead(this, lead, sel); break;
+                default: StatsTab.lead(this, lead, sel);
+            }
+        } catch (RuntimeException e) {
+            android.util.Log.e("LotoLab", "couldn't show the first card of tab " + t, e);
+        } finally {
+            ui.inPlace = false;
+        }
     }
 
     /** The tab bar's top, in the window: what's below it is out of view (a counting figure waits there). */
@@ -521,29 +517,22 @@ public class MainActivity extends Activity {
 
     private View loading(String msg) {
         LinearLayout c = ui.vbox();
-        c.setBackground(Theme.card(this, Ui.CARD_RADIUS));
-        c.setPadding(ui.dp(18), ui.dp(20), ui.dp(18), ui.dp(20));
+        c.setBackground(Theme.card(this));
+        c.setPadding(ui.dp(16), ui.dp(16), ui.dp(16), ui.dp(16));
         TextView t = ui.body(msg);
         t.setGravity(Gravity.CENTER);
         c.addView(t);
-        c.setLayoutParams(ui.matchWrap(30));
+        c.setLayoutParams(ui.matchWrap(16));
         return c;
     }
 
     /** "Not enough draws" card. */
     static void empty(MainActivity a, LinearLayout body, Sel s) {
-        LinearLayout c = a.ui.card(body, T.t("NO DRAWS"));
+        LinearLayout c = a.ui.card(body, T.t("No draws"));
         c.addView(a.ui.body(T.f("There are no stored results for %s yet; they'll appear as soon as they're fetched.", label(s))));
     }
 
     static String label(Sel s) {
         return s.games.get(0).name;
-    }
-
-    /** "Dorado Mañana · 1,155 draws (10 Jan 2023 – 18 Nov 2026)". */
-    static String scope(Sel s) {
-        Sample sm = s.sample;
-        String base = T.f("%s · %s draws", label(s), Fmt.num(sm.size()));
-        return sm.size() == 0 ? base : base + " (" + Fmt.shortDate(sm.from()) + " – " + Fmt.shortDate(sm.to()) + ")";
     }
 }

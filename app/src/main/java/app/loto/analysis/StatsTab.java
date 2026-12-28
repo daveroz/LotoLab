@@ -40,7 +40,6 @@ final class StatsTab {
 
     static void show(MainActivity a, LinearLayout body, MainActivity.Sel s, Object data) {
         Out o = (Out) data;
-        odds(a, body, s, o);
         if (o.freq == null) {
             MainActivity.empty(a, body, s);
             return;
@@ -51,20 +50,20 @@ final class StatsTab {
 
     // ------------------------------------------------------------------ the top prize
 
-    private static void odds(MainActivity a, LinearLayout body, MainActivity.Sel s, Out o) {
+    /** The chance of the top prize, from the rules alone: on the picture. */
+    static void lead(MainActivity a, LinearLayout at, MainActivity.Sel s) {
         Ui ui = a.ui;
-        Game g = o.game;
-        double p = o.jackpot;
-        LinearLayout c = ui.card(body, T.f("CHANCE OF THE TOP PRIZE · %s", s.lottery.toUpperCase(T.L)), T.t("theoretical"));
-        // the card's figure: 30, as Budgetwise's, smaller only where it wouldn't fit; it counts up to the odds
-        TextView big = ui.chrome(Combi.oneIn(p), 30);
-        ui.fitSize(big, Combi.oneIn(p), 30);
+        Game g = s.games.get(0);
+        double p = Odds.jackpot(g);
+        LinearLayout c = ui.lead(at, T.t("Chance of the top prize"), Combi.percent(p), Theme.TEXT_SOFT);
+        // smaller only where it wouldn't fit; it counts up to the odds
+        TextView big = ui.chrome(Combi.oneIn(p), Ui.TOTAL);
+        ui.fitSize(big, Combi.oneIn(p), Ui.TOTAL);
         if (p > 0 && 1 / p >= 10) ui.count(big, "jackpot:" + g.id, 1 / p, Combi::oneInCount);
-        big.setPadding(0, ui.dp(2), 0, ui.dp(10));
-        c.addView(big);
-        c.addView(ui.note(g.digits() ? T.f("%s per bet · 4 cifras: the four digits in order", Combi.percent(p))
-                : g.extraMax > 0 ? T.f("%s per ticket · %d numbers from 1–%d plus the superbalota (1–%d)", Combi.percent(p), g.count, g.max, g.extraMax)
-                : T.f("%s per ticket · %d numbers from 1–%d", Combi.percent(p), g.count, g.max)));
+        c.addView(big, ui.matchWrap(8));
+        c.addView(ui.note(g.digits() ? T.t("4 cifras: the four digits in order")
+                : g.extraMax > 0 ? T.f("%d numbers from 1–%d plus the superbalota (1–%d)", g.count, g.max, g.extraMax)
+                : T.f("%d numbers from 1–%d", g.count, g.max)), ui.matchWrap(8));
     }
 
     // ------------------------------------------------------------------ hot & cold
@@ -73,21 +72,14 @@ final class StatsTab {
         Ui ui = a.ui;
         Game g = o.game;
         int D = s.sample.size();
-        LinearLayout hot = ui.card(body, g.digits() ? T.t("HOT & COLD DIGITS") : T.t("HOT & COLD NUMBERS"), T.t("descriptive"));
-        hot.addView(ui.note(MainActivity.scope(s)));
-        if (g.digits()) {
-            hot.addView(ui.note(T.f("How often each digit came up in each position. A fair draw gives every cell %s; lit cells came "
-                    + "up more, dark ones less.", Fmt.num(D / 10.0))));
-            hot.addView(new Charts.Heat(a, o.freq.positions), ui.matchWrap(8));
-        } else {
-            hot.addView(ui.note(T.f("Times each number was drawn; a fair draw gives each %s.", Fmt.num(o.freq.values.get(0).expected))));
-        }
+        LinearLayout hot = ui.card(body, g.digits() ? T.t("Hot & cold digits") : T.t("Hot & cold numbers"), T.f("%s draws", Fmt.num(D)));
+        if (g.digits()) hot.addView(new Charts.Heat(a, o.freq.positions), ui.matchWrap(0));
         LinearLayout cols = ui.hbox();
         cols.addView(cellList(a, T.t("Most frequent"), o.freq.hot(5)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        rp.leftMargin = ui.dp(12);
+        rp.leftMargin = ui.dp(24);
         cols.addView(cellList(a, T.t("Least frequent"), o.freq.cold(5)), rp);
-        hot.addView(cols, ui.matchWrap(12));
+        hot.addView(cols, ui.matchWrap(g.digits() ? 16 : 0));
         hot.addView(verdict(a, o.freq.p, T.f("Overall chi-square p = %s: %s", Combi.pText(o.freq.p),
                 o.freq.p >= 0.05 ? T.t("the spread is what fair draws produce.") : T.t("more spread than fair draws usually produce."))));
         LinearLayout hd = ui.details(hot, T.t("Longest absent and the most extreme value"));
@@ -99,6 +91,9 @@ final class StatsTab {
         hd.addView(ui.body(T.f("%s  draws  (a value waits %s draws on average)", ab, Fmt.num(o.freq.meanGap))));
         hd.addView(ui.note(T.f("The single most extreme value, allowing for the %d values compared: p = %s. Being absent for a long "
                 + "time doesn't make a value more likely next.", g.digits() ? 40 : g.max, Combi.pText(o.freq.extremeP()))), ui.matchWrap(6));
+        ui.hint(body, g.digits() ? T.f("How often each digit came up in each position. A fair draw gives every cell %s; lit cells came "
+                + "up more, dark ones less.", Fmt.num(D / 10.0))
+                : T.f("Times each number was drawn; a fair draw gives each %s.", Fmt.num(o.freq.values.get(0).expected)));
     }
 
     private static LinearLayout cellList(MainActivity a, String title, List<Analysis.Cell> cells) {
@@ -108,10 +103,10 @@ final class StatsTab {
         for (Analysis.Cell c : cells) {
             LinearLayout row = ui.hbox();
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, ui.dp(6), 0, 0);
-            TextView name = ui.text(c.label, Ui.NAME, Theme.monoMedium(a), Ui.zColor(c.z));
+            row.setPadding(0, ui.dp(8), 0, 0);
+            TextView name = ui.text(c.label, Ui.NAME, Theme.uiMedium(a), Ui.zColor(c.z));
             row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            TextView n = ui.text(Fmt.num(c.observed) + "  " + Fmt.signed(c.z) + "σ", Ui.NOTE, Theme.monoMedium(a), Theme.MUTED);
+            TextView n = ui.text(Fmt.num(c.observed) + "  " + Fmt.signed(c.z) + "σ", Ui.NOTE, Theme.uiMedium(a), Theme.TEXT_SOFT);
             n.setFontFeatureSettings("tnum");
             row.addView(n);
             l.addView(row);
@@ -124,13 +119,13 @@ final class StatsTab {
     private static void ranking(MainActivity a, LinearLayout body, Recommender.Rec r) {
         Ui ui = a.ui;
         Game g = r.game;
-        LinearLayout c = ui.card(body, T.t("MODEL RANKING"), T.t("predictive evidence"));
+        LinearLayout c = ui.card(body, T.t("Model ranking"), T.f("last %d draws", r.ranking.get(0).n));
         Recommender.Rank best = r.ranking.get(0);
-        c.addView(ui.note(T.f("Each model forecasts every draw from the earlier ones only. Score: how much more probability its "
-                + "forecasts gave the actual results than a fair guess, over the last %d draws (above 0 = better).", best.n)));
-        // a row a model: its name, and at the end its score (15) over its 95% interval (12), as Budgetwise's small notes
+        String what = (T.f("Each model forecasts every draw from the earlier ones only. Score: how much more probability its "
+                + "forecasts gave the actual results than a fair guess, over the last %d draws (above 0 = better).", best.n));
+        // a row a model: its name, and at the end its score over its 95% interval
         c.addView(ui.row(new String[]{T.t("Model"), T.t("Score") + " · " + T.t("CI (95%)")}, new float[]{1, 1}, true, null),
-                ui.matchWrap(10));
+                ui.matchWrap(0));
         int i = 0;
         for (Recommender.Rank k : r.ranking) {
             i++;
@@ -139,12 +134,12 @@ final class StatsTab {
             LinearLayout row = ui.hbox();
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(0, ui.dp(8), 0, ui.dp(8));
-            row.addView(ui.text((top ? "★ " : i + ". ") + k.model.shortTitle(), 15, Theme.uiMedium(a), top ? Theme.TEXT : Theme.TEXT_SOFT),
+            row.addView(ui.text((top ? "★ " : i + ". ") + k.model.shortTitle(), Ui.NAME, Theme.uiMedium(a), top ? Theme.TEXT : Theme.TEXT_SOFT),
                     new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             LinearLayout fig = ui.vbox();
             fig.setGravity(Gravity.END);
-            TextView score = ui.text(SummaryTab.score(k.mean), 15, Theme.monoMedium(a), col);
-            TextView ci = ui.text(SummaryTab.score(k.lo) + " … " + SummaryTab.score(k.hi), Ui.SMALL, Theme.monoMedium(a), Theme.MUTED);
+            TextView score = ui.text(SummaryTab.score(k.mean), Ui.NAME, Theme.uiMedium(a), col);
+            TextView ci = ui.text(SummaryTab.score(k.lo) + " … " + SummaryTab.score(k.hi), Ui.NOTE, Theme.uiMedium(a), Theme.MUTED);
             for (TextView t : new TextView[]{score, ci}) {
                 t.setFontFeatureSettings("tnum");
                 t.setSingleLine(true);
@@ -164,7 +159,7 @@ final class StatsTab {
         c.addView(verdict(a, r.advantage ? 0.01 : 0.5, evidence));
         LinearLayout cand = ui.details(c, T.t("Each model's candidate today"));
         for (Recommender.Rank k : r.ranking) {
-            TextView name = ui.text(k.model.title(), 15, Theme.uiMedium(a), k == best ? Theme.TEXT : Theme.TEXT_SOFT);
+            TextView name = ui.text(k.model.title(), Ui.NAME, Theme.uiMedium(a), k == best ? Theme.TEXT : Theme.TEXT_SOFT);
             name.setPadding(0, ui.dp(12), 0, ui.dp(8));
             cand.addView(name);
             cand.addView(ui.balls(g, k.nums, k.extra, Ui.NUM_S));
@@ -176,9 +171,10 @@ final class StatsTab {
                 + "The Monte Carlo test runs the same models on 99 simulated fair histories of the same length, so picking the best "
                 + "of several doesn't pass for skill. Ties are broken with a seed made from the lottery and the draw date, so the "
                 + "same data always gives the same recommendation.")));
+        ui.hint(body, what);
     }
 
-    /** A verdict line with a dot by its p-value: green within chance, amber (worth a look) below 0.05. */
+    /** A verdict line with a dot by its p-value: sage within chance, the accent (worth a look) below 0.05. */
     static LinearLayout verdict(MainActivity a, double p, String text) {
         int color = Double.isNaN(p) ? Theme.DIM : p < 0.05 ? Theme.AMBER : Theme.GREEN;
         LinearLayout v = a.ui.status(color, Double.isNaN(p) ? T.t("Not enough data") : p < 0.001 ? T.t("Very unlikely by chance")

@@ -28,8 +28,7 @@ and aren't published to the `latest` release. (The same keystore as Worldly's wo
 1. Install the APK (allow "install unknown apps").
 2. Open **LotoLab**. The bundled history loads at once; the newest results are fetched in the background,
    by themselves: on opening, on coming back after a while, and every 15 minutes while the app is open.
-   There's no refresh button: the page starts with the lottery (in small capitals) over the open tab's name, then the
-   lotteries' logos.
+   There's no refresh button: the page starts with the lotteries' logos, then the open tab's first card.
 3. Swipe left or right through the lotteries' logos (or tap the one at the side), choose one of its draws
    (Mañana / Tarde / Noche, Baloto / Revancha), then a tab in the bar at the bottom (Summary, History, Stats).
    Switching lottery always starts on its first draw (Dorado Mañana, Baloto). It opens on **Summary**; the
@@ -59,9 +58,9 @@ the chance draws from early 2023. Every result is stored by lottery, draw, date 
 
 | Tab | What it shows |
 |---|---|
-| **Summary** | Only the essentials: the latest result (its figures in one line: evens, odds, sum, la pata, quinta; and its audit), the next draw, a warning only when data is missing or old; **today's recommendation** (the top-ranked model's pick for the next draw, its probability, and whether any model beats chance); for El Dorado, **what you win**: the net prize of each bet (4 cifras, 3 cifras, pata, uña, combinado) for $200, $500, $1.000, $2.000 or $5.000; and **notifications**: one row with an Off / On choice (turning it on when Android blocks LotoLab's notifications asks to allow them) |
-| **History** | Every stored result, a row a day with the full weekday name and time, each with its audit (how ordinary the draw is, 0–100); the schedule; how much history is stored, any result that should be out but isn't, the last refresh and which sources answered |
-| **Stats** | Three cards, in this order: the **chance of the top prize** (1 in 10,000 for chance, 1 in 15,401,568 for Baloto, 1 in 575,757 for MiLoto); the **hot and cold** digits or numbers (most and least frequent with their expected value and a chi-square p-value; for chance a table of each digit in each position); and today's **model ranking** (out-of-sample score with 95% CI, the Monte Carlo test, each model's candidate). The depth is folded under rows that open with a chevron |
+| **Summary** | Only the essentials: the latest result (when it was, its audit, its numbers, and its evens, odds, sum and la pata), with a line only when something needs a look (a result due or missing, old data); the **next draw**: when it is, how long until then, the top-ranked model's recommendation for it, its probability, and whether any model beats chance; for El Dorado, **what you win**: the net prize of each bet (4 cifras, 3 cifras, pata, uña, combinado) for $200, $500, $1.000, $2.000 or $5.000; and **notifications**: one row with an Off / On choice (turning it on when Android blocks LotoLab's notifications asks to allow them) |
+| **History** | How many results of the draw are stored, since when, and when it plays; every one of them, a row a day, each with its audit (how ordinary the draw is, 0–100); the last refresh and which sources answered |
+| **Stats** | The **chance of the top prize** (1 in 10,000 for chance, 1 in 15,401,568 for Baloto, 1 in 575,757 for MiLoto); the **hot and cold** digits or numbers (most and least frequent with a chi-square p-value; for chance a table of each digit in each position); and today's **model ranking** (out-of-sample score with 95% CI, the Monte Carlo test, each model's candidate). The depth is folded under rows that open with a chevron |
 
 ## Notifications
 About ten minutes after each draw of a lottery you follow, the app checks that draw's source (only that
@@ -181,31 +180,25 @@ solid parts filled when chosen); `Look`,
 `Optics`, `Lens` and `BackdropFrame` remain from the glass look and draw nothing now.
 
 ## Visual language
-Since 3.0, **Nova, the driver display** (the `Nova_Visuals` repository), the same as the trip planner's, SAB
-Monitor's and the other apps'. Until 2.x, Nova's glass look (navy glass cards, an icy light, silver figures, a face).
+**Nova** (the `Nova_Visuals` repository), the same as the trip planner's, Budgetwise's, Worldly's and SAB Monitor's, since 4.0 in
+violet and sand (`Theme.java`), with their sizes, spacing and curve.
 
-- **The page** is black (`StageView`), the status bar black over it.
-- **Warm greys, sienna and clay** (Nova's palette since 3.6: muted and earthy, no frames). Text in ecru (#E9E0D0, for
-  words and figures only, never a bar, a card or a button), soft (#BDB6A9) and label (#9C958A); hairlines #2A2824
-  between rows. **Burnt sienna** (#8B5333) fills what matters most: the extra number's tile. **Clay** (#C18B68) marks
-  the open tab, what's live or above expectation: a draw due any minute, the digits that came up more.
-  **Sage** (#AAA58C) means fine and clay "needs a look", always with words. No glass, no glow, no gradients.
-- **Cards** are flat #12110F, square, with no line round them. Lists are rows of 56 dp at least with #2A2824 hairlines
-  16 dp in from each side. A section heading in 13 Bold soft capitals sits over each group, its kind (theoretical,
-  descriptive, predictive evidence) in a small round-ended tag at the right.
-- **The head** of the page: a kicker in spaced capitals (the lottery and what it is) over the tab's name, the title, in
-  34 Bold capitals. Then the logos, in ink, with square dots under them.
-- **Choices** of a few are a switch (`Segmented`), after a car's mode selector: cells on one
-  ground (#1B1A17, #22201D on a card), the chosen one lighter (#4A463E) with its word in ecru at the same weight, the
-  change fading over in 480 ms (until 3.6 a lit frame sliding to the choice, with a glint). Tap a word or swipe across. The lottery's draws, the amount bet on El Dorado and
-  notifications Off / On. The amounts are figures, so not letter-spaced; a word that wouldn't fit its cell is drawn
-  smaller, never cut short.
-- **The tabs** are a near-black bar (#12110F, as the cards), no line (`GlassBar`), each an icon over its name; the open one
-  clay with a heavier icon. Changing tab, a clay light glides along its top edge from the old tab to the new one (900 ms) and the
-  page rises 28 dp into place (520 ms).
-- **Numbers** sit on square tiles (#22201D, no frame; 48, 40 or 34 dp, the figures 0.38 of that, since 3.5), the
-  figures in ecru Medium; the extra number (the quinta, the superbalota) has a burnt sienna tile. The latest result's
-  tiles fade up one after another, as the display's start-up, all done within 1.2 s of the touch that
+- **The picture**: each page's top stands on silk swaying slowly, with a living grain (`Silk.java`, `StageView.java`), behind the
+  logos and the first card, down to the middle of the draws' switch, where the page's solid near black rises over it. It moves on
+  Android 13 and later, and only while it can be seen; before that, or with the phone's animations off, it is a still picture of
+  the same silk. `python3 scripts/light.py` (numpy and Pillow) writes that picture and the silk's colours.
+- **Colour**: near-black violets, one accent, sand, for what's chosen, the extra number and what's live, above expectation or
+  "needs a look"; text in ecru (#E9E0D0), soft (#BDB6A9) and label (#9C958A); sage (#AAA58C) means fine, always with words.
+- **No page titles**: the first card says what the tab is about (the latest result, the results stored, the chance of the top prize),
+  and each thing is said once.
+- **Cards** are flat with a curve of 12, 16 inside; lists are rows of 56 at least with hairlines 16 in from each side. A section's
+  title, 12 Medium soft capitals, sits 32 under what's before it and 12 over its card, its state at its end.
+- **Choices** of a few are a switch (`Segmented`), 44 tall, the page's own (the draws) with its piece in the accent. Tap a word or
+  swipe across; the change fades over in 480 ms.
+- **The tabs** are a bar in the cards' colour, no line (`GlassBar`), each an icon over its name (11); the open one in the accent.
+  Changing tab, a light glides along its top edge from the old tab to the new one (900 ms) and the page's cards rise 28 into place (520 ms).
+- **Numbers** sit on tiles (48 or 34, curve 6), the figures in ecru Medium (22 or 16); the extra number (the quinta, the
+  superbalota) has the accent's tile. The latest result's tiles fade up one after another, all done within 1.2 s of the touch that
   asked for them (`Theme.Frame`).
 - **Numbers roll** on reels as the page comes in, as an old counting machine's (`Reel`, `Ui.Roll`, since 3.5): each digit
   on a wheel of its own rolls from 0 up to it, the figures sliding down through the cell (the next coming in at the
@@ -223,18 +216,11 @@ Monitor's and the other apps'. Until 2.x, Nova's glass look (navy glass cards, a
 - **Haptics**: tabs, buttons and rows that open tick (`CONTEXT_CLICK`); a switch's choice moving and the carousel
   landing on another lottery tick as a segment (`SEGMENT_TICK` on Android 14 and up), following the phone's own
   touch-feedback setting.
-- **Type** is Jost (SIL Open Font License, `app/src/main/assets/fonts/JOST-OFL.txt`), the face Budgetwise draws in on
-  the phone, at Budgetwise's sizes and weights (`Ui.NAME` and the rest, from its `css/app.css`): Regular for what you
-  read, a row's name 16 and its figure 16 on one baseline (the figure shrinking only so that the name's longest word
-  fits beside it), what you read 14, notes, details and times 13, small notes 12; Medium for kickers, a table's heads,
-  switch and tab words (12, 12, 12, 10) and a card's main figure (30, smaller only where it wouldn't fit); Bold for the
-  page's title (34), section headings (13). Tags are 9, Medium capitals on a
-  round-ended #36332D ground. Rows are 56 dp at least with 12 dp above and below, and the page's margin is 5.6% of the screen's
-  width (16–24 dp), as Budgetwise's. Up to 3.3 the type was Futura 100 Text Medium, whose capitals are 8% taller and
-  which carries two fifths more ink than Jost Regular: next to Budgetwise it looked big and heavy (3.4).
-  Nothing you read is under 12, lines are 1.4–1.5 of the size apart, and a word and its number, or a time, never
-  break across lines. Sentence case for what you read; capitals for labels. History's rows put the day (16) over its
-  time (13), the draw's audit at its end, then the numbers.
+- **Type** is Jost (SIL Open Font License, `app/src/main/assets/fonts/JOST-OFL.txt`), Nova's stand-in for Futura 100, in Nova's sizes
+  and no others: a card's main figure 34 (smaller only where it wouldn't fit), a row's name and its value 16, what explains them 14,
+  what names them 12, tabs and a chart's heads 11. Regular for what you read, Medium for labels, switches and figures, Bold for a
+  button's words; numbers are never bold. Sizes are in dp, as the type is set to its layout, and lines are as tall as in the other
+  apps whatever the font's own (`Theme.Ruled`). A word and its number, or a time, never break across lines.
 
 ## Play responsibly
 Every lottery ticket has a negative expected return. The recommendations are for curiosity and

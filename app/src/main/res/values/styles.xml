@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Nova (the driver display): a black page, clay for the cursor and selection handles -->
+    <!-- Nova in violet and sand: the page's near black, the accent for the cursor and selection handles -->
     <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:colorAccent">#C18B68</item>
-        <item name="android:colorControlActivated">#C18B68</item>
-        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorAccent">#B5A18A</item>
+        <item name="android:colorControlActivated">#B5A18A</item>
+        <item name="android:windowBackground">#040406</item>
         <item name="android:statusBarColor">#00000000</item>
         <item name="android:navigationBarColor">#00000000</item>
         <item name="android:textColorHint">#7F796F</item>

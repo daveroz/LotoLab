@@ -13,10 +13,9 @@ import android.widget.TextView;
 import java.util.Locale;
 
 /**
- * Building blocks of every screen, in Nova (the driver display): a section heading in spaced capitals over each group,
- * the group in a flat #12110F card, #2A2824 hairlines between rows, a switch for a few choices, square buttons with a 1 px
- * line, a square dot (sage: fine, clay: needs a look) for status, and numbers in square cells with a 1 px frame, the
- * extra number's in burnt sienna. The latest draw's tiles fade up, as the display's start-up.
+ * Building blocks of every screen, in Nova: a section's title in spaced capitals over its card, hairlines between rows, a switch
+ * for a few choices, a pill for a button, a square dot (sage: fine, the accent: needs a look) for status, and numbers in tiles, the
+ * extra number's in the accent. The latest draw's tiles fade up, as the display's start-up.
  */
 final class Ui {
     final Activity a;
@@ -49,7 +48,7 @@ final class Ui {
         return lp;
     }
 
-    /** Text in Jost at {@code sp} (Budgetwise's sizes). */
+    /** Text at {@code sp}, one of Nova's sizes, in dp. */
     TextView text(String s, float sp, Typeface tf, int color) {
         TextView t = new Theme.FringeText(a);
         t.setText(s);
@@ -59,36 +58,27 @@ final class Ui {
         return t;
     }
 
-    /** Dark text on something light (the light pill, a lit tile). */
-    TextView ink(String s, float sp, Typeface tf) {
-        return text(s, sp, tf, Theme.INK);
-    }
-
-    /** Big figures in ink ({@link Theme.Chrome}): Jost Medium, as Budgetwise's. */
-    TextView chrome(String s, float sp) {
+    /** A figure that stands on its own, in ink: Medium, tabular, a touch closer. */
+    TextView chrome(String s, float dp) {
         TextView t = new Theme.Chrome(a);
         t.setText(s);
-        t.setTextSize(sp);
-        t.setTypeface(Theme.uiSemi(a));
-        if (sp >= 24) t.setLetterSpacing(-0.02f); // a card's figure, drawn a shade closer, as Budgetwise's
+        t.setTextSize(dp);
+        t.setTypeface(Theme.fig(a));
+        t.setLetterSpacing(dp > 22 ? -0.02f : -0.01f);
         t.setTextColor(Theme.TEXT);
-        t.setIncludeFontPadding(false);
         return t;
     }
 
     /**
-     * Text sizes (sp) and weights, Budgetwise's (css/app.css): a row's name 16 and its figure 16 in Regular, what you
-     * read 14, notes, details and times 13, small notes 12; kickers 12 and a table's heads 12 in Medium capitals; tags 9
-     * in Medium capitals, as Budgetwise's "TRACKED". Nothing you read is under 12.
+     * Nova's sizes (dp; docs/03), and no others: a card's total 34, a figure on its own 22, a row's name and its value 16, what
+     * explains it 14, what names it 12.
      */
-    static final float NAME = 16, FIGURE = 16, BODY = 14, NOTE = 13, SMALL = 12, LABEL = 12, TAG = 9, HEAD = 12;
-    /** A section's heading: 13, Bold capitals, as Budgetwise's. */
-    static final float SECTION = 13;
+    static final float TOTAL = 34, SUB = 22, NAME = 16, NOTE = 14, LABEL = 12;
 
-    /** Body copy: 14, soft, lines 1.45 apart. */
+    /** Body copy: 14, soft. */
     TextView body(String s) {
-        TextView t = text(s, BODY, Theme.uiMedium(a), Theme.TEXT_SOFT);
-        Theme.lines(t, 1.45f);
+        TextView t = text(s, NOTE, Theme.uiMedium(a), Theme.TEXT_SOFT);
+        Theme.lines(t, 1.5f);
         return t;
     }
 
@@ -104,19 +94,16 @@ final class Ui {
                 .replace(" ·", "\u00A0·");
     }
 
-    /** A note, a time or a detail: 13, label grey, lines 1.4 apart, kept from breaking badly ({@link #keep}). */
+    /** A note, a time or a detail: 14, soft, kept from breaking badly ({@link #keep}). */
     TextView note(String s) {
-        TextView t = text(keep(s), NOTE, Theme.uiMedium(a), Theme.MUTED);
-        Theme.lines(t, 1.4f);
-        return t;
+        return text(keep(s), NOTE, Theme.uiMedium(a), Theme.TEXT_SOFT);
     }
 
-    /** A note under a group: 13, label grey, lines 1.5 apart, as Budgetwise's hint. */
+    /** A note under a group: 14, the label grey, lines 1.5 apart, 12 under what it explains. */
     TextView hint(LinearLayout parent, String s) {
-        TextView t = text(s, NOTE, Theme.uiMedium(a), Theme.MUTED);
-        t.setPadding(dp(2), dp(12), dp(2), 0);
+        TextView t = text(keep(s), NOTE, Theme.uiMedium(a), Theme.MUTED);
         Theme.lines(t, 1.5f);
-        parent.addView(t, matchWrap(0));
+        parent.addView(t, matchWrap(12));
         return t;
     }
 
@@ -135,56 +122,48 @@ final class Ui {
         return Math.max(16, Math.min(24, Math.round(m.widthPixels / m.density * 0.056f)));
     }
 
-    /** Card corners: square, as everything in Nova. */
-    static final float CARD_RADIUS = 0;
-
     /**
-     * A section heading over a group: 13 ({@link #SECTION}), Bold, spaced capitals, soft; on two lines where it's long,
-     * never cut short.
+     * A section's title over its card: 12, Medium capitals, soft, 32 over it and 12 under it; at its end what state it's in, a
+     * row's size, where there is something to say.
      */
-    private TextView sectionTitle(String title) {
-        TextView t = text(title.toUpperCase(T.L), SECTION, Theme.uiBold(a), Theme.TEXT_SOFT);
-        t.setLetterSpacing(0.1f);
-        Theme.lines(t, 1.35f);
-        return t;
-    }
-
-    /** A heading over a group, 30 dp above it and 12 dp below (Budgetwise's), with what kind of figures it holds on the right. */
-    void section(LinearLayout parent, String title, String kind) {
+    void section(LinearLayout parent, String title, String state) {
         LinearLayout head = hbox();
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.setPadding(0, dp(30), 0, dp(12));
-        head.addView(sectionTitle(title), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        if (kind != null) head.addView(tag(kind, Theme.MUTED), wrap(8));
-        parent.addView(head, matchWrap(0));
+        TextView t = text(title.toUpperCase(T.L), LABEL, Theme.uiSemi(a), Theme.TEXT_SOFT);
+        t.setLetterSpacing(0.1f);
+        head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (state != null) {
+            TextView w = text(keep(state), NAME, Theme.uiMedium(a), Theme.TEXT_SOFT);
+            w.setSingleLine(true);
+            head.addView(w, wrap(8));
+        }
+        LinearLayout.LayoutParams lp = matchWrap(32);
+        lp.bottomMargin = dp(12);
+        parent.addView(head, lp);
     }
 
-    /** A card with its heading above it. Returns the card to fill. */
+    /** A card, 16 inside, with its title over it (none: {@code null}). Returns the card to fill. */
     LinearLayout card(LinearLayout parent, String title) {
         return card(parent, title, null);
     }
 
-    /** A card whose heading carries what kind of figures it holds: descriptive, theoretical or predictive evidence. */
-    LinearLayout card(LinearLayout parent, String title, String kind) {
-        if (title != null) section(parent, title, kind);
-        LinearLayout c = vbox();
-        c.setBackground(Theme.card(a, CARD_RADIUS));
+    /** A card whose title says what state it's in at its end. */
+    LinearLayout card(LinearLayout parent, String title, String state) {
+        LinearLayout c = listCard(parent, title, state);
         c.setPadding(dp(16), dp(16), dp(16), dp(16));
-        parent.addView(c, matchWrap(title == null ? 12 : 0));
         return c;
     }
 
-    /** A card holding rows ({@link #listRow}), hairlines between them, with its heading above. */
-    LinearLayout listCard(LinearLayout parent, String title, String kind) {
-        if (title != null) section(parent, title, kind);
+    /** A card holding rows ({@link #listRow}), hairlines between them, with its title over it. */
+    LinearLayout listCard(LinearLayout parent, String title, String state) {
+        if (title != null) section(parent, title, state);
         LinearLayout c = vbox();
-        c.setBackground(Theme.card(a, CARD_RADIUS));
-        c.setPadding(0, 0, 0, 0);
-        parent.addView(c, matchWrap(title == null ? 12 : 0));
+        c.setBackground(Theme.card(a));
+        parent.addView(c, matchWrap(0));
         return c;
     }
 
-    /** A row in a list card, 56 dp at least, a hairline 16 dp in from each side over it unless it's the {@code first}. */
+    /** A row in a list card, 56 at least, a hairline 16 in from each side over it unless it's the {@code first}. */
     LinearLayout listRow(LinearLayout card, boolean first) {
         if (!first) card.addView(hairline(16));
         LinearLayout row = hbox();
@@ -195,7 +174,29 @@ final class Ui {
         return row;
     }
 
-    /** A hairline, #2A2824, 1 px, {@code inDp} in from each side. */
+    /**
+     * The first card of a page, on the picture: what it says in small capitals, at its end a detail, and what it says it with
+     * under them. Returns the card, to add that to.
+     */
+    LinearLayout lead(LinearLayout parent, String label, String detail, int colour) {
+        LinearLayout c = card(parent, null);
+        c.addView(ends(label(label.toUpperCase(T.L), Theme.MUTED), text(detail == null ? "" : detail, NOTE, Theme.uiMedium(a), colour)));
+        return c;
+    }
+
+    /** A few figures side by side, each under its name: {name, figure}. */
+    LinearLayout figures(String[][] said) {
+        LinearLayout line = hbox();
+        for (String[] f : said) {
+            LinearLayout one = vbox();
+            one.addView(label(f[0], Theme.MUTED));
+            one.addView(chrome(f[1], NAME), matchWrap(4));
+            line.addView(one, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        return line;
+    }
+
+    /** A hairline, 1 px, {@code inDp} in from each side. */
     View hairline(int inDp) {
         View line = new View(a);
         line.setBackgroundColor(Theme.hairline());
@@ -218,12 +219,12 @@ final class Ui {
         parent.addView(line);
         LinearLayout head = hbox();
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.setPadding(0, dp(12), 0, dp(4));
-        TextView t = text(title, 15, Theme.uiMedium(a), Theme.TEXT_SOFT);
+        head.setPadding(0, dp(14), 0, dp(2));
+        TextView t = text(title, NAME, Theme.uiMedium(a), Theme.TEXT);
         head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         final ImageView chevron = new ImageView(a);
-        chevron.setImageDrawable(new Glyph(Glyph.CHEVRON, Theme.OFF, false, 1.5f));
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(dp(18), dp(18));
+        chevron.setImageDrawable(new Glyph(Glyph.CHEVRON, Theme.TEXT_SOFT, false, 1.5f));
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(dp(16), dp(16));
         cp.leftMargin = dp(10);
         head.addView(chevron, cp);
         head.setClickable(true);
@@ -260,6 +261,7 @@ final class Ui {
     Segmented segmented(LinearLayout parent, String[] options, int selected, java.util.function.IntConsumer onPick, int topDp) {
         Segmented s = new Segmented(a, options, (int[]) null, selected, onPick::accept);
         parent.addView(s, matchWrap(topDp));
+        s.post(s::fit);
         return s;
     }
 
@@ -282,14 +284,14 @@ final class Ui {
         b.setMaxLines(1);
         if (glyph >= 0) {
             Glyph g = new Glyph(glyph, Theme.TEXT, false, 1.5f);
-            g.setBounds(0, 0, dp(17), dp(17));
+            g.setBounds(0, 0, dp(16), dp(16));
             b.setCompoundDrawablesRelative(g, null, null, null);
             b.setCompoundDrawablePadding(dp(10));
         }
         b.setGravity(Gravity.CENTER);
         b.setMinHeight(dp(44));
         b.setPadding(dp(18), 0, dp(18), 0);
-        b.setBackground(Theme.pressable(Theme.button(a, false, false), Theme.button(a, false, true)));
+        b.setBackground(Theme.pressable(Theme.button(a, false), Theme.button(a, true)));
         b.setClickable(true);
         b.setFocusable(true);
         b.setOnClickListener(v -> {
@@ -331,7 +333,7 @@ final class Ui {
         ImageView icon = new ImageView(a);
         icon.setImageDrawable(new Glyph(Glyph.BELL, Theme.TEXT_SOFT, false, 1.5f));
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(22), dp(22));
-        ip.rightMargin = dp(14);
+        ip.rightMargin = dp(12);
         row.addView(icon, ip);
         TextView name = text(description, NAME, Theme.uiMedium(a), Theme.TEXT);
         row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -360,7 +362,7 @@ final class Ui {
         for (int i = 0; i < cells.length; i++) {
             TextView t;
             if (header) {
-                t = text(cells[i].toUpperCase(T.L), HEAD, Theme.uiSemi(a), Theme.MUTED);
+                t = text(cells[i].toUpperCase(T.L), LABEL, Theme.uiSemi(a), Theme.MUTED);
                 t.setLetterSpacing(0.08f);
             } else {
                 t = text(cells[i], NOTE, Theme.uiMedium(a),
@@ -370,6 +372,28 @@ final class Ui {
             r.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, weights[i]));
         }
         return r;
+    }
+
+    /** Two texts at the ends of a line, on one baseline; the second goes under the first where they don't both fit. */
+    LinearLayout ends(TextView name, TextView end) {
+        LinearLayout l = new LinearLayout(a) {
+            @Override
+            protected void onMeasure(int widthSpec, int heightSpec) {
+                float need = name.getPaint().measureText(name.getText().toString()) + end.getPaint().measureText(end.getText().toString());
+                boolean under = need + dp(8) > MeasureSpec.getSize(widthSpec);
+                if (under != (getOrientation() == VERTICAL)) {
+                    setOrientation(under ? VERTICAL : HORIZONTAL);
+                    LayoutParams p = (LayoutParams) name.getLayoutParams();
+                    p.width = under ? LayoutParams.MATCH_PARENT : 0;
+                    p.weight = under ? 0 : 1;
+                }
+                super.onMeasure(widthSpec, heightSpec);
+            }
+        };
+        l.setBaselineAligned(true);
+        l.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        l.addView(end);
+        return l;
     }
 
     /** A hairline between rows inside a card. */
@@ -387,14 +411,14 @@ final class Ui {
     }
 
     /**
-     * A row's figure: Jost Regular 16, as Budgetwise's, tabular, right-aligned, on one line (for {@link #kv}; {@link
+     * A row's figure: 16, Book, as its name, tabular, right-aligned, on one line (for {@link #kv}; {@link
      * #count} makes it count).
      */
     TextView value(String value, int color) {
         Figure v = new Figure(a);
         v.setText(value);
-        v.setTextSize(FIGURE);
-        v.setTypeface(Theme.figures(a));
+        v.setTextSize(NAME);
+        v.setTypeface(Theme.uiMedium(a));
         v.setTextColor(color);
         v.setFontFeatureSettings("tnum");
         v.setGravity(Gravity.END);
@@ -454,7 +478,7 @@ final class Ui {
                 p.setTextSize(full);
                 float need = (value instanceof Figure ? ((Figure) value).widest(p) : p.measureText(value.getText().toString()))
                         + value.getPaddingLeft() + value.getPaddingRight();
-                float least = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, SMALL,
+                float least = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_DIP, LABEL,
                         getResources().getDisplayMetrics());
                 float size = need > room ? Math.max(least, (float) Math.floor(full * Math.max(0, room) / need)) : full;
                 if (Math.abs(value.getTextSize() - size) > 0.1f) value.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
@@ -464,7 +488,7 @@ final class Ui {
     }
 
     /**
-     * Name on the left (16), figure {@code v} on the right ({@link KvRow}), optional note below (13): 12 dp above and
+     * Name on the left (16), figure {@code v} on the right ({@link KvRow}), optional note below (14): 12 dp above and
      * below, 56 dp at least, as Budgetwise's rows.
      */
     LinearLayout kv(String name, TextView v, String note) {
@@ -770,21 +794,20 @@ final class Ui {
     }
 
     /**
-     * Sets {@code t}'s size to {@code sp}, or smaller, so that {@code longest} (the figure it ends on) fits across a card
+     * Sets {@code t}'s size to {@code dp}, or smaller, so that {@code longest} (the figure it ends on) fits across a card
      * on this screen.
      */
-    void fitSize(TextView t, String longest, float sp) {
+    void fitSize(TextView t, String longest, float dp) {
         android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
         float room = (m.widthPixels / m.density - 2 * page() - 32) * m.density;
-        // in pixels: the phone's font size setting scales large text less than small (Android 14), so not by sp
-        float px = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, m);
+        float px = dp * m.density * Theme.asDrawn(a);
         android.text.TextPaint p = new android.text.TextPaint(t.getPaint());
         p.setTextSize(px);
         float need = p.measureText(longest);
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, need > room ? (float) Math.floor(px * room / need) : px);
     }
 
-    /** A status line: a square dot (sage: fine, clay: needs a look), its name and what's happening. */
+    /** A status line: a square dot (sage: fine, the accent: needs a look), its name and what's happening. */
     LinearLayout status(int color, String title, String detail) {
         LinearLayout row = hbox();
         row.setPadding(0, dp(8), 0, dp(8));
@@ -795,13 +818,12 @@ final class Ui {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(8), dp(8));
         lp.rightMargin = dp(14);
         lp.leftMargin = dp(2);
-        lp.topMargin = dp(7);
+        lp.topMargin = dp(6);
         row.addView(dot, lp);
         LinearLayout txt = vbox();
         txt.addView(text(title, NAME, Theme.uiMedium(a), Theme.TEXT));
         if (detail != null && !detail.isEmpty()) {
-            TextView d = text(detail, NOTE, Theme.uiMedium(a), Theme.MUTED);
-            Theme.lines(d, 1.4f);
+            TextView d = note(detail);
             d.setPadding(0, dp(4), 0, 0);
             txt.addView(d);
         }
@@ -809,32 +831,16 @@ final class Ui {
         return row;
     }
 
-    /**
-     * A small tag ("ORDINARY · 100", "DESCRIPTIVE"), round ends on #36332D, Medium
-     * capitals (9) spaced +0.08em, its words in {@code color}.
-     */
-    TextView tag(String s, int color) {
-        TextView t = text(s.toUpperCase(T.L), TAG, Theme.uiSemi(a), color == Theme.MUTED ? Theme.TEXT_SOFT : color);
-        t.setLetterSpacing(0.08f);
-        t.setMaxLines(1);
-        // Budgetwise's padding 3/6/2 round a line as tall as the size (line-height 1): Jost's own line is 1.445 of it,
-        // so a dp less above and below sets the capitals where they sit there, 16 dp tall in all
-        t.setIncludeFontPadding(false);
-        t.setPadding(dp(6), dp(2), dp(6), dp(1));
-        t.setBackground(Theme.tag(a, color));
-        return t;
-    }
-
     // ---------------------------------------------------------------- numbers
 
-    /** The three number sizes used everywhere (dp): large for the headline result and pick, medium, small for lists. */
-    static final float NUM_L = 48, NUM_M = 40, NUM_S = 34;
-    /** A number's figures, as a share of its cell's side. */
-    private static final float FIGURES = 0.38f;
+    /** The two tile sizes (dp): large for the headline result and pick, small for lists. */
+    static final float NUM_L = 48, NUM_S = 34;
+    /** A number's figures, as a share of its cell's side: 22 in a large one, 16 in a small. */
+    private static final float FIGURES = 22 / 48f;
 
-    /** A combination as square tiles, the figures in ecru; the extra number's in burnt sienna. */
+    /** A combination as tiles, the figures in ecru; the extra number's in the accent. */
     LinearLayout balls(Game g, int[] nums, int extra, float sizeDp) {
-        return balls(g, nums, extra, sizeDp, sizeDp >= NUM_M ? 6 : 5);
+        return balls(g, nums, extra, sizeDp, sizeDp >= NUM_L ? 6 : 4);
     }
 
     /** As {@link #balls}, the tiles fading up one after another: the latest draw's start-up. */
@@ -884,8 +890,8 @@ final class Ui {
     }
 
     /**
-     * A number's tile: square, #22201D, no frame, the figure in ecru and Medium, as Budgetwise's figures; the extra
-     * number's ({@code lit}) in burnt sienna. Its figures roll up from 0 on reels as the page comes in ({@link Roll}), not
+     * A number's tile: the raised ground, the figure in ecru and Medium; the extra
+     * number's ({@code lit}) in the accent. Its figures roll up from 0 on reels as the page comes in ({@link Roll}), not
      * when the page is drawn again in place. While {@link #ballsTraced} builds them, each tile fades up,
      * {@link #STAGGER} after the one before, as the reels start.
      */
@@ -893,19 +899,19 @@ final class Ui {
         Reel t = new Reel(a);
         t.setText(s);
         t.setTextSize(sizeDp * FIGURES);
-        t.setTypeface(Theme.uiSemi(a));
+        t.setTypeface(Theme.fig(a));
         t.setTextColor(Theme.TEXT); // ecru, as the big figures
         t.setGravity(Gravity.CENTER);
         t.setIncludeFontPadding(false);
         int fill = lit ? Theme.FILL : Theme.RAISED;
-        t.setBackground(tracing ? new Theme.Frame(fill, STAGGER * cellIndex, 560) : Theme.box(a, fill, 0, 0));
+        t.setBackground(tracing ? new Theme.Frame(fill, dp(Theme.INSIDE), STAGGER * cellIndex, 560) : Theme.box(a, fill, Theme.INSIDE));
         if (!inPlace) new Roll(t, cellIndex, cellCount);
         cellIndex++;
         return t;
     }
 
     /**
-     * Colour for how far a value is from fair (z, in standard deviations): clay when it came up more, fading to dim
+     * Colour for how far a value is from fair (z, in standard deviations): the accent when it came up more, fading to dim
      * when it came up less; soft when it's as expected. One accent, no second colour.
      */
     static int zColor(double z) {

@@ -14,67 +14,64 @@ import android.graphics.drawable.StateListDrawable;
 import android.widget.TextView;
 
 /**
- * The look: Nova, the driver display (see the Nova_Visuals repository). A black page; flat #12110F cards, square, with
- * #2A2824 hairlines between rows; warm greys from black to ecru (#E9E0D0), which is for words only; burnt sienna (#8B5333)
- * fills the main action and the extra number, clay (#C18B68) marks the open tab and what's live; sage (#AAA58C) for "fine". Labels in spaced capitals and everything you read in sentence
- * case; a switch after a car's mode selector ({@link Segmented}) and a near-black tab bar with a light that glides
- * along its top edge ({@link GlassBar}). No glass, no glow, no gradients, no frames: things read by their grounds. Type is Jost, the face
- * Budgetwise draws in on the phone, at Budgetwise's sizes and weights ({@link Ui#NAME} and the rest): Regular for what
- * you read, Medium for kickers, tags and big figures, Bold for titles and what's chosen. Buttons and switches tick
- * ({@link #feel}).
+ * LotoLab's look: Nova (see the Nova_Visuals repository) in violet and sand, a ground of its own as dark as Budgetwise's, the trip planner's and
+ * Worldly's. Each page's top stands on the app's picture ({@link StageView}); flat cards with one curve ({@link #R}), hairlines
+ * between rows; ecru (#E9E0D0) for words and figures; one accent for what's chosen or live, the extra number and what needs a
+ * look: 60 / 30 / 10; sage for "fine". Labels are spaced capitals, everything you read and a switch's words ({@link Segmented})
+ * sentence case. Buttons with words are pills. Type is Futura 100, or Jost where the build has no licence for it: Book for what you
+ * read, Medium for labels, switches and figures, Bold for a button's words. Buttons and switches tick ({@link #feel}).
  */
 final class Theme {
     private Theme() {}
 
-    // the greys, black to ink
-    static final int BG = 0xFF000000;        // the page: black, all over
-    static final int SUNK = 0xFF0B0A09;      // a well (an input)
-    /** A card: flat #12110F, square, no line round it. */
-    static final int CARD = 0xFF12110F;
-    static final int PRESS = 0xFF1B1A17;     // a card, row or button while pressed
-    /** What can be tapped: a switch's cells, a button, a round button's disc. */
-    static final int GROUND = 0xFF1B1A17;
-    /** The same on a card, a box to type in, a number's tile. */
-    static final int RAISED = 0xFF22201D;
-    /** A box being typed in. */
-    static final int TYPING = 0xFF2B2925;
-    /** A button while held, a tag on a card. */
-    static final int CHOSEN = 0xFF36332D;
-    /** Burnt sienna: the main action, the extra number's tile; words on it in ecru. Held, darker. */
-    static final int FILL = 0xFF8B5333, FILL_DOWN = 0xFF60402E;
-    static final int DIV = 0xFF2A2824;       // hairlines between rows
-    static final int EDGE = 0xFF3A3731;      // a line round something, where one is needed
-    static final int RING = 0xFF5C574E;      // the bar at a typed box's foot, a dot that's off
+    /** Nova's one curve (12), a shape's inside a card (6), and a chart's cell (4). */
+    static final int R = 12, INSIDE = 6, CELL = 4;
+
+    // the grounds, near black to ink
+    static final int BG = 0xFF040406;        // the page: a near black of the app's own
+    /** A card: flat, no line round it. */
+    static final int CARD = 0xFF100E15;
+    static final int PRESS = 0xFF1A181F;     // a card or row while pressed
+    /** What can be tapped: a switch, a round button's disc. */
+    static final int GROUND = 0xFF15131A;
+    /** The same on a card, a number's tile, a chart's cell. */
+    static final int RAISED = 0xFF1D1B23;
+    /** A button while held. */
+    static final int CHOSEN = 0xFF26242C;
+    /** The chosen cell of a switch, its word in ecru. */
+    static final int PICKED = 0xFF36353D;
+    /** The accent, filled: a page's leading switch, the extra number's tile; words on it in ecru. */
+    static final int FILL = 0xFF6F5D44;
+    static final int DIV = 0xFF1C1B22;       // hairlines between rows
+    static final int RING = 0xFF53515A;      // a dot that's off
     // text
     static final int TEXT = 0xFFE9E0D0;      // ecru, for words and figures only: titles, values
     static final int TEXT_SOFT = 0xFFBDB6A9; // soft: details
     static final int MUTED = 0xFF9C958A;     // label: kickers, hints
     static final int DIM = 0xFF7F796F;       // tick: the quietest text, axis ticks
-    /** Chosen and not chosen (the tab bar's: clay and label). */
+    /** Chosen and not chosen (the tab bar's): the accent and label. */
     static final int ON = Segmented.ON, OFF = Segmented.OFF;
-    /** Black on something light. */
-    static final int INK = 0xFF000000;
-    // the accent and the signals: clay for what's chosen, live or needs a look, sage for "fine"
-    static final int CLAY = 0xFFC18B68;
+    // the accent and the signals: the accent for what's chosen, live or needs a look, sage for "fine"
+    static final int CLAY = 0xFFB5A18A;
     static final int SAGE = 0xFFAAA58C;
-    /** "Needs a look": clay, always with words. */
+    /** "Needs a look": the accent, always with words. */
     static final int AMBER = CLAY;
     /** "Fine": sage, always with words. */
     static final int GREEN = SAGE;
 
     private static final Scene LIGHT = Scene.idle();
 
-    /** The one accent everything is drawn in: clay. */
+    /** The one accent everything is drawn in. */
     static Scene accent() {
         return LIGHT;
     }
 
-    /** The accent (#C18B68), for what's chosen, live or stands out from fair. */
+    /** The accent, for what's chosen, live or stands out from fair. */
     static int key() {
         return LIGHT.key;
     }
 
-    /** A hairline between rows: #2A2824. */
+    /** A hairline between rows. */
     static int hairline() {
         return DIV;
     }
@@ -131,35 +128,110 @@ final class Theme {
         return new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f);
     }
 
-    private static Typeface uiMedium, uiSemi, uiBold, monoMedium, monoSemi, monoBold, figures;
+    private static Typeface uiMedium, uiSemi, uiBold, fig;
+
+    /** Sizes are Nova's own (Worldly's are scaled: its first were tuned for another font). */
+    static final float FONT_SCALE = 1f;
+
+    private static float asDrawn;
 
     /**
-     * Jost's own line box is 1.445 of its size (ascent 1.07, descent 0.375): {@link #lines} sets the height of a line as
-     * Budgetwise's CSS does, as a multiple of the size.
+     * What the app's sizes are drawn at, as in every Nova app (docs/03): Futura 100's capitals are 0.754 of its size and
+     * Nova's sizes were set for capitals of 0.70 (Jost's), so it is drawn at 92.8% of them; Jost at 1.
      */
-    private static final float FONT_LINE = 1.445f;
+    static float asDrawn(Context c) {
+        if (asDrawn == 0) {
+            Paint p = new Paint();
+            p.setTypeface(uiSemi(c));
+            p.setTextSize(1000);
+            Rect h = new Rect();
+            p.getTextBounds("H", 0, 1, h);
+            asDrawn = h.height() > 735 ? 0.928f : 1f;
+        }
+        return asDrawn;
+    }
 
-    /** Lines {@code k} times the text's size apart (Budgetwise's line-height), for text that wraps. */
+    /** Lines {@code k} times the text's size apart, for text that wants others than its size's own ({@link Ruled#usual}). */
     static void lines(TextView t, float k) {
-        t.setLineSpacing(0, k / FONT_LINE);
+        ((Ruled) t).lines(k);
+    }
+
+    /**
+     * A text of the app's. Its size is in dp, as Nova's type is set to its layout (the phone's own text size would break it), and
+     * its lines are as tall as Budgetwise's and the trip planner's, whatever the font's own: so a card is as tall as theirs.
+     */
+    static class Ruled extends TextView {
+        private Line line; // made when first needed: the first text is set before this class's own fields are
+        private float by, size;
+
+        Ruled(Context c) {
+            super(c);
+            setIncludeFontPadding(false);
+        }
+
+        /** In pixels, the size is as drawn (one measured with the text's own paint); otherwise it's Nova's. */
+        @Override
+        public void setTextSize(int unit, float v) {
+            boolean drawn = unit == android.util.TypedValue.COMPLEX_UNIT_PX;
+            float d = getResources().getDisplayMetrics().density, k = asDrawn(getContext());
+            size = drawn ? v / k : v * d;
+            line().tall = Math.round(size * (by == 0 ? usual(size / d) : by));
+            super.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size * k);
+        }
+
+        /** Lines {@code times} the size. */
+        void lines(float times) {
+            by = times;
+            line().tall = Math.round(size * by);
+            setText(getText());
+        }
+
+        /** How tall its lines are, in sizes: what is read is looser, a label tighter. */
+        float usual(float dp) { return dp > 15 ? 1.25f : dp > 13 ? 1.4f : dp > 11.5f ? 1.2f : 1f; }
+
+        private Line line() {
+            if (line == null) line = new Line();
+            return line;
+        }
+
+        @Override
+        public void setText(CharSequence text, BufferType type) {
+            if (text == null || text.length() == 0) {
+                super.setText(text, type);
+                return;
+            }
+            android.text.SpannableString s = new android.text.SpannableString(text.toString());
+            s.setSpan(line(), 0, s.length(), android.text.Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+            super.setText(s, type);
+        }
+    }
+
+    /** A line of a height of its own, what the font leaves or lacks shared over and under it, as CSS does. */
+    private static final class Line implements android.text.style.LineHeightSpan {
+        int tall;
+
+        @Override
+        public void chooseHeight(CharSequence text, int start, int end, int from, int at, Paint.FontMetricsInt fm) {
+            if (tall <= 0) return;
+            fm.descent += Math.round((tall - (fm.descent - fm.ascent)) / 2f);
+            fm.ascent = fm.descent - tall;
+            fm.top = fm.ascent;
+            fm.bottom = fm.descent;
+        }
     }
 
     private static synchronized void init(Context c) {
         if (uiMedium != null) return;
         Context app = c.getApplicationContext();
-        // Jost, as Budgetwise on the phone (it asks for Futura 100 first, which phones don't have): Regular (400) for what
-        // you read, names and their figures; Medium (500) for kickers, tags, switch words and big figures; Bold (700) for
-        // titles, section heads and what's chosen.
-        Typeface regular = load(app, "fonts/jost-400.ttf", Typeface.create("sans-serif", Typeface.NORMAL));
-        Typeface medium = load(app, "fonts/jost-500.ttf", Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        Typeface bold = load(app, "fonts/jost-700.ttf", Typeface.create("sans-serif", Typeface.BOLD));
-        figures = regular;
+        // Futura 100 where a build adds its files to assets/fonts (it is licensed, so they are never in the repository), else Jost,
+        // Nova's stand-in: Book (400) for what you read, Medium (500) for labels, switches and figures, Bold for a button's words.
+        Typeface regular = load(app, "fonts/futura100-text-400.otf", load(app, "fonts/jost-400.ttf", Typeface.create("sans-serif", Typeface.NORMAL)));
+        Typeface jost = load(app, "fonts/jost-500.ttf", Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        Typeface medium = load(app, "fonts/futura100-text-500.otf", jost);
+        fig = load(app, "fonts/futura100-figures-500.otf", medium);
         uiMedium = regular;
         uiSemi = medium;
-        uiBold = bold;
-        monoMedium = regular;
-        monoSemi = medium;
-        monoBold = bold;
+        uiBold = load(app, "fonts/futura100-700.otf", load(app, "fonts/jost-700.ttf", Typeface.create("sans-serif", Typeface.BOLD)));
     }
 
     private static Typeface load(Context c, String asset, Typeface fallback) {
@@ -170,88 +242,30 @@ final class Theme {
         }
     }
 
+    /** Book (400): what you read, a row's name and its value. */
     static Typeface uiMedium(Context c) { init(c); return uiMedium; }
+    /** Medium (500): labels, switches, tabs, section headings. */
     static Typeface uiSemi(Context c) { init(c); return uiSemi; }
+    /** Bold (700): a button's words. */
     static Typeface uiBold(Context c) { init(c); return uiBold; }
-    static Typeface monoMedium(Context c) { init(c); return monoMedium; }
-    static Typeface monoSemi(Context c) { init(c); return monoSemi; }
-    static Typeface monoBold(Context c) { init(c); return monoBold; }
-    /** Jost Regular (SIL Open Font License, assets/fonts/JOST-OFL.txt): the figure in a row ({@link Ui#value}). */
-    static Typeface figures(Context c) { init(c); return figures; }
+    /** Medium (500, the display cut): figures that stand out. Numbers are never bold. */
+    static Typeface fig(Context c) { init(c); return fig; }
 
     // ---- drawables ----
 
     static float dp(Context c, float v) { return v * c.getResources().getDisplayMetrics().density; }
 
-    /** A line's width: 1 dp, never under one pixel. */
-    private static int line(Context c) {
-        return Math.max(1, Math.round(dp(c, 1)));
-    }
-
-    /**
-     * A plain box with an optional 1 dp line (stroke = 0 for none). Square, as everything in Nova; only a radius of 50 dp
-     * or more (a pill's) is kept.
-     */
-    static GradientDrawable box(Context c, int fill, int stroke, float radiusDp) {
+    /** A flat box with a curve of {@code radiusDp}. */
+    static GradientDrawable box(Context c, int fill, float radiusDp) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
-        g.setCornerRadius(radiusDp >= 50 ? dp(c, radiusDp) : 0);
-        if (stroke != 0) g.setStroke(line(c), stroke);
+        g.setCornerRadius(dp(c, radiusDp));
         return g;
     }
 
-    /** A card: flat #12110F, square, no line round it (the radius is kept for the callers; Nova's corners are square). */
-    static Drawable card(Context c, float radiusDp) {
-        return new Card(0, dp(c, 1), CARD);
-    }
-
-    /** A ring round something round: 1 dp, #5C574E, nothing inside it. */
-    static Drawable ring(Context c) {
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
-        g.setColor(0);
-        g.setStroke(line(c), RING);
-        return g;
-    }
-
-    /** A round button's face: a disc on the ground (#1B1A17), no ring. */
-    static Drawable disc(Context c) {
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
-        g.setColor(GROUND);
-        return g;
-    }
-
-    /** A pill (the floating action): round ends, {@code fill}, and a 1 dp #3A3731 line round it when {@code edged}. */
-    static GradientDrawable pill(Context c, int fill, boolean edged) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(fill);
-        g.setCornerRadius(dp(c, 100));
-        if (edged) g.setStroke(line(c), EDGE);
-        return g;
-    }
-
-    /** A small tag: round ends on #36332D, which shows on a card, no line (its words carry {@code colour}). */
-    static GradientDrawable tag(Context c, int colour) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(CHOSEN);
-        g.setCornerRadius(dp(c, 100));
-        return g;
-    }
-
-    /**
-     * A box to type in: #22201D with a 2 dp #5C574E bar along its foot; while typing, #2B2925 with the bar in clay. No
-     * frame. Square.
-     */
-    static Drawable well(Context c, float radiusDp, boolean active) {
-        GradientDrawable g = new GradientDrawable();
-        GradientDrawable bar = new GradientDrawable();
-        g.setColor(active ? TYPING : RAISED);
-        bar.setColor(active ? CLAY : RING);
-        android.graphics.drawable.LayerDrawable l = new android.graphics.drawable.LayerDrawable(new Drawable[]{g, bar});
-        l.setLayerGravity(1, android.view.Gravity.BOTTOM | android.view.Gravity.FILL_HORIZONTAL);
-        l.setLayerHeight(1, Math.max(2, Math.round(dp(c, 2))));
-        return l;
+    /** A card: flat, Nova's curve, no line round it. */
+    static Drawable card(Context c) {
+        return new Card(dp(c, R), CARD);
     }
 
     /** A card ({@link #card}): a flat fill in its shape. */
@@ -260,7 +274,7 @@ final class Theme {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF box = new RectF();
 
-        Card(float radius, float px, int fill) {
+        Card(float radius, int fill) {
             this.radius = radius;
             paint.setColor(fill);
         }
@@ -277,7 +291,7 @@ final class Theme {
 
         @Override
         public void getOutline(android.graphics.Outline outline) {
-            outline.setRect(getBounds());
+            outline.setRoundRect(getBounds(), radius);
         }
 
         @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
@@ -285,95 +299,30 @@ final class Theme {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
-    /**
-     * The screen's main action, or something that's on: filled in burnt sienna (#8B5333) with ecru words;
-     * pressed, #60402E. Square; a button with words is {@link #button}.
-     */
-    static Drawable lit(Context c, float radiusDp, boolean pressed) {
-        int fill = pressed ? FILL_DOWN : FILL;
-        return box(c, fill, fill, 0);
+    /** A button with words: a pill on the raised ground; held, a step lighter. */
+    static Drawable button(Context c, boolean pressed) {
+        return box(c, pressed ? CHOSEN : RAISED, 22);
     }
 
-    /** A quiet button's fill: the raised ground, which shows on a card and on the page; held, #36332D. */
-    static int darkFill() {
-        return RAISED;
-    }
-
-    /** A quiet button's line: none (kept for the callers). */
-    static int darkEdge() {
-        return 0;
-    }
-
-    /**
-     * A button with words: a pill, on the raised ground or, for the screen's main action, filled in burnt sienna; held, a
-     * step lighter (sienna, darker).
-     */
-    static Drawable button(Context c, boolean lit, boolean pressed) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(lit ? (pressed ? FILL_DOWN : FILL) : (pressed ? CHOSEN : RAISED));
-        g.setCornerRadius(dp(c, 24));
-        return g;
-    }
-
-    /** A button's fill, flat (Nova has no gradients): {@code fill} all over {@code box}. */
-    static android.graphics.Shader crystal(RectF box, int fill) {
-        return new android.graphics.LinearGradient(box.left, box.top, box.right, box.bottom, fill, fill,
-                android.graphics.Shader.TileMode.CLAMP);
-    }
-
-    /** Kept for the callers: lines are even all round in Nova, so these only say the line is there. */
-    static final float[] DARK_RIM = {1f, 1f, 1f, 1f, 1f, 1f, 1f};
-    static final float[] LIT_RIM = DARK_RIM;
-
-    /** A line's colour along its length: in Nova an even 1 px line in {@code colour}, as strong as the strongest of {@code alphas}. */
-    static android.graphics.Shader glassEdge(RectF box, int colour, float[] alphas) {
-        float a = 0;
-        for (float x : alphas) a = Math.max(a, x);
-        int c = Scene.alpha(colour, Math.min(1f, a));
-        return new android.graphics.LinearGradient(box.left, box.top, box.right, box.bottom, c, c,
-                android.graphics.Shader.TileMode.CLAMP);
-    }
-
-    /** Something that's off (a chip): on the raised ground, no line; held, #36332D. Square; a button with words is {@link #button}. */
-    static Drawable dark(Context c, float radiusDp, boolean pressed) {
-        return box(c, pressed ? CHOSEN : darkFill(), 0, 0);
-    }
-
-    /** A TextView in Jost, at the size it's given (Budgetwise's sizes). No fringe, no glow. */
-    static class FringeText extends TextView {
+    /** Words ({@link Ruled}). No fringe, no glow. */
+    static class FringeText extends Ruled {
         FringeText(Context c) {
             super(c);
         }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            Lens.text(this, canvas);
-            super.onDraw(canvas);
-        }
     }
 
-    /** Figures: plain ink, tabular (the name is from when they were polished silver). */
-    static class Chrome extends TextView {
+    /** Figures: plain ink, tabular, never letter-spaced (the name is from when they were polished silver). */
+    static class Chrome extends Ruled {
         Chrome(Context c) {
             super(c);
             setFontFeatureSettings("tnum");
         }
-    }
-
-    /** An input in Jost, as {@link FringeText}. */
-    static class FringeEdit extends android.widget.EditText {
-        FringeEdit(Context c) {
-            super(c);
-        }
 
         @Override
-        protected void onDraw(Canvas canvas) {
-            Lens.text(this, canvas);
-            super.onDraw(canvas);
-        }
+        float usual(float dp) { return dp > 17 ? 1f : 1.2f; }
     }
 
-    /** Small label (a kicker): Medium capitals, 12, spaced +0.08em, as Budgetwise's. */
+    /** Small label (a kicker): Medium capitals, 12, spaced +0.08em. */
     static void label(Context c, TextView t) {
         t.setAllCaps(true);
         t.setTypeface(uiSemi(c));
@@ -390,18 +339,20 @@ final class Theme {
 
     /**
      * A number's tile coming in, as the display's start-up: its fill fades up in {@code ms}, starting {@code delayMs}
-     * after it was made. Square, no frame. Made just after a touch, it's squeezed to end by {@link #SETTLED} after that
+     * after it was made. Made just after a touch, it's squeezed to end by {@link #SETTLED} after that
      * touch, however long the screen took to build.
      */
     static final class Frame extends Drawable {
-        private final Paint fill = new Paint();
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final int colour;
+        private final float radius;
         private final long born = android.os.SystemClock.uptimeMillis();
         private final long start, end;
         private final android.animation.TimeInterpolator ease = ease();
 
-        Frame(int colour, long delayMs, long ms) {
+        Frame(int colour, float radius, long delayMs, long ms) {
             this.colour = colour;
+            this.radius = radius;
             long delay = Math.max(0, delayMs), length = Math.max(1, ms);
             long limit = touchedAt + SETTLED - 50, left = limit - born;
             if (touchedAt >= 0 && born - touchedAt < SETTLED && delay + length > left) { // squeeze it into what's left
@@ -420,7 +371,7 @@ final class Theme {
             float t = (android.os.SystemClock.uptimeMillis() - start) / (float) (end - start);
             float shown = t >= 1f ? 1f : t <= 0f ? 0f : ease.getInterpolation(t);
             fill.setColor(Scene.alpha(colour, shown));
-            canvas.drawRect(b, fill);
+            canvas.drawRoundRect(b.left, b.top, b.right, b.bottom, radius, radius, fill);
             if (t < 1f) invalidateSelf();
         }
 

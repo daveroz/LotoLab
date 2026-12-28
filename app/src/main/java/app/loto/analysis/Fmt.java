@@ -57,6 +57,11 @@ final class Fmt {
         return DAYS_EN[d.getDayOfWeek().getValue() - 1] + " " + d.getDayOfMonth() + " " + MONTHS_EN[d.getMonthValue() - 1];
     }
 
+    /** "Tue 17 Nov" / "mar 17 nov". */
+    static String dayMonthShort(LocalDate d) {
+        return dayShort(d.getDayOfWeek().getValue() - 1) + " " + d.getDayOfMonth() + " " + monthShort(d.getMonthValue());
+    }
+
     /** dayMonth for the middle of a sentence: "Tuesday 17 November" / "martes 17 de noviembre". */
     static String dayMonthInline(LocalDate d) {
         if (T.es) return DAYS_ES[d.getDayOfWeek().getValue() - 1] + " " + d.getDayOfMonth() + " de " + MONTHS_ES[d.getMonthValue() - 1];

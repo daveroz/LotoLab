@@ -87,7 +87,7 @@ public class LaunchTest {
         View root = a.getWindow().getDecorView();
         assertTrue(lottery + " tab " + tab + " shows nothing", textCount(root) > 3);
         String all = text(root);
-        assertFalse(lottery + " tab " + tab + " failed: " + all, all.contains(T.t("SOMETHING WENT WRONG")));
+        assertFalse(lottery + " tab " + tab + " failed: " + all, all.contains(T.t("Something went wrong")));
     }
 
     /** Waits for the background work to finish (the loading card to go), then for the main thread. */

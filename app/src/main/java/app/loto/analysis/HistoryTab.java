@@ -1,6 +1,5 @@
 package app.loto.analysis;
 
-import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -14,7 +13,7 @@ import java.util.TreeMap;
 
 /**
  * Every stored result by date, with its weekday and time, each with its randomness audit (ordinary or unusual, and
- * why). Then how much history is stored and where it comes from.
+ * why). Over them, how much history is stored; under them, where it comes from.
  */
 final class HistoryTab {
     private HistoryTab() {}
@@ -51,44 +50,43 @@ final class HistoryTab {
         return o;
     }
 
+    /** How much is stored of this draw, since when, and when it plays: on the picture. */
+    static void lead(MainActivity a, LinearLayout at, MainActivity.Sel s) {
+        Ui ui = a.ui;
+        Game g = s.games.get(0);
+        int n = s.h.size(g);
+        LinearLayout c = ui.lead(at, T.t("Results stored"), n == 0 ? null : T.f("since %s", Fmt.shortDate(s.h.first(g))), Theme.TEXT_SOFT);
+        c.addView(ui.count(ui.chrome("", Ui.TOTAL), "draws:" + g.id, n, v -> Fmt.num(Math.rint(v))), ui.matchWrap(8));
+        c.addView(ui.note(g.scheduleText()), ui.matchWrap(8));
+        LocalDate missing = SummaryTab.missing(s.h, g, java.time.ZonedDateTime.now(MainActivity.BOGOTA));
+        if (missing != null) {
+            TextView t = ui.note(T.f("Result of %s missing; checking again soon.", Fmt.dayMonthInline(missing)));
+            t.setTextColor(Theme.AMBER);
+            c.addView(t, ui.matchWrap(8));
+        }
+    }
+
     static void show(MainActivity a, LinearLayout body, MainActivity.Sel s, Object data) {
         Out o = (Out) data;
         Ui ui = a.ui;
 
-        // ---- the draws, a row a day, hairlines between ----
-        LinearLayout res = ui.listCard(body, T.t("HISTORY"), null);
-        LinearLayout scope = ui.listRow(res, true);
-        LinearLayout sc = ui.vbox();
-        TextView what = ui.text(MainActivity.scope(s), 15, Theme.uiMedium(a), Theme.TEXT_SOFT);
-        Theme.lines(what, 1.3f);
-        sc.addView(what);
-        for (Game g : s.games) {
-            TextView sch = ui.note(T.f("%s plays %s", g.name, g.scheduleText()));
-            sch.setPadding(0, ui.dp(4), 0, 0);
-            sc.addView(sch);
-        }
-        scope.addView(sc, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        if (o.days.isEmpty()) {
-            LinearLayout none = ui.listRow(res, false);
-            none.addView(ui.body(T.t("No results stored for this selection.")));
-        }
-        boolean several = s.games.size() > 1;
+        // ---- the draws, a row a day, hairlines between; the year where it isn't this one ----
+        LinearLayout res = ui.listCard(body, null, null);
+        ((LinearLayout.LayoutParams) res.getLayoutParams()).topMargin = ui.dp(16);
+        if (o.days.isEmpty()) ui.listRow(res, true).addView(ui.body(T.t("No results stored for this selection.")));
+        int year = LocalDate.now(MainActivity.BOGOTA).getYear();
+        boolean first = true;
         for (LocalDate day : o.days.keySet()) {
             for (Draw d : o.days.get(day)) {
-                // the day (16) over its time (13) with the draw's audit at its end, then the numbers
-                LinearLayout row = ui.listRow(res, false);
+                LinearLayout row = ui.listRow(res, first);
+                first = false;
                 LinearLayout block = ui.vbox();
-                int time = d.game.usualTime(day);
-                block.addView(ui.text(Fmt.dayHeading(day), Ui.NAME, Theme.uiMedium(a), Theme.TEXT));
-                LinearLayout when = ui.hbox();
-                when.setGravity(Gravity.CENTER_VERTICAL);
-                String sub = (several ? d.game.shortName() + " · " : "") + (time >= 0 ? Fmt.time(time) : d.game.slot.label())
-                        + (d.drawNo.isEmpty() ? "" : " · #" + d.drawNo);
-                when.addView(ui.note(sub), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                TextView when = ui.text(day.getYear() == year ? Fmt.dayMonth(day) : Fmt.dayHeading(day), Ui.NAME, Theme.uiMedium(a), Theme.TEXT);
                 Randomness.DrawScore ds = o.audits.get(key(d));
-                if (ds != null) when.addView(ui.tag(T.f("%s · %d", ds.label(), ds.score), SummaryTab.auditColor(ds.score)), ui.wrap(10));
-                block.addView(when, ui.matchWrap(4));
-                block.addView(ui.balls(d.game, d.nums, d.extra, Ui.NUM_S), ui.matchWrap(12));
+                TextView audit = ui.text(ds == null ? "" : ds.label() + " · " + ds.score, Ui.NOTE, Theme.uiMedium(a),
+                        ds == null ? 0 : SummaryTab.auditColor(ds.score));
+                block.addView(ui.ends(when, audit), ui.matchWrap(0));
+                block.addView(ui.balls(d.game, d.nums, d.extra, Ui.NUM_S), ui.matchWrap(10));
                 if (ds != null && ds.score < 50) block.addView(ui.note(String.join(" ", ds.reasons)), ui.matchWrap(10));
                 row.addView(block, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             }
@@ -101,40 +99,18 @@ final class HistoryTab {
         }
         if (!o.days.isEmpty()) {
             Game g0 = s.games.get(0);
-            String key = g0.digits() ? T.t("The brown tile is the quinta (fifth digit), where it was published.")
-                    : g0.extraMax > 0 ? T.t("The brown tile is the superbalota.") : null;
+            String key = g0.digits() ? T.t("The coloured tile is the quinta (fifth digit), where it was published.")
+                    : g0.extraMax > 0 ? T.t("The coloured tile is the superbalota.") : null;
             String audit = T.t("Audit: how ordinary each draw is, from 100 (completely typical) down; unusual draws are "
                     + "expected now and then (about 3 in 100 fair draws score below 10).");
             ui.hint(body, key == null ? audit : key + " " + audit);
         }
 
-        // ---- coverage ----
-        LinearLayout cov = ui.card(body, T.t("HISTORY STORED"));
-        boolean firstGame = true;
-        java.time.ZonedDateTime now = java.time.ZonedDateTime.now(MainActivity.BOGOTA);
-        for (Game g : Game.of(s.lottery)) {
-            int n = s.h.size(g);
-            LocalDate missing = SummaryTab.missing(s.h, g, now);
-            if (!firstGame) cov.addView(ui.hairline(0));
-            firstGame = false;
-            TextView stored = ui.count(ui.value("", missing != null ? Theme.AMBER : Theme.TEXT), "draws:" + g.id, n,
-                    v -> T.f("%s draws", Fmt.num(Math.rint(v))));
-            cov.addView(ui.kv(g.name, stored,
-                    n == 0 ? T.t("None yet.") : Fmt.shortDate(s.h.first(g)) + " – " + Fmt.shortDate(s.h.last(g)) + " · " + g.source
-                            + (missing != null ? " · " + T.f("missing the result of %s", Fmt.dayMonthInline(missing)) : "")));
-        }
-        long at = Data.sp(a).getLong("fetchAt", 0);
-        TextView up = ui.note(at == 0 ? T.t("Not refreshed yet on this phone.") : T.f("Last refresh: %s.", SummaryTab.when(at)));
-        if (at == 0 || System.currentTimeMillis() - at > 6 * 3600_000L) up.setTextColor(Theme.AMBER);
-        cov.addView(ui.divider());
-        cov.addView(up);
-        ui.hint(body, T.t("Bundled with the app, completed from the repository's copy (updated twice a day) and from "
-                + "the sites below each time the app refreshes. Results are only ever added, never removed."));
-
         // ---- sources ----
         String log = Data.sp(a).getString("fetchLog", "");
         if (!log.isEmpty()) {
-            LinearLayout src = ui.listCard(body, T.t("LAST REFRESH"), null);
+            long at = Data.sp(a).getLong("fetchAt", 0);
+            LinearLayout src = ui.listCard(body, T.t("Last refresh"), at == 0 ? null : SummaryTab.when(at));
             boolean firstSource = true;
             for (String line : log.split("\n")) {
                 String[] f = line.split("\t", -1);
@@ -146,5 +122,7 @@ final class HistoryTab {
                 row.addView(st, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             }
         }
+        ui.hint(body, T.t("Bundled with the app, completed from the repository's copy (updated twice a day) and from "
+                + "the sites above each time the app refreshes. Results are only ever added, never removed."));
     }
 }

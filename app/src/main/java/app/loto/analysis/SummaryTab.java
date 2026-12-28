@@ -4,8 +4,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.os.Build;
 import android.provider.Settings;
-import android.view.Gravity;
-import android.view.ViewGroup;
+import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -34,7 +33,6 @@ final class SummaryTab {
         /** The latest scheduled draw whose result should be out by now but isn't stored. */
         LocalDate missing;
         Recommender.Rec rec;
-        long generatedAt;
     }
 
     static final class Out {
@@ -44,7 +42,17 @@ final class SummaryTab {
         boolean stale;
     }
 
+    /** The first card's: the latest result and what there is to say about it, quick to work out. */
+    static Object lead(MainActivity.Sel s) {
+        return latest(s, false);
+    }
+
+    /** The rest's: the same, with today's recommendation. */
     static Object compute(MainActivity.Sel s) {
+        return latest(s, true);
+    }
+
+    private static Out latest(MainActivity.Sel s, boolean recommend) {
         Out o = new Out();
         ZonedDateTime now = ZonedDateTime.now(MainActivity.BOGOTA);
         o.fetchAt = s.fetchAt;
@@ -79,11 +87,11 @@ final class SummaryTab {
                 }
             }
             if (!l.awaiting) l.missing = missing(s.h, g, now);
-            if (full.size() >= Recommender.WARMUP) {
+            if (recommend && full.size() >= Recommender.WARMUP) {
                 // always a draw still to come, so the recommendation can be played
                 LocalDate target = l.nextDate != null ? l.nextDate : now.toLocalDate();
                 l.rec = Recommender.recommend(full, target, true);
-                l.generatedAt = s.ctx == null ? System.currentTimeMillis() : Data.logRec(s.ctx, l.rec, System.currentTimeMillis());
+                if (s.ctx != null) Data.logRec(s.ctx, l.rec, System.currentTimeMillis());
             }
             o.latest.add(l);
         }
@@ -131,19 +139,19 @@ final class SummaryTab {
         return Theme.AMBER;
     }
 
-    /** "Evens 2 · Odds 2 · Sum 12 · Pata 20": the figures of a result in one line. */
-    static String figures(Game g, int[] nums, int extra) {
+    /** Evens, odds, sum and, for four digits, la pata: the figures of a result, each with its name. */
+    static String[][] figures(Game g, int[] nums) {
         int ev = 0, sum = 0;
         for (int v : nums) {
             sum += v;
             if (v % 2 == 0) ev++;
         }
-        String s = T.f("Evens %d · Odds %d · Sum %d", ev, nums.length - ev, sum);
-        if (g.digits()) {
-            s += " · " + T.f("Pata %d%d", nums[nums.length - 2], nums[nums.length - 1]);
-            if (extra >= 0) s += " · " + T.f("Quinta %d", extra);
-        }
-        return s;
+        List<String[]> out = new ArrayList<>();
+        out.add(new String[]{T.t("Evens"), String.valueOf(ev)});
+        out.add(new String[]{T.t("Odds"), String.valueOf(nums.length - ev)});
+        out.add(new String[]{T.t("Sum"), String.valueOf(sum)});
+        if (g.digits()) out.add(new String[]{T.t("Pata"), "" + nums[nums.length - 2] + nums[nums.length - 1]});
+        return out.toArray(new String[0][]);
     }
 
     static String when(long millis) {
@@ -166,94 +174,71 @@ final class SummaryTab {
 
     // ------------------------------------------------------------------ display
 
-    static void show(MainActivity a, LinearLayout body, MainActivity.Sel s, Object data) {
+    /** The latest result, on the picture: when it was drawn, how ordinary it is, its numbers and their figures. */
+    static void lead(MainActivity a, LinearLayout at, MainActivity.Sel s, Object data) {
         Out o = (Out) data;
         Ui ui = a.ui;
-        boolean single = o.latest.size() == 1;
-
-        // ---- latest result ----
-        LinearLayout lc = ui.card(body, single ? T.t("LATEST RESULT") : T.t("LATEST RESULTS"));
-        boolean first = true;
-        for (Latest l : o.latest) {
-            if (!first) lc.addView(ui.divider());
-            first = false;
-            LinearLayout head = ui.hbox();
-            head.setGravity(Gravity.CENTER_VERTICAL);
-            head.addView(ui.text(l.game.name, Ui.NAME, Theme.uiMedium(a), Theme.TEXT),
-                    new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            if (l.audit != null) head.addView(ui.tag(T.f("%s · %d/100", l.audit.label(), l.audit.score), auditColor(l.audit.score)));
-            lc.addView(head);
-            if (l.draw == null) {
-                lc.addView(ui.body(T.t("No results stored yet.")));
-                continue;
-            }
+        Latest l = o.latest.get(0);
+        LinearLayout c;
+        if (l.draw == null) {
+            c = ui.lead(at, T.t("Latest result"), null, 0);
+            c.addView(ui.body(T.t("No results stored yet.")), ui.matchWrap(8));
+        } else {
             int time = l.game.usualTime(l.draw.date);
-            TextView w = ui.note(Fmt.dayHeading(l.draw.date) + (time >= 0 ? " · " + Fmt.time(time) : ""));
-            w.setPadding(0, ui.dp(4), 0, ui.dp(14));
-            lc.addView(w);
-            lc.addView(ui.ballsTraced(l.game, l.draw.nums, l.draw.extra, single ? Ui.NUM_L : Ui.NUM_M));
-            TextView fig = figuresLine(ui, figures(l.game, l.draw.nums, l.draw.extra));
-            lc.addView(fig);
-            String next = l.awaiting ? T.f("Today's %s draw: result soon.", Fmt.time(l.awaitingTime))
-                    : l.nextDate != null ? T.f("Next draw: %s · %s (%s)", Fmt.dayMonthInline(l.nextDate), Fmt.time(l.nextTime), inTime(l.minutesToNext))
-                    : T.t("No draw scheduled in the next week.");
-            TextView nx = ui.note(next);
-            nx.setTextColor(l.awaiting ? Theme.key() : Theme.MUTED); // live: in the light
-            nx.setPadding(0, ui.dp(4), 0, 0);
-            lc.addView(ui.divider());
-            lc.addView(nx);
-            if (l.missing != null) warn(a, lc, T.f("Result of %s missing; checking again soon.", Fmt.dayMonthInline(l.missing)));
+            c = ui.lead(at, Fmt.dayMonthShort(l.draw.date) + (time >= 0 ? " · " + Fmt.time(time) : ""),
+                    l.audit == null ? null : l.audit.label() + " · " + l.audit.score, l.audit == null ? 0 : auditColor(l.audit.score));
+            c.addView(ui.ballsTraced(l.game, l.draw.nums, l.draw.extra, Ui.NUM_L), ui.matchWrap(12));
+            c.addView(ui.figures(figures(l.game, l.draw.nums)), ui.matchWrap(16));
         }
-        // only say something about the data when something is wrong with it
-        if (o.fetchAt == 0) warn(a, lc, T.t("Not updated yet: showing the bundled history."));
-        else if (o.stale) warn(a, lc, T.f("Last updated %s.", when(o.fetchAt)));
-        if (o.failedSources > 0) warn(a, lc, T.f("%d source(s) didn't answer (see History).", o.failedSources));
-
-        // ---- today's recommendation ----
-        for (Latest l : o.latest) if (l.rec != null && l.rec.nums != null) recCard(a, body, l, single);
-
-        if (s.games.get(0).digits()) prizes(a, body, s);
-        notifications(a, body, s);
+        // only what needs a look: a result due, one missing, old data
+        if (l.awaiting) warn(a, c, T.f("Today's %s draw: result soon.", Fmt.time(l.awaitingTime)));
+        if (l.missing != null) warn(a, c, T.f("Result of %s missing; checking again soon.", Fmt.dayMonthInline(l.missing)));
+        if (o.fetchAt == 0) warn(a, c, T.t("Not updated yet: showing the bundled history."));
+        else if (o.stale) warn(a, c, T.f("Last updated %s.", when(o.fetchAt)));
+        if (o.failedSources > 0) warn(a, c, T.f("%d source(s) didn't answer (see History).", o.failedSources));
     }
 
-    /** A result's figures in one line ("Evens 2 · Odds 2 · Sum 12 · Pata 20"): 13, soft, as Budgetwise's notes. */
-    private static TextView figuresLine(Ui ui, String s) {
-        TextView fig = ui.text(Ui.keep(s), Ui.NOTE, Theme.monoMedium(ui.a), Theme.TEXT_SOFT);
-        Theme.lines(fig, 1.4f);
-        fig.setPadding(0, ui.dp(14), 0, 0);
-        return fig;
+    static void show(MainActivity a, LinearLayout body, MainActivity.Sel s, Object data) {
+        Out o = (Out) data;
+        Latest l = o.latest.get(0);
+        next(a, body, l);
+        if (s.games.get(0).digits()) prizes(a, body, s);
+        notifications(a, body, s);
     }
 
     private static void warn(MainActivity a, LinearLayout c, String text) {
         TextView t = a.ui.note(text);
         t.setTextColor(Theme.AMBER);
-        t.setPadding(0, a.ui.dp(8), 0, 0);
-        c.addView(t);
+        c.addView(t, a.ui.matchWrap(12));
     }
 
-    private static void recCard(MainActivity a, LinearLayout body, Latest l, boolean single) {
+    /** The next draw: when it is, and today's recommendation for it. */
+    private static void next(MainActivity a, LinearLayout body, Latest l) {
         Ui ui = a.ui;
         Recommender.Rec r = l.rec;
-        Game g = l.game;
-        LinearLayout c = ui.card(body, single ? T.t("TODAY'S RECOMMENDATION") : T.f("RECOMMENDATION · %s", g.shortName().toUpperCase(T.L)));
-        int t = r.target == null ? -1 : g.timeOn(r.target);
-        if (r.target != null) c.addView(ui.note(T.f("For %s", Fmt.dayMonthInline(r.target) + (t >= 0 ? " · " + Fmt.time(t) : ""))));
-        c.addView(ui.balls(g, r.nums, r.extra, single ? Ui.NUM_L : Ui.NUM_M), ui.matchWrap(14));
-        c.addView(figuresLine(ui, figures(g, r.nums, -1)));
-        c.addView(ui.divider());
+        LinearLayout c = ui.card(body, T.t("Next draw"), l.nextDate == null ? null : inTime(l.minutesToNext));
+        c.addView(ui.text(l.nextDate == null ? T.t("No draw scheduled in the next week.")
+                : Fmt.dayMonth(l.nextDate) + "\u00A0· " + Fmt.time(l.nextTime).replace(' ', '\u00A0'), Ui.NAME, Theme.uiMedium(a), Theme.TEXT));
+        if (r == null || r.nums == null) return;
+        c.addView(ui.note(T.f("Today's recommendation, by the %s model", r.model.shortTitle())), ui.matchWrap(4));
+        c.addView(ui.balls(l.game, r.nums, r.extra, Ui.NUM_L), ui.matchWrap(12));
+        c.addView(ui.figures(figures(l.game, r.nums)), ui.matchWrap(16));
+        View line = ui.divider();
+        ((LinearLayout.LayoutParams) line.getLayoutParams()).topMargin = ui.dp(16);
+        ((LinearLayout.LayoutParams) line.getLayoutParams()).bottomMargin = 0;
+        c.addView(line);
         TextView odds = ui.value(Combi.oneIn(r.theoryP), Theme.TEXT);
-        if (r.theoryP > 0 && 1 / r.theoryP >= 10) ui.count(odds, "odds:" + g.id, 1 / r.theoryP, Combi::oneInCount);
-        c.addView(ui.kv(T.t("Probability"), odds,
-                r.advantage ? T.t("The model beats chance in the tests (see Stats).") : T.t("Same as any other number: no model beats chance.")),
-                ui.matchWrap(0));
-        TextView by = ui.text(T.f("%s · %s", r.model.shortTitle(), when(l.generatedAt)), Ui.SMALL, Theme.uiMedium(a), Theme.MUTED);
-        c.addView(by, ui.matchWrap(6));
+        if (r.theoryP > 0 && 1 / r.theoryP >= 10) ui.count(odds, "odds:" + l.game.id, 1 / r.theoryP, Combi::oneInCount);
+        LinearLayout p = ui.kv(T.t("Probability"), odds,
+                r.advantage ? T.t("The model beats chance in the tests (see Stats).") : T.t("Same as any other number: no model beats chance."));
+        p.setPadding(0, ui.dp(12), 0, 0);
+        c.addView(p, ui.matchWrap(0));
     }
 
     /** El Dorado: what each bet wins, net, for the amount chosen. */
     private static void prizes(MainActivity a, LinearLayout body, MainActivity.Sel s) {
         Ui ui = a.ui;
-        LinearLayout c = ui.card(body, T.t("WHAT YOU WIN"));
+        LinearLayout c = ui.card(body, T.t("What you win"));
         // the five amounts in a segmented control across the card
         final double[] amounts = {200, 500, 1000, 2000, 5000};
         String[] labels = new String[amounts.length];
@@ -281,7 +266,9 @@ final class SummaryTab {
             won[k] = ui.count(ui.value("", Theme.TEXT), "prize:" + bets[k], Prizes.payout(bets[k], s.checkWager, year).net, cop);
             list.addView(ui.kv(bets[k].label(), won[k], null));
         }
-        c.addView(list, ui.matchWrap(10));
+        list.setPadding(0, 0, 0, ui.dp(4));
+        c.setPadding(ui.dp(16), ui.dp(16), ui.dp(16), 0);
+        c.addView(list, ui.matchWrap(4));
         ui.hint(body, T.t("Net prize, after withholding where it applies."));
     }
 
@@ -293,7 +280,7 @@ final class SummaryTab {
     private static void notifications(MainActivity a, LinearLayout body, MainActivity.Sel s) {
         boolean wanted = Notifier.enabled(a, s.lottery);
         boolean allowed = Notifier.allowed(a);
-        a.ui.switchRow(body, T.t("NOTIFICATIONS"), T.f("%s results", s.lottery), wanted && allowed, v -> {
+        a.ui.switchRow(body, T.t("Notifications"), T.f("%s results", s.lottery), wanted && allowed, v -> {
             boolean on = !(wanted && allowed);
             Notifier.setEnabled(a, s.lottery, on);
             if (on && !allowed) {

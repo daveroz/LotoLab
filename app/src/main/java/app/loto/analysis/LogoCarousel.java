@@ -89,7 +89,7 @@ final class LogoCarousel extends View {
 
     @Override
     protected void onMeasure(int w, int h) {
-        setMeasuredDimension(MeasureSpec.getSize(w), Math.round(124 * d));
+        setMeasuredDimension(MeasureSpec.getSize(w), Math.round(108 * d));
     }
 
     private int wrap(int i) {
@@ -97,11 +97,11 @@ final class LogoCarousel extends View {
         return ((i % n) + n) % n;
     }
 
-    /** The logo's box at full size: two thirds of the width, at most 280dp wide and 88dp tall. */
+    /** The logo's box at full size: two thirds of the width, at most 280dp wide and 80dp tall. */
     private float[] box(int i) {
         float w = Math.min(getWidth() * 0.66f, 280 * d), h = w / aspect[i];
-        if (h > 88 * d) {
-            h = 88 * d;
+        if (h > 80 * d) {
+            h = 80 * d;
             w = h * aspect[i];
         }
         return new float[]{w, h};
@@ -109,7 +109,7 @@ final class LogoCarousel extends View {
 
     @Override
     protected void onDraw(Canvas c) {
-        float w = getWidth(), cx = w / 2, cy = 54 * d;
+        float w = getWidth(), cx = w / 2, cy = 44 * d;
         float spacing = w * 0.6f;
         int near = wrap(index - Math.round(offset));
         int[] order = {-2, 2, -1, 1, 0};
@@ -131,7 +131,7 @@ final class LogoCarousel extends View {
         float dy = getHeight() - 8 * d, gap = 12 * d, x0 = cx - gap * (names.length - 1) / 2;
         for (int i = 0; i < names.length; i++) {
             boolean on = i == near;
-            dot.setColor(on ? Theme.CLAY : Theme.RING); // square, as Nova's dots
+            dot.setColor(on ? Theme.TEXT : Scene.alpha(Theme.TEXT, 0.35f)); // square, as Nova's dots
             float r = (on ? 3f : 2.5f) * d, x = x0 + gap * i;
             c.drawRect(x - r, dy - r, x + r, dy + r, dot);
         }
