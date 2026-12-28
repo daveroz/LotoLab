@@ -214,7 +214,10 @@ violet and sand (`Theme.java`), with their sizes, spacing and curve.
 - **Haptics**: tabs, buttons and rows that open tick (`CONTEXT_CLICK`); a switch's choice moving and the carousel
   landing on another lottery tick as a segment (`SEGMENT_TICK` on Android 14 and up), following the phone's own
   touch-feedback setting.
-- **Type** is Jost (SIL Open Font License, `app/src/main/assets/fonts/JOST-OFL.txt`), Nova's stand-in for Futura 100, in Nova's sizes
+- **Type** is Futura 100 in its four cuts, as in every Nova app, drawn at 92.8% so its capitals are as tall as Jost's. It is a licensed
+  face, so its files are never in the repository: `.github/futura100.tar.enc` holds them locked with AES-256, and the build unlocks
+  them into `app/src/main/assets/fonts` with the `FUTURA100_KEY` secret (the same as the other apps'). A build without it shows Jost
+  (SIL Open Font License, `app/src/main/assets/fonts/JOST-OFL.txt`). Either is in Nova's sizes
   and no others: a card's main figure 34 (smaller only where it wouldn't fit), a row's name and its value 16, what explains them 14,
   what names them 12, tabs and a chart's heads 11. Regular for what you read, Medium for labels, switches and figures, Bold for a
   button's words; numbers are never bold. Sizes are in dp, as the type is set to its layout, and lines are as tall as in the other

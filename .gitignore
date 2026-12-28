@@ -4,3 +4,5 @@ local.properties
 .idea/
 *.iml
 __pycache__/
+# Futura 100 is licensed: only .github/futura100.tar.enc is committed; the build unlocks the cuts here
+app/src/main/assets/fonts/futura100-*
