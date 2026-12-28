@@ -85,12 +85,10 @@ logos are drawn in flat ink (#E9E0D0), as Nova's figures; multicolour ones are m
 black to ink.
 
 ## The app icon
-Since 3.0, in Nova 2's app icon family (the `Nova_Visuals` repository's `tools/app_icon.py`, copied to
-`scripts/app_icon.py`): a lab's flask drawn in one white line (3.2 dp, square ends and mitred corners), its lip at the
-mouth, with a lottery ball inside: the draws, studied. It stands on the family's light in purple. Before 3.1 it was a
-ball with a 7 on it. The same grid, line and
-light as the trip planner's, SAB Monitor's, Fuji Remote's, Worldly's and the TV launcher's icons; only the mark and
-the colour differ. `python3 scripts/make_icon.py` (numpy and Pillow) writes the adaptive icon's two layers
+A four-leaf clover, for luck, since 4.1: one solid mark, leaning a little, its short stem behind the leaves, pale sand at the upper
+right to violet at the lower left, on the page's near-black violet with faint lines like the silk's folds. It follows Nova's rules
+for an app with a ground of its own (`Nova_Visuals`, app icons), as Budgetwise's wallet and the trip planner's carry-on do.
+`python3 scripts/icon.py` (numpy, Pillow and shapely) writes the adaptive icon's two layers
 (`mipmap-*dpi/ic_launcher_{background,foreground}.webp`), the silhouette for themed icons
 (`drawable/ic_launcher_monochrome.xml`) and the master picture (`assets/icon.webp`).
 
