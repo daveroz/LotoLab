@@ -21,7 +21,7 @@ final class Segmented extends LinearLayout {
     interface Listener { void picked(int index); }
 
     /** Chosen and not chosen, as the tab bar uses them: the accent and label. (The switch's own chosen word is ecru.) */
-    static final int ON = 0xFFA296AD, OFF = 0xFF9C958A;
+    static final int ON = 0xFFB5A18A, OFF = 0xFF9C958A;
     private static final int WORD = 0xFFE9E0D0, GROUND = Theme.GROUND;
     static final int CHOSEN = Theme.PICKED;
     /** How long the word's colour and the cell's ground take to change, as on the web (ms). */

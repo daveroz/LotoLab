@@ -14,7 +14,7 @@ import android.graphics.Shader;
 import android.os.Build;
 
 /**
- * The app's picture: silk in long folds falling side by side, clay where they catch the light, swaying where they are, each at
+ * The app's picture: silk in long folds falling side by side, sand where they catch the light, swaying where they are, each at
  * its own pace, so it never repeats; over it a grain that lives as a film's does, new grains all the time, each fading into the
  * next. The same silk as Budgetwise's and the trip planner's (their js/light.js), in LotoLab's colours.
  * It is alive on Android 13 and later, drawn by the graphics chip; before that, or with the phone's animations off, it is the still
@@ -80,7 +80,7 @@ final class Silk {
                 + "}"
                 + "half4 main(float2 xy) {"
                 + "  float2 at = floor(xy) + .5, q = at * 390. / wide;"
-                + "  float3 c = float3(ramp.eval(float2(.5 + 255. * clamp(silk(q), 0., 1.), .5)).rgb) * (.66 + .34 * smoothstep(14., 50., q.y)) * (.62 + .38 * smoothstep(110., 190., q.y));" // quieter behind the clock and the logo
+                + "  float3 c = float3(ramp.eval(float2(.5 + 255. * clamp(silk(q), 0., 1.), .5)).rgb) * (.66 + .34 * smoothstep(14., 50., q.y)) * (.52 + .48 * smoothstep(110., 190., q.y));" // quieter behind the clock and the logo
                 // the grain: strongest midway, faint in the dark
                 + "  float n = floor(grain), k = smoothstep(0., 1., grain - n);"
                 + "  float g = mix(bell(at, mod(n, 300.)), bell(at, mod(n + 1., 300.)), k) / sqrt(k * k + (1. - k) * (1. - k));"

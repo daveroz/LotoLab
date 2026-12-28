@@ -1,4 +1,4 @@
-"""Draws the app's picture: silk falling in long folds, grainy, out of near black, the accent where they catch the light.
+"""Draws the app's picture: silk falling in long folds, grainy, out of near black and violet, sand where they catch the light.
 
     python3 scripts/light.py            (needs numpy and Pillow)
 
@@ -14,7 +14,7 @@ from PIL import Image
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'app/src/main/res/drawable-nodpi')
 K = 3                        # pixels to each of its units (a phone's px)
-HEAT = [(0, '#060805'), (.18, '#12190F'), (.34, '#34472F'), (.5, '#6F846D'), (.62, '#A296AD'), (.75, '#EEE9F1'), (.9, '#665B72'), (1, '#1B1820')]
+HEAT = [(0, '#070609'), (.18, '#15131F'), (.34, '#38325A'), (.5, '#6E6590'), (.62, '#B5A18A'), (.75, '#F3EBDD'), (.9, '#6F5D44'), (1, '#1E1911')]
 MOMENT = 20                  # of the silk's time, in seconds: one that looks well still
 rng = np.random.default_rng(4)
 
@@ -62,7 +62,7 @@ def ground():
         d = (ry - (i + .35 * (own - .5)) * 118 - 20 * (np.sin(a) + .8 * np.sin(b))) / np.sqrt(1 + lean ** 2)
         on = .42 + .58 * (.5 + .5 * np.sin(rx * .0105 + 4 * g + 1.9 * i + t * .17))
         v = np.maximum(v, (.5 + .16 * g) * on * np.where(d > 0, np.exp(-(np.abs(d) / (30 * (.8 + .5 * own))) ** 1.7), np.exp(-(np.abs(d) / (62 * (.8 + .5 * g))) ** 1.4)))
-    save('ground.webp', ramp(.10 + .92 * v, HEAT) * ((.66 + .34 * ease(y, 14, 50)) * (.62 + .38 * ease(y, 110, 190)))[..., None])            # quieter behind the clock and the logo
+    save('ground.webp', ramp(.10 + .92 * v, HEAT) * ((.66 + .34 * ease(y, 14, 50)) * (.52 + .48 * ease(y, 110, 190)))[..., None])            # quieter behind the clock and the logo
 
 
 

@@ -14,7 +14,7 @@ import android.graphics.drawable.StateListDrawable;
 import android.widget.TextView;
 
 /**
- * LotoLab's look: Nova (see the Nova_Visuals repository) on a ground of its own, as dark as Budgetwise's, the trip planner's and
+ * LotoLab's look: Nova (see the Nova_Visuals repository) in violet and sand, a ground of its own as dark as Budgetwise's, the trip planner's and
  * Worldly's. Each page's top stands on the app's picture ({@link StageView}); flat cards with one curve ({@link #R}), hairlines
  * between rows; ecru (#E9E0D0) for words and figures; one accent for what's chosen or live, the extra number and what needs a
  * look: 60 / 30 / 10; sage for "fine". Labels are spaced capitals, everything you read and a switch's words ({@link Segmented})
@@ -28,22 +28,22 @@ final class Theme {
     static final int R = 12, INSIDE = 6, CELL = 4;
 
     // the grounds, near black to ink
-    static final int BG = 0xFF040503;        // the page: a near black of the app's own
+    static final int BG = 0xFF040406;        // the page: a near black of the app's own
     /** A card: flat, no line round it. */
-    static final int CARD = 0xFF0D110B;
-    static final int PRESS = 0xFF171B15;     // a card or row while pressed
+    static final int CARD = 0xFF100E15;
+    static final int PRESS = 0xFF1A181F;     // a card or row while pressed
     /** What can be tapped: a switch, a round button's disc. */
-    static final int GROUND = 0xFF121610;
+    static final int GROUND = 0xFF15131A;
     /** The same on a card, a number's tile, a chart's cell. */
-    static final int RAISED = 0xFF1A1E18;
+    static final int RAISED = 0xFF1D1B23;
     /** A button while held. */
-    static final int CHOSEN = 0xFF232721;
+    static final int CHOSEN = 0xFF26242C;
     /** The chosen cell of a switch, its word in ecru. */
-    static final int PICKED = 0xFF333831;
+    static final int PICKED = 0xFF36353D;
     /** The accent, filled: a page's leading switch, the extra number's tile; words on it in ecru. */
-    static final int FILL = 0xFF665B72;
-    static final int DIV = 0xFF191D17;       // hairlines between rows
-    static final int RING = 0xFF4F544D;      // a dot that's off
+    static final int FILL = 0xFF6F5D44;
+    static final int DIV = 0xFF1C1B22;       // hairlines between rows
+    static final int RING = 0xFF53515A;      // a dot that's off
     // text
     static final int TEXT = 0xFFE9E0D0;      // ecru, for words and figures only: titles, values
     static final int TEXT_SOFT = 0xFFBDB6A9; // soft: details
@@ -52,7 +52,7 @@ final class Theme {
     /** Chosen and not chosen (the tab bar's): the accent and label. */
     static final int ON = Segmented.ON, OFF = Segmented.OFF;
     // the accent and the signals: the accent for what's chosen, live or needs a look, sage for "fine"
-    static final int CLAY = 0xFFA296AD;
+    static final int CLAY = 0xFFB5A18A;
     static final int SAGE = 0xFFAAA58C;
     /** "Needs a look": the accent, always with words. */
     static final int AMBER = CLAY;
@@ -223,9 +223,8 @@ final class Theme {
     private static synchronized void init(Context c) {
         if (uiMedium != null) return;
         Context app = c.getApplicationContext();
-        // Futura 100 in its four cuts, as every Nova app: Text Book (400) for what you read, Text Medium (500) for labels and
-        // switches, Medium (500, the display cut) for figures, Bold (700) for a button's words. The files are never in the
-        // repository: the build unlocks them from .github/futura100.tar.enc with the FUTURA100_KEY secret. Without them, Jost.
+        // Futura 100 where a build adds its files to assets/fonts (it is licensed, so they are never in the repository), else Jost,
+        // Nova's stand-in: Book (400) for what you read, Medium (500) for labels, switches and figures, Bold for a button's words.
         Typeface regular = load(app, "fonts/futura100-text-400.otf", load(app, "fonts/jost-400.ttf", Typeface.create("sans-serif", Typeface.NORMAL)));
         Typeface jost = load(app, "fonts/jost-500.ttf", Typeface.create("sans-serif-medium", Typeface.NORMAL));
         Typeface medium = load(app, "fonts/futura100-text-500.otf", jost);

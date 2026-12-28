@@ -78,13 +78,13 @@ final class Scene {
     }
 
     /**
-     * Nova's accent, the driver display's one warm colour: clay (#C18B68) where something is chosen or live, a deeper
-     * clay for its shadow, a pale clay at its brightest; structure in the greys (lines #BDB6A9, quiet labels #9C958A).
+     * Nova's accent, in this app sand, where something is chosen or live, a deeper
+     * one for its shadow, a pale one at its brightest; structure in the greys (lines #BDB6A9, quiet labels #9C958A).
      * Until 3.0 it was Worldly's ice (#8FCBFF).
      */
-    static final int IDLE = 0xFFA296AD, IDLE_DEEP = 0xFF665B72, IDLE_HOT = 0xFFE6C7B1;
+    static final int IDLE = 0xFFB5A18A, IDLE_DEEP = 0xFF6F5D44, IDLE_HOT = 0xFFE6C7B1;
 
-    /** Nova's own light: clay, on greys ({@link #IDLE}). */
+    /** The app's own light: its accent, on greys ({@link #IDLE}). */
     static Scene idle() {
         return new Scene(IDLE, IDLE_DEEP, IDLE_HOT, 0xFFBDB6A9, 0xFF9C958A);
     }
