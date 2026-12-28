@@ -223,7 +223,7 @@ final class Theme {
     private static synchronized void init(Context c) {
         if (uiMedium != null) return;
         Context app = c.getApplicationContext();
-        // Futura 100 where a build adds its files to assets/fonts (it is licensed, so they are never in the repository), else Jost,
+        // Futura 100, which the build unlocks into assets/fonts from .github/futura100.tar.enc with the FUTURA100_KEY secret, else Jost,
         // Nova's stand-in: Book (400) for what you read, Medium (500) for labels, switches and figures, Bold for a button's words.
         Typeface regular = load(app, "fonts/futura100-text-400.otf", load(app, "fonts/jost-400.ttf", Typeface.create("sans-serif", Typeface.NORMAL)));
         Typeface jost = load(app, "fonts/jost-500.ttf", Typeface.create("sans-serif-medium", Typeface.NORMAL));

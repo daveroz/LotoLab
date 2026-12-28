@@ -50,6 +50,35 @@ jobs:
             echo "::warning::The SIGNING_KEYSTORE_BASE64 secret isn't set, so this APK is signed with a throwaway key and won't be published to the release. See README.md."
           fi
 
+      # Futura 100 is a licensed face, so it is never readable in the repository: .github/futura100.tar.enc holds its four
+      # cuts (Text Book, Text Medium, Medium for figures, Bold) locked with AES-256, and one secret, FUTURA100_KEY (the
+      # same as Budgetwise's and the other apps'), unlocks them into the app's assets. Without it the app shows Jost.
+      - name: Futura 100
+        env:
+          KEY: ${{ secrets.FUTURA100_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::warning::The FUTURA100_KEY secret isn't set, so this APK shows Jost instead of Futura 100."
+            exit 0
+          fi
+          export KEY="$(printf '%s' "$KEY" | tr -d '[:space:]')"
+          dir="${{ env.APP_DIR }}/app/src/main/assets/fonts"
+          mkdir -p "$dir"
+          files="futura100-text-400.otf futura100-text-500.otf futura100-figures-500.otf futura100-700.otf"
+          if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in .github/futura100.tar.enc -out "$RUNNER_TEMP/futura100.tar" 2>/dev/null \
+            || ! tar -x -C "$dir" -f "$RUNNER_TEMP/futura100.tar" $files 2>/dev/null; then
+            echo "::warning::FUTURA100_KEY doesn't unlock .github/futura100.tar.enc (pasted only in part, or another key), so this APK shows Jost."
+            rm -f $(printf "$dir/%s " $files); exit 0
+          fi
+          # an OpenType file lists its tables with where each starts and how long it is: one cut short is left out
+          for f in $files; do
+            if python3 -c 'import struct, sys; d = open(sys.argv[1], "rb").read(); n = struct.unpack(">H", d[4:6])[0]; sys.exit(not (d[:4] == b"OTTO" and all(sum(struct.unpack(">II", d[12 + 16 * i + 8:12 + 16 * i + 16])) <= len(d) for i in range(n))))' "$dir/$f"; then
+              echo "$f: $(wc -c < "$dir/$f") bytes, whole"
+            else
+              echo "::warning::$f didn't come out whole, so this APK shows Jost there."; rm -f "$dir/$f"
+            fi
+          done
+
       - name: Test the statistics engine and assemble the release APK
         working-directory: ${{ env.APP_DIR }}
         env:
