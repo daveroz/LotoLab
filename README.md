@@ -181,10 +181,12 @@ solid parts filled when chosen); `Look`,
 **Nova** (the `Nova_Visuals` repository), the same as the trip planner's, Budgetwise's, Worldly's and SAB Monitor's, since 4.0 in
 violet and sand (`Theme.java`), with their sizes, spacing and curve.
 
-- **The picture**: each page's top stands on silk swaying slowly, with a living grain (`Silk.java`, `StageView.java`), behind the
+- **The picture**: each page's top stands on silk swaying slowly, violet and sand that meet only through soft yellow, under a fine
+  sprayed grain that holds still (`Silk.java`, `StageView.java`), behind the
   logos and the first card, down to the middle of the draws' switch, where the page's solid near black rises over it. It moves on
   Android 13 and later, and only while it can be seen; before that, or with the phone's animations off, it is a still picture of
-  the same silk. `python3 scripts/light.py` (numpy and Pillow) writes that picture and the silk's colours.
+  the same silk. `python3 scripts/light.py` (numpy and Pillow) writes that picture, the silk's colours and its grain, which is that of
+  [Paper Shaders](https://github.com/paper-design/shaders)' Grain Gradient (Copyright 2026 Paper, Apache License 2.0, in `app/src/main/assets/paper/`).
 - **Colour**: near-black violets, one accent, sand, for what's chosen, the extra number and what's live, above expectation or
   "needs a look"; text in ecru (#E9E0D0), soft (#BDB6A9) and label (#9C958A); sage (#AAA58C) means fine, always with words.
 - **No page titles**: the first card says what the tab is about (the latest result, the results stored, the chance of the top prize),
