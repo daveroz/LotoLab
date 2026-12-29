@@ -14,11 +14,11 @@ import android.graphics.Shader;
 import android.os.Build;
 
 /**
- * The app's picture: silk in long folds falling side by side, sand where they catch the light, swaying where they are, each at
- * its own pace, so it never repeats; over it a grain that lives as a film's does, new grains all the time, each fading into the
- * next. The same silk as Budgetwise's and the trip planner's (their js/light.js), in LotoLab's colours.
+ * The app's picture: silk in long folds falling side by side, violet, soft yellow, then sand in their heart, swaying where they are, each at
+ * its own pace, so it never repeats. Over it a fine sprayed grain, which holds still while the silk moves: it gives the light a little
+ * more or less, and a few specks of the next colour. The same silk as Budgetwise's and the trip planner's (their js/light.js), in LotoLab's colours.
  * It is alive on Android 13 and later, drawn by the graphics chip; before that, or with the phone's animations off, it is the still
- * picture (ground.webp). Both are of scripts/light.py's figures.
+ * picture (ground.webp). Both are of scripts/light.py's figures, which also says whose the grain is.
  */
 final class Silk {
     static final long EVERY = 33; // ms between two pictures
@@ -29,7 +29,7 @@ final class Silk {
 
     Silk(Context c) {
         picture = load(c, R.drawable.ground);
-        live = Build.VERSION.SDK_INT >= 33 ? Live.of(load(c, R.drawable.ramp)) : null;
+        live = Build.VERSION.SDK_INT >= 33 ? Live.of(load(c, R.drawable.ramp), load(c, R.drawable.grain)) : null;
     }
 
     private static Bitmap load(Context c, int id) {
@@ -61,9 +61,8 @@ final class Silk {
     @TargetApi(33)
     static final class Live {
         static final String SILK =
-                "uniform shader ramp; uniform float wide, t, grain;"
+                "uniform shader ramp, grain; uniform float wide, t;"
                 + "float hash(float3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }"
-                + "float bell(float2 p, float n) { return (hash(float3(p, n)) + hash(float3(p, n + 311.)) + hash(float3(p, n + 623.)) - 1.5) * 2.; }"
                 // the folds: softly ended under each, melting longer over it
                 + "float silk(float2 q) {"
                 + "  float2 r = float2(q.x * .921 + q.y * .389, q.y * .921 - q.x * .389);" // x along the folds, y across them
@@ -80,28 +79,28 @@ final class Silk {
                 + "}"
                 + "half4 main(float2 xy) {"
                 + "  float2 at = floor(xy) + .5, q = at * 390. / wide;"
-                + "  float3 c = float3(ramp.eval(float2(.5 + 255. * clamp(silk(q), 0., 1.), .5)).rgb) * (.66 + .34 * smoothstep(14., 50., q.y)) * (.52 + .48 * smoothstep(110., 190., q.y));" // quieter behind the clock and the logo
-                // the grain: strongest midway, faint in the dark
-                + "  float n = floor(grain), k = smoothstep(0., 1., grain - n);"
-                + "  float g = mix(bell(at, mod(n, 300.)), bell(at, mod(n + 1., 300.)), k) / sqrt(k * k + (1. - k) * (1. - k));"
-                + "  return half4(half3(clamp(c + g * (.009 + .046 * smoothstep(.05, .42, (c.r + c.g + c.b) / 3.)), 0., 1.)), 1.);"
+                + "  float v = silk(q) + (grain.eval(at).r - .5) * .16;" // the tile is half where the grain does nothing, and goes .08 either way
+                + "  half3 c = ramp.eval(float2(.5 + 255. * clamp(v, 0., 1.), .5)).rgb * half((.66 + .34 * smoothstep(14., 50., q.y)) * (.42 + .58 * smoothstep(110., 190., q.y)));" // quieter behind the clock and the logo
+                + "  return half4(c, 1.);"
                 + "}";
-        private static final float GRAIN = 11f; // new grains a second
         private final RuntimeShader shader;
         private final Paint paint = new Paint();
         private final double from = Math.random() * 900; // it begins at some other moment each time
         private long clock, last;
 
-        private Live(Bitmap ramp) {
+        private Live(Bitmap ramp, Bitmap grain) {
             shader = new RuntimeShader(SILK);
             BitmapShader colours = new BitmapShader(ramp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
             colours.setFilterMode(BitmapShader.FILTER_MODE_LINEAR);
             shader.setInputShader("ramp", colours);
+            BitmapShader specks = new BitmapShader(grain, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+            specks.setFilterMode(BitmapShader.FILTER_MODE_NEAREST);
+            shader.setInputShader("grain", specks);
         }
 
         /** The living silk, or none where the phone won't have it: the still picture stays. */
-        static Live of(Bitmap ramp) {
-            try { return new Live(ramp); } catch (RuntimeException e) { return null; }
+        static Live of(Bitmap ramp, Bitmap grain) {
+            try { return new Live(ramp, grain); } catch (RuntimeException e) { return null; }
         }
 
         void pass(long now) {
@@ -112,7 +111,6 @@ final class Silk {
         void draw(Canvas c, float w, float h) {
             shader.setFloatUniform("wide", w);
             shader.setFloatUniform("t", (float) (from + clock / 1000.0));
-            shader.setFloatUniform("grain", (float) (clock / 1000.0 * GRAIN % 300));
             paint.setShader(shader);
             c.drawRect(0, 0, w, h, paint);
         }
