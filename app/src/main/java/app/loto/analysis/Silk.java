@@ -15,7 +15,7 @@ import android.os.Build;
 
 /**
  * The app's picture: silk in long folds falling side by side, violet, soft yellow, then sand in their heart, swaying where they are, each at
- * its own pace, so it never repeats. Over it a fine sprayed grain, which holds still while the silk moves: it gives the light a little
+ * its own pace, once in 15 to 26 seconds, so it never repeats. Over it a fine sprayed grain, which holds still while the silk moves: it gives the light a little
  * more or less, and a few specks of the next colour. The same silk as Budgetwise's and the trip planner's (their js/light.js), in LotoLab's colours.
  * It is alive on Android 13 and later, drawn by the graphics chip; before that, or with the phone's animations off, it is the still
  * picture (ground.webp). Both are of scripts/light.py's figures, which also says whose the grain is.
@@ -69,10 +69,10 @@ final class Silk {
                 + "  float v = 0., first = floor(r.y / 118.);"
                 + "  for (int n = -1; n < 4; n++) {" // the ones near enough to be seen here
                 + "    float i = first + float(n), h = hash(float3(i + 20., 3., 7.)), g = hash(float3(i + 20., 9., 2.));"
-                + "    float a = r.x * (.0085 + .003 * h) + 6.28 * g + t * (.16 + .08 * h), b = r.x * .0047 + 2.6 * i - t * .13;"
+                + "    float a = r.x * (.0085 + .003 * h) + 6.28 * g + t * (.29 + .14 * h), b = r.x * .0047 + 2.6 * i - t * .24;"
                 + "    float lean = 20. * (.0085 * cos(a) + .0037 * cos(b));"
                 + "    float d = (r.y - (i + .35 * (h - .5)) * 118. - 20. * (sin(a) + .8 * sin(b))) / sqrt(1. + lean * lean);"
-                + "    float on = .42 + .58 * (.5 + .5 * sin(r.x * .0105 + 4. * g + 1.9 * i + t * .17));"
+                + "    float on = .42 + .58 * (.5 + .5 * sin(r.x * .0105 + 4. * g + 1.9 * i + t * .31));"
                 + "    v = max(v, (.5 + .16 * g) * on * exp(-pow(abs(d) / (d > 0. ? 30. * (.8 + .5 * h) : 62. * (.8 + .5 * g)), d > 0. ? 1.7 : 1.4)));"
                 + "  }"
                 + "  return .10 + .92 * v;"

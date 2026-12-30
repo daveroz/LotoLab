@@ -46,7 +46,8 @@ public class MainActivity extends Activity {
     private StageView stage;
     private LinearLayout col, lead, drawBox, body;
     private GlassBar dock;
-    private View topShade, bottomFade;
+    private View bottomFade;
+    private Melt melt;
     private final ImageView[] tabIcon = new ImageView[STATS + 1];
     private final TextView[] tabWord = new TextView[STATS + 1];
     /** Fetches the newest results every 15 minutes while the app is in front. */
@@ -105,15 +106,16 @@ public class MainActivity extends Activity {
         fromIntent(getIntent());
         edgeToEdge();
 
-        // The room: the picture behind (StageView), the page over it
-        FrameLayout room = new FrameLayout(this);
+        // The room: the picture behind (StageView), the page over it, both in a frame of their own that melts at its top (Melt)
+        FrameLayout room = new FrameLayout(this), behind = new FrameLayout(this);
+        room.addView(behind, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         stage = new StageView(this);
-        room.addView(stage, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        behind.addView(stage, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(0);
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
-        room.addView(scroll, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        behind.addView(scroll, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         col = ui.vbox();
         scroll.addView(col, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -137,12 +139,10 @@ public class MainActivity extends Activity {
 
         col.addOnLayoutChangeListener((v, l, t, r, b2, ol, ot, or, ob) -> stage.invalidate()); // its foot follows the page
 
-        // once the page is scrolled, a shade under the status bar keeps the clock readable
-        topShade = new View(this);
-        topShade.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Scene.alpha(Theme.BG, 0.94f), Scene.alpha(Theme.BG, 0.6f), Theme.BG & 0xFFFFFF}));
-        topShade.setAlpha(0f);
+        // once the page is scrolled, what goes up under the clock melts into the dark
+        View topShade = new View(this);
         room.addView(topShade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(24), Gravity.TOP));
+        melt = new Melt(behind, topShade);
         bottomFade = new View(this);
         bottomFade.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
                 new int[]{Theme.BG, Theme.BG & 0xFFFFFF}));
@@ -176,8 +176,8 @@ public class MainActivity extends Activity {
         room.addView(dock, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> {
-            stage.invalidate(); // the picture follows the page, and the clock keeps its ground once words pass under it
-            topShade.setAlpha(Math.min(1f, y / (float) ui.dp(14)));
+            stage.invalidate(); // the picture follows the page
+            melt.scrolled(y);
             ui.scrolled(); // figures held below the fold count as they come into view
         });
 
@@ -250,9 +250,7 @@ public class MainActivity extends Activity {
         dock.setPadding(0, ui.dp(16.5f), 0, ui.dp(72) - ui.dp(16.5f) - ui.dp(22) - ui.dp(4) - ui.dp(15) + bottom);
         int pad = ui.dp(ui.page());
         col.setPadding(pad, top + ui.dp(8), pad, dockH + ui.dp(40));
-        ViewGroup.LayoutParams sp = topShade.getLayoutParams();
-        sp.height = top + ui.dp(14);
-        topShade.setLayoutParams(sp);
+        melt.under(top);
         ViewGroup.LayoutParams fp = bottomFade.getLayoutParams();
         ((FrameLayout.LayoutParams) fp).bottomMargin = dockH;
         bottomFade.setLayoutParams(fp);

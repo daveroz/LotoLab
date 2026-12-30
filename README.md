@@ -186,6 +186,10 @@ violet and sand (`Theme.java`), with their sizes, spacing and curve.
   Android 13 and later, and only while it can be seen; before that, or with the phone's animations off, it is a still picture of
   the same silk. `python3 scripts/light.py` (numpy and Pillow) writes that picture, the silk's colours and its grain, which is that of
   [Paper Shaders](https://github.com/paper-design/shaders)' Grain Gradient (Copyright 2026 Paper, Apache License 2.0, in `app/src/main/assets/paper/`).
+  Since 4.4 it sways once in 15 to 26 seconds, as in the other apps.
+- **The melt** (`Melt.java`, since 4.4; Nova's): once a page is scrolled, what goes up under the clock stretches toward the top edge,
+  runs together and sinks into the dark, in a strip 22 dp taller than the status bar. Each eases in from nothing, and all of it grows
+  with the first 56 dp scrolled; at rest there is none. On Android 13 and later; before that the strip only dims.
 - **Colour**: near-black violets, one accent, sand, for what's chosen, the extra number and what's live, above expectation or
   "needs a look"; text in ecru (#E9E0D0), soft (#BDB6A9) and label (#9C958A); sage (#AAA58C) means fine, always with words.
 - **No page titles**: the first card says what the tab is about (the latest result, the results stored, the chance of the top prize),
