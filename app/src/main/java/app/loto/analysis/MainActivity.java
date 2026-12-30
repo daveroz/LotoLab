@@ -262,7 +262,7 @@ public class MainActivity extends Activity {
             boolean on = i == tab;
             tabIcon[i].setImageDrawable(new Glyph(TAB_GLYPHS[i], on ? Theme.ON : Theme.OFF, on, on ? 2f : 1.5f));
             tabWord[i].setTextColor(on ? Theme.ON : Theme.OFF);
-            tabWord[i].setTypeface(Theme.uiSemi(this)); // the open tab changes colour, not weight
+            tabWord[i].setTypeface(on ? Theme.uiBold(this) : Theme.uiSemi(this)); // the open tab is bold
         }
         dock.refresh();
     }

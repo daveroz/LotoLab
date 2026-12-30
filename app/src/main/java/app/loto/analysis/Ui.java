@@ -107,9 +107,9 @@ final class Ui {
         return t;
     }
 
-    /** A kicker: 12 Medium capitals, spaced. */
+    /** A label: a sentence, 14, regular. */
     TextView label(String s, int color) {
-        TextView t = text(s, LABEL, Theme.uiSemi(a), color);
+        TextView t = text(s, NOTE, Theme.uiMedium(a), color);
         Theme.label(a, t);
         return t;
     }
@@ -123,13 +123,13 @@ final class Ui {
     }
 
     /**
-     * A section's title over its card: 12, Medium capitals, soft, 32 over it and 12 under it; at its end what state it's in, a
+     * A section's title over its card: 12, Bold capitals, soft, 32 over it and 12 under it; at its end what state it's in, a
      * row's size, where there is something to say.
      */
     void section(LinearLayout parent, String title, String state) {
         LinearLayout head = hbox();
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView t = text(title.toUpperCase(T.L), LABEL, Theme.uiSemi(a), Theme.TEXT_SOFT);
+        TextView t = text(title.toUpperCase(T.L), LABEL, Theme.uiBold(a), Theme.TEXT_SOFT);
         t.setLetterSpacing(0.1f);
         head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (state != null) {
@@ -175,12 +175,12 @@ final class Ui {
     }
 
     /**
-     * The first card of a page, on the picture: what it says in small capitals, at its end a detail, and what it says it with
+     * The first card of a page, on the picture: its label, at its end a detail, and what it says it with
      * under them. Returns the card, to add that to.
      */
     LinearLayout lead(LinearLayout parent, String label, String detail, int colour) {
         LinearLayout c = card(parent, null);
-        c.addView(ends(label(label.toUpperCase(T.L), Theme.MUTED), text(detail == null ? "" : detail, NOTE, Theme.uiMedium(a), colour)));
+        c.addView(ends(label(label.substring(0, 1).toUpperCase(T.L) + label.substring(1), Theme.MUTED), text(detail == null ? "" : detail, NOTE, Theme.uiMedium(a), colour)));
         return c;
     }
 
@@ -272,8 +272,8 @@ final class Ui {
 
     // ---------------------------------------------------------------- buttons
 
-    /** A quieter action: a pill on the raised ground, its label in ink capitals (12, Bold), a glyph before it. It ticks. */
-    TextView secondaryButton(String label, int glyph, View.OnClickListener l) {
+    /** A quieter action: a pill on the raised ground, its label in ink capitals (12, Bold), never with a glyph. It ticks. */
+    TextView secondaryButton(String label, View.OnClickListener l) {
         TextView b = new Centred(a);
         b.setText(label);
         b.setTextColor(Theme.TEXT);
@@ -282,12 +282,6 @@ final class Ui {
         b.setTextSize(12);
         b.setLetterSpacing(0.1f);
         b.setMaxLines(1);
-        if (glyph >= 0) {
-            Glyph g = new Glyph(glyph, Theme.TEXT, false, 1.5f);
-            g.setBounds(0, 0, dp(16), dp(16));
-            b.setCompoundDrawablesRelative(g, null, null, null);
-            b.setCompoundDrawablePadding(dp(10));
-        }
         b.setGravity(Gravity.CENTER);
         b.setMinHeight(dp(44));
         b.setPadding(dp(18), 0, dp(18), 0);
@@ -353,7 +347,7 @@ final class Ui {
 
     /**
      * One row of a small table: equal-height cells with the given weights; the first cell left-aligned, the rest
-     * right-aligned figures. Header rows are dim spaced capitals.
+     * right-aligned figures. Header rows are dim.
      */
     LinearLayout row(String[] cells, float[] weights, boolean header, int[] colors) {
         LinearLayout r = hbox();
@@ -362,8 +356,7 @@ final class Ui {
         for (int i = 0; i < cells.length; i++) {
             TextView t;
             if (header) {
-                t = text(cells[i].toUpperCase(T.L), LABEL, Theme.uiSemi(a), Theme.MUTED);
-                t.setLetterSpacing(0.08f);
+                t = text(cells[i], LABEL, Theme.uiMedium(a), Theme.MUTED);
             } else {
                 t = text(cells[i], NOTE, Theme.uiMedium(a),
                         colors != null && colors[i] != 0 ? colors[i] : i == 0 ? Theme.TEXT_SOFT : Theme.TEXT);

@@ -92,7 +92,7 @@ final class HistoryTab {
             }
         }
         if (o.totalDays > o.days.size()) {
-            body.addView(ui.secondaryButton(T.f("Show %d more days", Math.min(60, o.totalDays - o.days.size())), Glyph.PLUS, v -> {
+            body.addView(ui.secondaryButton(T.f("Show %d more days", Math.min(60, o.totalDays - o.days.size())), v -> {
                 a.limit += 60;
                 a.rerenderInPlace();
             }), ui.matchWrap(14));

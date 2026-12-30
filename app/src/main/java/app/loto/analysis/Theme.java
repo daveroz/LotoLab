@@ -322,12 +322,10 @@ final class Theme {
         float usual(float dp) { return dp > 17 ? 1f : 1.2f; }
     }
 
-    /** Small label (a kicker): Medium capitals, 12, spaced +0.08em. */
+    /** What names a card or a figure: a sentence, 14, regular. */
     static void label(Context c, TextView t) {
-        t.setAllCaps(true);
-        t.setTypeface(uiSemi(c));
-        t.setTextSize(12);
-        t.setLetterSpacing(0.08f);
+        t.setTypeface(uiMedium(c));
+        t.setTextSize(14);
     }
 
     static StateListDrawable pressable(Drawable normal, Drawable pressed) {
