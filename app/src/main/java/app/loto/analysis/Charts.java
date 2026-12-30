@@ -77,16 +77,13 @@ final class Charts {
             float cw = (w - labelW) / cols, ch = (getHeight() - head) / 10f;
             Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
             int key = Theme.key();
-            // the positions' heads: 11, Medium, spaced capitals; the digits down the side 12; the counts in the cells 14
-            txt.setTypeface(Theme.uiSemi(getContext()));
-            txt.setLetterSpacing(0.06f);
-            txt.setTextSize(11 * sp);
+            // the positions' heads: 12, regular; the digits down the side 12; the counts in the cells 14
+            txt.setTypeface(Theme.uiMedium(getContext()));
+            txt.setTextSize(12 * sp);
             for (int col = 0; col < cols; col++) {
                 txt.setColor(Theme.MUTED);
-                c.drawText(Analysis.pos(col).toUpperCase(T.L), labelW + cw * col + cw / 2, mid(head / 2 - d), txt);
+                c.drawText(Analysis.pos(col), labelW + cw * col + cw / 2, mid(head / 2 - d), txt);
             }
-            txt.setLetterSpacing(0f);
-            txt.setTypeface(Theme.uiMedium(getContext()));
             for (int v = 0; v < 10; v++) {
                 txt.setColor(Theme.MUTED);
                 txt.setTextSize(12 * sp);

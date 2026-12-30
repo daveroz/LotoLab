@@ -62,6 +62,9 @@ the chance draws from early 2023. Every result is stored by lottery, draw, date 
 | **History** | How many results of the draw are stored, since when, and when it plays; every one of them, a row a day, each with its audit (how ordinary the draw is, 0–100); the last refresh and which sources answered |
 | **Stats** | The **chance of the top prize** (1 in 10,000 for chance, 1 in 15,401,568 for Baloto, 1 in 575,757 for MiLoto); the **hot and cold** digits or numbers (most and least frequent with a chi-square p-value; for chance a table of each digit in each position); and today's **model ranking** (out-of-sample score with 95% CI, the Monte Carlo test, each model's candidate). The depth is folded under rows that open with a chevron |
 
+Type follows Nova's rules (since 4.5): capitals for section titles, tabs and buttons, sentences for all that's read; bold for section titles,
+buttons and what's chosen. A button is words or an icon, never both.
+
 ## Notifications
 About ten minutes after each draw of a lottery you follow, the app checks that draw's source (only that
 one) and posts a notification with the numbers and the draw's audit: "Dorado Mañana · 2820 · quinta 2 —
