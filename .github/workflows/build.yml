@@ -50,8 +50,8 @@ jobs:
             echo "::warning::The SIGNING_KEYSTORE_BASE64 secret isn't set, so this APK is signed with a throwaway key and won't be published to the release. See README.md."
           fi
 
-      # Futura 100 is a licensed face, so it is never readable in the repository: .github/futura100.tar.enc holds its four
-      # cuts (Text Book, Text Medium, Medium for figures, Bold) locked with AES-256, and one secret, FUTURA100_KEY (the
+      # Futura 100 is a licensed face, so it is never readable in the repository: .github/futura100.tar.enc holds its five
+      # cuts (Text Book, Medium, Demibold and Bold, Medium for figures) locked with AES-256, and one secret, FUTURA100_KEY (the
       # same as Budgetwise's and the other apps'), unlocks them into the app's assets. Without it the app shows Jost.
       - name: Futura 100
         env:
@@ -64,7 +64,7 @@ jobs:
           export KEY="$(printf '%s' "$KEY" | tr -d '[:space:]')"
           dir="${{ env.APP_DIR }}/app/src/main/assets/fonts"
           mkdir -p "$dir"
-          files="futura100-text-400.otf futura100-text-500.otf futura100-figures-500.otf futura100-700.otf"
+          files="futura100-text-400.otf futura100-text-500.otf futura100-figures-500.otf futura100-text-600.otf futura100-text-700.otf"
           if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in .github/futura100.tar.enc -out "$RUNNER_TEMP/futura100.tar" 2>/dev/null \
             || ! tar -x -C "$dir" -f "$RUNNER_TEMP/futura100.tar" $files 2>/dev/null; then
             echo "::warning::FUTURA100_KEY doesn't unlock .github/futura100.tar.enc (pasted only in part, or another key), so this APK shows Jost."

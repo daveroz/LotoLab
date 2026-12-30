@@ -94,7 +94,7 @@ final class Segmented extends LinearLayout {
             TextView t = new Theme.FringeText(c);
             t.setText(words[i]);
             t.setTextSize(14f / Theme.FONT_SCALE); // 14, as Nova's switch
-            t.setTypeface(i == selected ? Theme.uiBold(c) : Theme.uiMedium(c)); // the chosen word is bold
+            t.setTypeface(i == selected ? Theme.uiDemi(c) : Theme.uiMedium(c)); // the chosen word is Demibold
             t.setTextColor(i == selected ? WORD : OFF);
             t.setSingleLine(true);
             t.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -116,7 +116,7 @@ final class Segmented extends LinearLayout {
             // measured as if each were chosen (bold), so the size is the same whichever is
             LinearLayout cell = (LinearLayout) t.getParent();
             android.text.TextPaint p = new android.text.TextPaint(t.getPaint());
-            p.setTypeface(Theme.uiBold(getContext()));
+            p.setTypeface(Theme.uiDemi(getContext()));
             float room = cell.getWidth() - cell.getPaddingLeft() - cell.getPaddingRight() - (cell.getChildCount() > 1 ? 23 * px : 0);
             if (cell.getWidth() > 0 && p.measureText(t.getText().toString()) > room) tight = true;
         }
@@ -208,7 +208,7 @@ final class Segmented extends LinearLayout {
         for (int i = 0; i < labels.length; i++) {
             int c = Scene.mix(OFF, WORD, ink[i]);
             labels[i].setTextColor(c);
-            labels[i].setTypeface(i == selected ? Theme.uiBold(getContext()) : Theme.uiMedium(getContext())); // the cells keep their width, so nothing moves
+            labels[i].setTypeface(i == selected ? Theme.uiDemi(getContext()) : Theme.uiMedium(getContext())); // the cells keep their width, so nothing moves
             if (icons[i] != null) icons[i].setColour(c);
         }
     }
