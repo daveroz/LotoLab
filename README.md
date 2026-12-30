@@ -85,10 +85,9 @@ logos are drawn in flat ink (#E9E0D0), as Nova's figures; multicolour ones are m
 black to ink.
 
 ## The app icon
-A four-leaf clover, for luck, since 4.1: one solid mark, leaning a little, its short stem behind the leaves, pale sand at the upper
-right to violet at the lower left, on the page's near-black violet with faint lines like the silk's folds. It follows Nova's rules
-for an app with a ground of its own (`Nova_Visuals`, app icons), as Budgetwise's wallet and the trip planner's carry-on do.
-`python3 scripts/icon.py` (numpy, Pillow and shapely) writes the adaptive icon's two layers
+A four-leaf clover, for luck: since 4.3 in white, one leaf in gold, leaning a little, its short stem see-through behind the leaves,
+on the page's violet, in one family with Budgetwise's wallet and the trip planner's carry-on.
+`node scripts/icon.js` (Playwright and its Chromium) writes the adaptive icon's two layers
 (`mipmap-*dpi/ic_launcher_{background,foreground}.webp`), the silhouette for themed icons
 (`drawable/ic_launcher_monochrome.xml`) and the master picture (`assets/icon.webp`).
 
