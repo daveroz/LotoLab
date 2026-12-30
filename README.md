@@ -62,8 +62,8 @@ the chance draws from early 2023. Every result is stored by lottery, draw, date 
 | **History** | How many results of the draw are stored, since when, and when it plays; every one of them, a row a day, each with its audit (how ordinary the draw is, 0–100); the last refresh and which sources answered |
 | **Stats** | The **chance of the top prize** (1 in 10,000 for chance, 1 in 15,401,568 for Baloto, 1 in 575,757 for MiLoto); the **hot and cold** digits or numbers (most and least frequent with a chi-square p-value; for chance a table of each digit in each position); and today's **model ranking** (out-of-sample score with 95% CI, the Monte Carlo test, each model's candidate). The depth is folded under rows that open with a chevron |
 
-Type follows Nova's rules (since 4.5): capitals for section titles, tabs and buttons, sentences for all that's read; bold for section titles,
-buttons and what's chosen. A button is words or an icon, never both.
+Type follows Nova's rules (since 4.5): capitals for section titles, tabs and buttons, sentences for all that's read; Demibold for section titles
+and what's chosen, Bold for buttons alone (since 4.6). A button is words or an icon, never both.
 
 ## Notifications
 About ten minutes after each draw of a lottery you follow, the app checks that draw's source (only that
@@ -222,13 +222,13 @@ violet and sand (`Theme.java`), with their sizes, spacing and curve.
 - **Haptics**: tabs, buttons and rows that open tick (`CONTEXT_CLICK`); a switch's choice moving and the carousel
   landing on another lottery tick as a segment (`SEGMENT_TICK` on Android 14 and up), following the phone's own
   touch-feedback setting.
-- **Type** is Futura 100 in its four cuts, as in every Nova app, drawn at 92.8% so its capitals are as tall as Jost's. It is a licensed
+- **Type** is Futura 100 in its five cuts, as in every Nova app, drawn at 92.8% so its capitals are as tall as Jost's. It is a licensed
   face, so its files are never in the repository: `.github/futura100.tar.enc` holds them locked with AES-256, and the build unlocks
   them into `app/src/main/assets/fonts` with the `FUTURA100_KEY` secret (the same as the other apps'). A build without it shows Jost
   (SIL Open Font License, `app/src/main/assets/fonts/JOST-OFL.txt`). Either is in Nova's sizes
   and no others: a card's main figure 34 (smaller only where it wouldn't fit), a row's name and its value 16, what explains them 14,
-  what names them 12, tabs and a chart's heads 11. Regular for what you read, Medium for labels, switches and figures, Bold for a
-  button's words; numbers are never bold. Sizes are in dp, as the type is set to its layout, and lines are as tall as in the other
+  what names them 12, tabs and a chart's heads 11. Regular for what you read, Medium for tabs and figures, Demibold for
+  titles and what's chosen, Bold for a button's words alone; numbers are never bold. Sizes are in dp, as the type is set to its layout, and lines are as tall as in the other
   apps whatever the font's own (`Theme.Ruled`). A word and its number, or a time, never break across lines.
 
 ## Play responsibly

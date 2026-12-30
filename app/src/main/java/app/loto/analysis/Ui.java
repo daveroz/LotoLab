@@ -129,7 +129,7 @@ final class Ui {
     void section(LinearLayout parent, String title, String state) {
         LinearLayout head = hbox();
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView t = text(title.toUpperCase(T.L), LABEL, Theme.uiBold(a), Theme.TEXT_SOFT);
+        TextView t = text(title.toUpperCase(T.L), LABEL, Theme.uiDemi(a), Theme.TEXT_SOFT);
         t.setLetterSpacing(0.1f);
         head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (state != null) {

@@ -128,7 +128,7 @@ final class Theme {
         return new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f);
     }
 
-    private static Typeface uiMedium, uiSemi, uiBold, fig;
+    private static Typeface uiMedium, uiSemi, uiDemi, uiBold, fig;
 
     /** Sizes are Nova's own (Worldly's are scaled: its first were tuned for another font). */
     static final float FONT_SCALE = 1f;
@@ -224,14 +224,15 @@ final class Theme {
         if (uiMedium != null) return;
         Context app = c.getApplicationContext();
         // Futura 100, which the build unlocks into assets/fonts from .github/futura100.tar.enc with the FUTURA100_KEY secret, else Jost,
-        // Nova's stand-in: Book (400) for what you read, Medium (500) for labels, switches and figures, Bold for a button's words.
+        // Nova's stand-in: Book (400) for what you read, Medium (500) for tabs and figures, Demibold (600) for titles and what's chosen, Bold (700) for a button's words alone.
         Typeface regular = load(app, "fonts/futura100-text-400.otf", load(app, "fonts/jost-400.ttf", Typeface.create("sans-serif", Typeface.NORMAL)));
         Typeface jost = load(app, "fonts/jost-500.ttf", Typeface.create("sans-serif-medium", Typeface.NORMAL));
         Typeface medium = load(app, "fonts/futura100-text-500.otf", jost);
         fig = load(app, "fonts/futura100-figures-500.otf", medium);
         uiMedium = regular;
         uiSemi = medium;
-        uiBold = load(app, "fonts/futura100-700.otf", load(app, "fonts/jost-700.ttf", Typeface.create("sans-serif", Typeface.BOLD)));
+        uiDemi = load(app, "fonts/futura100-text-600.otf", load(app, "fonts/jost-600.ttf", Typeface.create("sans-serif", Typeface.BOLD)));
+        uiBold = load(app, "fonts/futura100-text-700.otf", load(app, "fonts/jost-700.ttf", Typeface.create("sans-serif", Typeface.BOLD)));
     }
 
     private static Typeface load(Context c, String asset, Typeface fallback) {
@@ -244,9 +245,11 @@ final class Theme {
 
     /** Book (400): what you read, a row's name and its value. */
     static Typeface uiMedium(Context c) { init(c); return uiMedium; }
-    /** Medium (500): labels, switches, tabs, section headings. */
+    /** Medium (500): tabs, small capitals. */
     static Typeface uiSemi(Context c) { init(c); return uiSemi; }
-    /** Bold (700): a button's words. */
+    /** Demibold (600): a title, a section, what's chosen, a sum. */
+    static Typeface uiDemi(Context c) { init(c); return uiDemi; }
+    /** Bold (700): a button's words, nothing else. */
     static Typeface uiBold(Context c) { init(c); return uiBold; }
     /** Medium (500, the display cut): figures that stand out. Numbers are never bold. */
     static Typeface fig(Context c) { init(c); return fig; }
