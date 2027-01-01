@@ -262,7 +262,7 @@ final class SummaryTab {
         LinearLayout list = ui.vbox();
         for (int k = 0; k < bets.length; k++) {
             if (k > 0) list.addView(ui.hairline(0));
-            // each prize counts up as the page comes in
+            // each prize rolls in as the page comes in
             won[k] = ui.count(ui.value("", Theme.TEXT), "prize:" + bets[k], Prizes.payout(bets[k], s.checkWager, year).net, cop);
             list.addView(ui.kv(bets[k].label(), won[k], null));
         }

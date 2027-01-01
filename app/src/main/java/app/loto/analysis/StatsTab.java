@@ -56,7 +56,7 @@ final class StatsTab {
         Game g = s.games.get(0);
         double p = Odds.jackpot(g);
         LinearLayout c = ui.lead(at, T.t("Chance of the top prize"), Combi.percent(p), Theme.TEXT_SOFT);
-        // smaller only where it wouldn't fit; it counts up to the odds
+        // smaller only where it wouldn't fit; it rolls in
         TextView big = ui.chrome(Combi.oneIn(p), Ui.TOTAL);
         ui.fitSize(big, Combi.oneIn(p), Ui.TOTAL);
         if (p > 0 && 1 / p >= 10) ui.count(big, "jackpot:" + g.id, 1 / p, Combi::oneInCount);
