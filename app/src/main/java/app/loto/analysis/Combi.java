@@ -171,7 +171,7 @@ final class Combi {
         return oneInCount(n);
     }
 
-    /** "1 in 15,401,568": odds of 1 in {@code n}, rounded to a whole number (as they count up on screen). */
+    /** "1 in 15,401,568": odds of 1 in {@code n}, rounded to a whole number (as on screen). */
     static String oneInCount(double n) {
         return T.f("1 in %s", String.format(T.L, "%,d", Math.round(n)));
     }

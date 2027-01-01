@@ -170,7 +170,7 @@ shows them since 1.5.
 Language: `T` (device language, number formats) and `Es` (the Spanish texts), plus `Fmt` for dates and times.
 App: `MainActivity` (the head, carousel, draws, tab bar, background work), `LogoCarousel` + `Svg` (the logos), `SummaryTab`, `HistoryTab`,
 `StatsTab`, `Charts` (the digit table), `Ui` (the type sizes, sections, cards and list rows, expandable details, buttons, number tiles,
-tables, figures that count up, numbers that roll), `Reel` (a number's figures on reels),
+tables), `Rolling` (figures that roll digit by digit), `Ball` (a number on its tile),
 `Theme` (Nova's colours, type, haptics, cards, rings, wells, lit and quiet buttons, the number tile that fades up), `StageView` (the black page),
 `Data` (bundled + stored history, recommendation log), `Fetcher` (sources), `Net`,
 `Notifier` + `DrawAlarmReceiver` + `ResultJobService` + `BootReceiver` (notifications). Nova's Android classes,
@@ -203,22 +203,18 @@ violet and sand (`Theme.java`), with their sizes, spacing and curve.
   swipe across; the change fades over in 480 ms.
 - **The tabs** are a bar in the cards' colour, no line (`GlassBar`), each an icon over its name (11); the open one in the accent.
   Changing tab, a light glides along its top edge from the old tab to the new one (900 ms) and the page's cards rise 28 into place (520 ms).
-- **Numbers** sit on tiles (48 or 34, curve 6), the figures in ecru Medium (22 or 16); the extra number (the quinta, the
+- **Numbers** sit on tiles (48 or 34, curve 6), the figures in ecru Medium (22, or 16 on the small ones); the extra number (the quinta, the
   superbalota) has the accent's tile. The latest result's tiles fade up one after another, all done within 1.2 s of the touch that
   asked for them (`Theme.Frame`).
-- **Numbers roll** on reels as the page comes in, as an old counting machine's (`Reel`, `Ui.Roll`, since 3.5): each digit
-  on a wheel of its own rolls from 0 up to it, the figures sliding down through the cell (the next coming in at the
-  top), flat and inside the tile. A cell starts 45 ms after the one before, as the tiles fade up, on the count's
-  ease-out, the row's last cell landing 1.2 s after the touch that asked for the page; a row below the tab bar rolls
-  once half of it has scrolled into view (700 ms), and what's folded rolls when it's opened. A page drawn again in
-  place (new results, more days) doesn't roll again.
-- **Main figures count up**, as Budgetwise's and the trip planner's (`Ui.count`): El Dorado's prizes, the
-  recommendation's probability, the chance of the top prize and the draws stored. On an ease-out they land 1.2 s after
-  the touch that asked for them; a figure below the tab bar waits until half of it has scrolled into view, then counts
-  in 700 ms. Another amount bet counts the prizes on from the old amounts at once, from the touch, landing in 0.7 s as
-  Budgetwise's figures do when another month is picked (`Ui.recount`): nothing is built again. Another draw keeps the
-  page until the new one is ready, built once the switch's ground has faded over (360 ms), its figures counting from
-  nothing.
+- **Figures roll** digit by digit (`Rolling`, since 4.7), as a car's speed does and as in Bóveda: in each place the old digit leaves
+  upwards and the ones before the new one switch by, dim and soft at the edges, quick at first and slow to settle, the last place a
+  moment ahead of the first. A digit that stays the same stays still, and an amount that falls rolls the other way. They roll in
+  from nothing as the page comes in, landing 1.2 s after the touch that asked for it: the numbers on their tiles (each tile 45 ms
+  after the one before), El Dorado's prizes, the recommendation's probability, the chance of the top prize and the draws stored. One
+  below the tab bar waits until half of it has scrolled into view, then rolls in 700 ms. Another amount bet rolls the prizes on
+  from the old ones at once, landing in 0.7 s (`Ui.recount`): nothing is built again. Another draw keeps the page until the new one
+  is ready, built once the switch's ground has faded over (360 ms). Numbers on a page drawn again in place don't roll again, and with
+  the phone's animations off every figure is simply there.
 - **Haptics**: tabs, buttons and rows that open tick (`CONTEXT_CLICK`); a switch's choice moving and the carousel
   landing on another lottery tick as a segment (`SEGMENT_TICK` on Android 14 and up), following the phone's own
   touch-feedback setting.
@@ -227,7 +223,7 @@ violet and sand (`Theme.java`), with their sizes, spacing and curve.
   them into `app/src/main/assets/fonts` with the `FUTURA100_KEY` secret (the same as the other apps'). A build without it shows Jost
   (SIL Open Font License, `app/src/main/assets/fonts/JOST-OFL.txt`). Either is in Nova's sizes
   and no others: a card's main figure 34 (smaller only where it wouldn't fit), a row's name and its value 16, what explains them 14,
-  what names them 12, tabs and a chart's heads 11. Regular for what you read, Medium for tabs and figures, Demibold for
+  what names them 12, tabs and a chart's heads 11. Book for what you read, figures under 22 too, Medium for tabs and main figures, Demibold for
   titles and what's chosen, Bold for a button's words alone; numbers are never bold. Sizes are in dp, as the type is set to its layout, and lines are as tall as in the other
   apps whatever the font's own (`Theme.Ruled`). A word and its number, or a time, never break across lines.
 

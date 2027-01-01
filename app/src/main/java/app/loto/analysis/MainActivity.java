@@ -178,7 +178,7 @@ public class MainActivity extends Activity {
         scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> {
             stage.invalidate(); // the picture follows the page
             melt.scrolled(y);
-            ui.scrolled(); // figures held below the fold count as they come into view
+            ui.scrolled(); // figures held below the fold roll as they come into view
         });
 
         room.setOnApplyWindowInsetsListener((v, in) -> {
@@ -502,7 +502,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** The tab bar's top, in the window: what's below it is out of view (a counting figure waits there). */
+    /** The tab bar's top, in the window: what's below it is out of view (a figure that rolls waits there). */
     int floor() {
         if (dock == null || dock.getHeight() == 0) return Integer.MAX_VALUE;
         int[] at = new int[2];

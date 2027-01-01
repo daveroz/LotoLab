@@ -190,7 +190,9 @@ final class Ui {
         for (String[] f : said) {
             LinearLayout one = vbox();
             one.addView(label(f[0], Theme.MUTED));
-            one.addView(chrome(f[1], NAME), matchWrap(4));
+            TextView v = chrome(f[1], NAME);
+            v.setTypeface(Theme.uiMedium(a)); // read, as a row's value: only a main figure (22 and up) is Medium
+            one.addView(v, matchWrap(4));
             line.addView(one, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         }
         return line;
@@ -405,10 +407,10 @@ final class Ui {
 
     /**
      * A row's figure: 16, Book, as its name, tabular, right-aligned, on one line (for {@link #kv}; {@link
-     * #count} makes it count).
+     * #count} makes it roll).
      */
     TextView value(String value, int color) {
-        Figure v = new Figure(a);
+        TextView v = new Theme.FringeText(a);
         v.setText(value);
         v.setTextSize(NAME);
         v.setTypeface(Theme.uiMedium(a));
@@ -417,27 +419,6 @@ final class Ui {
         v.setGravity(Gravity.END);
         v.setSingleLine(true);
         return v;
-    }
-
-    /** A row's figure ({@link #value}): it knows the widest it will show while it counts, so its row can make room. */
-    static final class Figure extends Theme.FringeText {
-        private String[] ends = new String[0];
-
-        Figure(android.content.Context c) {
-            super(c);
-        }
-
-        /** What a count starts and ends on. */
-        void ends(String... texts) {
-            ends = texts;
-            requestLayout();
-        }
-
-        float widest(android.text.TextPaint p) {
-            float w = p.measureText(getText().toString());
-            for (String e : ends) w = Math.max(w, p.measureText(e));
-            return w;
-        }
     }
 
     /**
@@ -469,8 +450,7 @@ final class Ui {
                 float room = w - ((LayoutParams) value.getLayoutParams()).leftMargin - (float) Math.ceil(word) - 1;
                 android.text.TextPaint p = new android.text.TextPaint(value.getPaint());
                 p.setTextSize(full);
-                float need = (value instanceof Figure ? ((Figure) value).widest(p) : p.measureText(value.getText().toString()))
-                        + value.getPaddingLeft() + value.getPaddingRight();
+                float need = p.measureText(value.getText().toString()) + value.getPaddingLeft() + value.getPaddingRight();
                 float least = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_DIP, LABEL,
                         getResources().getDisplayMetrics());
                 float size = need > room ? Math.max(least, (float) Math.floor(full * Math.max(0, room) / need)) : full;
@@ -504,66 +484,55 @@ final class Ui {
         return box;
     }
 
-    // ---------------------------------------------------------------- counting
+    // ---------------------------------------------------------------- figures that roll
 
-    /** What each counted figure last showed, by its key, so a page drawn again in place counts on from there. */
+    /** What each rolling figure last showed, by its key, so a page drawn again in place rolls on from there. */
     private final java.util.Map<String, Double> shown = new java.util.HashMap<>();
-    /** Set while a page is drawn again in place (a choice made inside it, new results): figures count on from what they showed. */
+    /** Set while a page is drawn again in place (a choice made inside it, new results): figures roll on from what they showed. */
     boolean inPlace;
-    /** A count's length when no touch is waiting for it, and once a figure held below the fold scrolls into view (ms). */
-    static final long COUNT = 900, COUNT_LATER = 700;
-    /** A count for a choice made inside a page ({@link #recount}) lands this long after the touch, as Budgetwise's do when
+    /** A roll's length when no touch is waiting for it, and once a figure held below the fold scrolls into view (ms). */
+    static final long ROLL = 900, ROLL_LATER = 700;
+    /** A roll for a choice made inside a page ({@link #recount}) lands this long after the touch, as Bóveda's do when
      *  another month is picked (ms). */
     static final long CHOICE = 700;
-    /** A count started by a touch lands this long before {@link Theme#SETTLED}, as Budgetwise's (ms). */
+    /** A roll started by a touch lands this long before {@link Theme#SETTLED}, as Bóveda's (ms). */
     private static final long EARLY = 40;
-    /** One frame: an animator starts on the frame after it's asked to, so a count's length leaves it out (ms). */
-    private static final long FRAME = 16;
 
     /**
-     * Makes {@code t} count up to {@code value}, written by {@code format}, as Budgetwise's and the trip planner's main
-     * figures do: from 0, or, when the page is drawn again in place, from what the figure under {@code key} showed last.
-     * On an ease-out (1 - (1 - t)²) it lands {@link Theme#SETTLED} after the touch that asked for it; a figure below the
-     * fold (the tab bar's top) holds until half of it has scrolled into view, then counts in 700 ms.
+     * Makes {@code t} roll in to {@code value}, written by {@code format}, digit by digit ({@link Rolling}), as Bóveda's
+     * figures do: from nothing, or, when the page is drawn again in place, from what the figure under {@code key} showed
+     * last. It lands {@link Theme#SETTLED} after the touch that asked for it; a figure below the fold (the tab bar's top)
+     * holds until half of it has scrolled into view, then rolls in 700 ms.
      */
     TextView count(TextView t, String key, double value, java.util.function.DoubleFunction<String> format) {
-        Double was = key == null ? null : shown.get(key);
-        double from = inPlace && was != null ? was : 0;
-        t.setFontFeatureSettings("tnum");
-        if (Math.abs(value - from) < 0.5) {
-            t.setText(format.apply(value));
-            if (key != null) shown.put(key, value);
-            return t;
-        }
-        if (t instanceof Figure) ((Figure) t).ends(format.apply(from), format.apply(value));
-        new Counter(t, key, from, value, format, false).show(from);
+        Double was = inPlace ? shown.get(key) : null;
+        roll(t, key, was, value, format, false);
         return t;
     }
 
     /**
-     * A choice made inside the page (another amount): {@code t} counts on from what it shows to {@code value} at once,
-     * starting on the next frame and landing {@link #CHOICE} after the touch, as Budgetwise's figures do when another
-     * month is picked. Nothing is built again, so nothing waits for the switch.
+     * A choice made inside the page (another amount): {@code t} rolls from what it shows to {@code value} at once,
+     * landing {@link #CHOICE} after the touch, as Bóveda's figures do when another month is picked. Nothing is built
+     * again, so nothing waits for the switch.
      */
     void recount(TextView t, String key, double value, java.util.function.DoubleFunction<String> format) {
-        Double was = shown.get(key);
-        double from = was == null ? value : was; // mid-count, what it shows now
-        if (Math.abs(value - from) < 0.5) {
-            Counter old = live.remove(t);
-            if (old != null) old.stop();
-            t.setText(format.apply(value));
-            if (t instanceof Figure) ((Figure) t).ends(format.apply(value));
-            shown.put(key, value);
-            return;
-        }
-        if (t instanceof Figure) ((Figure) t).ends(format.apply(from), format.apply(value));
-        new Counter(t, key, from, value, format, true).show(from);
+        roll(t, key, shown.get(key), value, format, true);
     }
 
-    /** The count running on each figure, so a new one takes over from it. */
-    private final java.util.Map<TextView, Counter> live = new java.util.WeakHashMap<>();
+    private void roll(TextView t, String key, Double was, double value, java.util.function.DoubleFunction<String> format, boolean choice) {
+        t.setFontFeatureSettings("tnum");
+        shown.put(key, value);
+        Figure old = live.remove(t);
+        if (old != null) old.stop(); // this one takes over from it
+        Rolling r = ((Theme.Ruled) t).rolling();
+        r.hold(was == null ? "" : format.apply(was), format.apply(value), was == null || value >= was);
+        if (r.live()) live.put(t, new Figure(t, r, choice));
+    }
 
-    /** Figures and reels held below the fold, waiting for the page to scroll them into view. */
+    /** The roll each figure is waiting for or in, so a new one takes over from it. */
+    private final java.util.Map<TextView, Figure> live = new java.util.WeakHashMap<>();
+
+    /** Figures and numbers held below the fold, waiting for the page to scroll them into view. */
     private final java.util.List<Waiter> held = new java.util.ArrayList<>();
 
     /** The page scrolled, or something folded opened: what's held below the fold and now half in view moves. */
@@ -577,17 +546,17 @@ final class Ui {
     }
 
     /**
-     * Something that moves once, when it's seen (a figure counting, a number's reels rolling): it waits for its first
+     * Something that rolls once, when it's seen (a figure, a number on its tile): it waits for its first
      * frame, then starts at once if half of it is in view, else once the page has scrolled it there.
      */
     private abstract class Waiter implements View.OnAttachStateChangeListener, android.view.ViewTreeObserver.OnPreDrawListener {
         final View v;
-        android.animation.ValueAnimator run;
-        private boolean drawing, waiting;
-        boolean stopped;
+        final Rolling rolls;
+        private boolean drawing, waiting, ran;
 
-        Waiter(View v) {
+        Waiter(View v, Rolling rolls) {
             this.v = v;
+            this.rolls = rolls;
         }
 
         /** Starts watching for its first frame (once the subclass is ready). */
@@ -596,29 +565,24 @@ final class Ui {
             if (v.isAttachedToWindow()) onViewAttachedToWindow(v);
         }
 
-        /** Moves: {@code later} once it was held below the fold. */
+        /** Rolls: {@code later} once it was held below the fold. */
         abstract void start(boolean later);
-
-        /** The view left the window: it goes to where it was heading. */
-        void detached() {
-            if (run != null) run.cancel();
-        }
 
         /**
          * How long a movement takes: landing {@code after} the touch that asked for it when the touch was recent, else
-         * {@link #COUNT} ({@link #COUNT_LATER} once held below the fold).
+         * {@link #ROLL} ({@link #ROLL_LATER} once held below the fold).
          */
         long length(boolean later, long after) {
-            long now = android.os.SystemClock.uptimeMillis(), length = later ? COUNT_LATER : COUNT;
+            long now = android.os.SystemClock.uptimeMillis(), length = later ? ROLL_LATER : ROLL;
             if (!later && Theme.touchedAt >= 0 && now - Theme.touchedAt < Theme.SETTLED) {
-                length = Math.max(240, Theme.touchedAt + after - EARLY - FRAME - now);
+                length = Math.max(240, Theme.touchedAt + after - EARLY - now);
             }
             return length;
         }
 
         @Override
         public void onViewAttachedToWindow(View view) {
-            if (run != null || drawing) return;
+            if (ran || drawing) return;
             drawing = true;
             v.getViewTreeObserver().addOnPreDrawListener(this);
         }
@@ -627,24 +591,22 @@ final class Ui {
         public void onViewDetachedFromWindow(View view) {
             quiet();
             unhold();
-            detached();
+            rolls.end(); // to where it was heading
         }
 
         /** Another has taken over: this one goes quiet without showing where it was heading. */
         void stop() {
-            stopped = true;
             quiet();
             unhold();
             v.removeOnAttachStateChangeListener(this);
-            if (run != null) run.cancel();
         }
 
         /** Its first frame: it moves now if half of it is in view, else it waits for the page to scroll ({@link #scrolled}). */
         @Override
         public boolean onPreDraw() {
             quiet();
-            if (run != null || waiting) return true;
-            if (inView()) start(false);
+            if (ran || waiting) return true;
+            if (inView()) go(false);
             else {
                 waiting = true;
                 held.add(this);
@@ -657,8 +619,13 @@ final class Ui {
             if (!v.isAttachedToWindow()) unhold();
             else if (inView()) {
                 unhold();
-                start(true);
+                go(true);
             }
+        }
+
+        private void go(boolean later) {
+            ran = true;
+            start(later);
         }
 
         private void unhold() {
@@ -679,110 +646,48 @@ final class Ui {
         }
     }
 
-    /** A figure counting: it waits for its first frame, then counts at once if half of it is in view, else once it is. */
-    private final class Counter extends Waiter {
-        private final TextView t;
-        private final String key;
-        private final double from, to;
-        private final java.util.function.DoubleFunction<String> format;
+    /** A figure rolling to its text ({@link Rolling}). */
+    private final class Figure extends Waiter {
         /** For a choice made inside the page: lands {@link #CHOICE} after the touch. */
         private final boolean choice;
 
-        Counter(TextView t, String key, double from, double to, java.util.function.DoubleFunction<String> format, boolean choice) {
-            super(t);
-            this.t = t;
-            this.key = key;
-            this.from = from;
-            this.to = to;
-            this.format = format;
+        Figure(TextView t, Rolling rolls, boolean choice) {
+            super(t, rolls);
             this.choice = choice;
-            Counter old = live.put(t, this);
-            if (old != null) old.stop(); // this one counts on from where that one got to
             watch();
         }
 
-        void show(double v) {
-            t.setText(format.apply(v));
-            if (key != null) shown.put(key, v);
-        }
-
-        @Override
-        void detached() {
-            super.detached();
-            live.remove(t, this);
-        }
-
-        /**
-         * Counts: landing by {@link Theme#SETTLED} after a recent touch ({@link #CHOICE} for a choice made inside the
-         * page), else in {@link #COUNT} ({@link #COUNT_LATER} after a wait).
-         */
         @Override
         void start(boolean later) {
-            long length = choice && !later ? Math.min(CHOICE, length(false, CHOICE)) : length(later, Theme.SETTLED);
-            run = android.animation.ValueAnimator.ofFloat(0f, 1f);
-            run.setDuration(length);
-            run.setInterpolator(COUNTING);
-            run.addUpdateListener(an -> show(from + (to - from) * (float) an.getAnimatedValue()));
-            run.addListener(new android.animation.AnimatorListenerAdapter() {
-                @Override
-                public void onAnimationEnd(android.animation.Animator an) {
-                    if (stopped) return;
-                    show(to);
-                    if (t instanceof Figure) ((Figure) t).ends(format.apply(to));
-                    live.remove(t, Counter.this);
-                }
-            });
-            run.start();
+            rolls.start(0, choice && !later ? Math.min(CHOICE, length(false, CHOICE)) : length(later, Theme.SETTLED));
         }
     }
 
-    /** A count's ease-out, 1 - (1 - t)²: quick out of the gate, landing without a long tail. */
-    private static final android.animation.TimeInterpolator COUNTING = f -> 1 - (1 - f) * (1 - f);
-
-    /** A cell's reels start this long after the cell before's, as the tiles fade up ({@link #ballsTraced}) (ms). */
+    /** A tile's number starts this long after the tile before's, as the tiles fade up ({@link #ballsTraced}) (ms). */
     static final long STAGGER = 45;
 
     /**
-     * A number's reels rolling from 0 to it ({@link Reel}), as the figures count: on the count's ease, the row's last
-     * cell landing {@link Theme#SETTLED} after the touch that asked for the page, each cell {@link #STAGGER} after the
-     * one before; a row below the fold rolls once half of it has scrolled into view.
+     * A number rolling in on its tile ({@link Ball}), as the figures do: the row's last tile landing {@link
+     * Theme#SETTLED} after the touch that asked for the page, each {@link #STAGGER} after the one before; a row below
+     * the fold rolls once half of it has scrolled into view.
      */
-    private final class Roll extends Waiter {
-        private final Reel r;
+    private final class Number extends Waiter {
         private final int index, count;
 
-        Roll(Reel r, int index, int count) {
-            super(r);
-            this.r = r;
+        Number(Ball b, int index, int count) {
+            super(b, b.rolling());
             this.index = index;
             this.count = count;
-            r.at(0f);
-            watch();
-        }
-
-        @Override
-        void detached() {
-            super.detached();
-            r.at(1f);
+            rolls.hold("", b.getText().toString(), true);
+            if (rolls.live()) watch();
         }
 
         @Override
         void start(boolean later) {
             long length = length(later, Theme.SETTLED);
-            // the cells' starts spread over the row's time, leaving each at least 240 ms to roll
+            // the tiles' starts spread over the row's time, leaving each at least 240 ms to roll
             long gap = count > 1 ? Math.min(STAGGER, Math.max(0, (length - 240) / (count - 1))) : 0;
-            run = android.animation.ValueAnimator.ofFloat(0f, 1f);
-            run.setStartDelay(gap * index);
-            run.setDuration(length - gap * (count - 1));
-            run.setInterpolator(COUNTING);
-            run.addUpdateListener(an -> r.at((float) an.getAnimatedValue()));
-            run.addListener(new android.animation.AnimatorListenerAdapter() {
-                @Override
-                public void onAnimationEnd(android.animation.Animator an) {
-                    r.at(1f);
-                }
-            });
-            run.start();
+            rolls.start(gap * index, length - gap * (count - 1));
         }
     }
 
@@ -884,12 +789,12 @@ final class Ui {
 
     /**
      * A number's tile: the raised ground, the figure in ecru and Medium; the extra
-     * number's ({@code lit}) in the accent. Its figures roll up from 0 on reels as the page comes in ({@link Roll}), not
+     * number's ({@code lit}) in the accent. Its figures roll in as the page does ({@link Number}), not
      * when the page is drawn again in place. While {@link #ballsTraced} builds them, each tile fades up,
-     * {@link #STAGGER} after the one before, as the reels start.
+     * {@link #STAGGER} after the one before, as they start.
      */
     TextView ball(String s, boolean lit, float sizeDp) {
-        Reel t = new Reel(a);
+        Ball t = new Ball(a);
         t.setText(s);
         t.setTextSize(sizeDp * FIGURES);
         t.setTypeface(Theme.fig(a));
@@ -898,7 +803,7 @@ final class Ui {
         t.setIncludeFontPadding(false);
         int fill = lit ? Theme.FILL : Theme.RAISED;
         t.setBackground(tracing ? new Theme.Frame(fill, dp(Theme.INSIDE), STAGGER * cellIndex, 560) : Theme.box(a, fill, Theme.INSIDE));
-        if (!inPlace) new Roll(t, cellIndex, cellCount);
+        if (!inPlace) new Number(t, cellIndex, cellCount);
         cellIndex++;
         return t;
     }
